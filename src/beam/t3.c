@@ -198,6 +198,7 @@ static void check_losses(FILE *journal)
         int was_on = output_is("ON\n");
         int stopped = trial % 2 != 0;
         int stop_status;
+        uint64_t fault_ns = now_ns();
         if (stopped) {
             require(kill(sender, SIGSTOP) == 0 &&
                     waitpid(sender, &stop_status, WUNTRACED) == sender &&
@@ -215,12 +216,15 @@ static void check_losses(FILE *journal)
             reap_sender(sender);
         require(was_on && is_off, "independent reader must see ON then OFF after sender loss");
         beam_status_t off = output_status(reader);
-        if (off.enabled || off.number != number ||
-            off.granted_ns < before_ns || off.granted_ns > confirmed_ns ||
-            confirmed_ns >= off.granted_ns + PERMIT_MS * NS_PER_MS ||
-            off.expired_ns < off.granted_ns + (stopped ? PERMIT_MS * NS_PER_MS : 0u) ||
+        uint64_t deadline_ns = off.granted_ns + PERMIT_MS * NS_PER_MS;
+        if (off.enabled || off.number != number || off.granted_ns < before_ns ||
+            fault_ns < off.granted_ns || fault_ns >= deadline_ns) {
+            fprintf(stderr, "T3: trial %u did not start the fault during its permit\n", trial + 1);
+            exit(EXIT_FAILURE);
+        }
+        if (off.expired_ns < (stopped ? deadline_ns : fault_ns) ||
             off.expired_ns > off.granted_ns + BOUND_MS * NS_PER_MS) {
-            fprintf(stderr, "T3: trial %u missed the permit expiry checks\n", trial + 1);
+            fprintf(stderr, "T3: trial %u recorded its hold outside the expected bound\n", trial + 1);
             exit(EXIT_FAILURE);
         }
         check_row(journal, off.expired_ns);
