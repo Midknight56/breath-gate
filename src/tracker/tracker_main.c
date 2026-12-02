@@ -1,4 +1,5 @@
 #include "bg_msgs.h"
+#include "bg_wait.h"
 #include "trace.h"
 #include <errno.h>
 #include <math.h>
@@ -11,7 +12,7 @@
 
 static int send_samples(const tracker_trace_t *trace, double single)
 {
-    int connection = name_open(BG_GATE_NAME, 0);
+    int connection = bg_name_open_wait(BG_GATE_NAME, BG_START_WAIT_MS);
     if (connection == -1) {
         perror("open gate");
         return 1;

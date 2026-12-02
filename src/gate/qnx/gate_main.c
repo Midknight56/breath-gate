@@ -1,4 +1,5 @@
 #include "gate_core.h"
+#include "bg_wait.h"
 #include "beam_status.h"
 #include "t4_clock.h"
 
@@ -361,7 +362,7 @@ int main(int argc, char **argv)
         error = errno;
         goto done;
     }
-    gate.beam = open(BG_BEAM_PATH, O_RDWR);
+    gate.beam = bg_open_wait(BG_BEAM_PATH, O_RDWR, BG_START_WAIT_MS);
     if (gate.beam == -1) {
         error = errno;
         goto done;
