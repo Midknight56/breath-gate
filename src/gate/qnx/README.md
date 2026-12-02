@@ -1,6 +1,6 @@
 # Guest gate
 
-Run the gate and the tracker as the beam writer account, `qnxuser` on the stock guest. Run the console under a separate account. The console can read `STATE`. The gate checks the sender account on each sample and prediction. It has no message that grants a permit directly.
+Run the gate and tracker as `qnxuser`, the stock account that owns `/dev/beam`. Run the console as the stock `user1` account. Its user and group IDs are both 1001. T4 verifies that `user1` can read `STATE` and the beam state. Only the writer account can send samples and predictions. The gate offers no direct permit request.
 
 The default window is minus 3 to plus 3 mm. Samples expire at 100 ms. A permit lasts at most 100 ms. A matching fresh prediction can hold the output. Use `--require-prediction` to hold until a fresh prediction agrees. Use `--phase` to select the first 40 percent of a measured breath.
 
@@ -14,8 +14,14 @@ In Ubuntu, export the fixed RespDB list as described in [the trace guide](../../
 BG_GUEST_NAME=l6-sol-b-1 bash src/gate/qnx/t4.sh build/respdb-gate
 ```
 
-Pass `--smoke` to run the request, lease, journal and S0 checks without the dataset. Both modes stop the named guest on exit.
+Pass `--smoke` to run the account, request, clock, journal and S0 checks without the dataset. The script stops the named guest on exit.
 
-The full check reads every sample in the fixed 200 trace list. It starts a fresh controller for each recording so the learned baseline stays with that recording. It submits the samples as fast as the guest accepts them and reads the simulated output for each step. The accelerated pass checks that the beam stays off outside the amplitude window.
+The full check reads every sample in the fixed list of 200 traces. It starts a fresh controller for each recording. It derives each capture time from the sample number and the trace rate. The replay clock advances to that time on each sample. The test reads the simulated beam after each step. It requires zero open steps outside the amplitude window and at least 10 percent open steps inside it. The paced calibration opened 13.13 percent of the steps inside the window.
 
-The duty checks use two second slices at the original rates. They select the first slice at each rate with the expected window occupancy and with no trough or jump. The planning slice expects zero open steps because its positions are outside the default window. The treatment slice expects 30 to 50 percent open steps. Both checks compare the actual output with the window at every step.
+The same sweep runs in phase mode and in required prediction mode on the first 10 traces of each rate. The phase check uses the first 40 percent of the measured cycle. The prediction check supplies the position interpolated from the recording 90 ms ahead. This input tests the gate's prediction rules. Each mode reports how often the beam opens inside its window and how many times it opens outside.
+
+The duty checks use 60 seconds of each trace at 25 and 66 samples per second. The opening steps retain the original window checks. The test also checks that the beam stays off outside the window throughout both slices. It reports the share of all steps with the beam open. Add `--calibrate` after the data directory to repeat the floor calibration on five slices of each rate.
+
+The saved failing run used `--legacy-sweep`. That mode timestamps samples as they are sent and applies the same 10 percent floor.
+
+T4 builds a separate `gate-core-test` executable. The replay clock takes effect only with `--test-clock`. The normal `gate-core` executable refuses the option. A clock advance without a sample uses a private test request restricted to the writer account. The replay clock governs decisions and permit expiry in the test controller. The simulated device keeps its own expiry timer.

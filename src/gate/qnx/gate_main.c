@@ -1,5 +1,6 @@
 #include "gate_core.h"
 #include "beam_status.h"
+#include "t4_clock.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -34,6 +35,7 @@ typedef union {
     bg_header_t header;
     bg_sample_t sample;
     bg_prediction_t prediction;
+    t4_clock_t clock;
 } message_t;
 
 typedef struct {
@@ -50,6 +52,7 @@ typedef struct {
     uint32_t off_reason;
     bg_sample_t sample;
     bg_prediction_t prediction;
+    bool test_clock;
     bool have_sample;
     bool have_prediction;
 } controller_t;
@@ -61,6 +64,8 @@ static uint64_t gate_now(void *context)
 
 static int update_clock(controller_t *gate)
 {
+    if (gate->test_clock)
+        return EOK;
     struct timespec now;
     if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
         return errno;
@@ -111,17 +116,18 @@ static int permit(controller_t *gate, uint32_t lifetime, uint32_t reason)
     if (observed.number != request.number)
         return EIO;
 
-    if (gate->lease_end && observed.granted_ns >= gate->lease_end) {
+    uint64_t granted = gate->test_clock ? gate->now : observed.granted_ns;
+    if (gate->lease_end && granted >= gate->lease_end) {
         error = transition(gate, false, gate->lease_end, gate->off_reason);
         if (error != EOK)
             return error;
     }
     if (!lifetime)
-        return transition(gate, false, observed.granted_ns, reason);
+        return transition(gate, false, granted, reason);
 
     ++gate->grants;
-    error = transition(gate, true, observed.granted_ns, BG_HOLD_NONE);
-    gate->lease_end = observed.granted_ns + lifetime * NS_PER_MS;
+    error = transition(gate, true, granted, BG_HOLD_NONE);
+    gate->lease_end = granted + lifetime * NS_PER_MS;
     return error;
 }
 
@@ -129,7 +135,8 @@ static int apply_decision(controller_t *gate, bool renew)
 {
     bg_decision_t decision = bg_gate_decision(gate->core);
     if (gate->lease_end && gate->now >= gate->lease_end) {
-        int error = transition(gate, false, gate->lease_end, gate->off_reason);
+        int error = gate->test_clock ? permit(gate, 0, gate->off_reason) :
+                    transition(gate, false, gate->lease_end, gate->off_reason);
         if (error != EOK)
             return error;
     }
@@ -205,6 +212,10 @@ static int handle_request(controller_t *gate, int rcvid, const message_t *messag
     case BG_MSG_STATE:
         size = sizeof(bg_header_t);
         break;
+    case T4_MSG_ADVANCE_CLOCK:
+        if (gate->test_clock)
+            size = sizeof(t4_clock_t);
+        break;
     }
     int rejection = EOK;
     if (info->msglen < (int)sizeof(message->header.type))
@@ -224,6 +235,28 @@ static int handle_request(controller_t *gate, int rcvid, const message_t *messag
     if (message->header.type == BG_MSG_STATE) {
         reply_state(gate, rcvid);
         return EOK;
+    }
+
+    bool clock_request = message->header.type == T4_MSG_ADVANCE_CLOCK;
+    if (gate->test_clock && (clock_request || message->header.type == BG_MSG_SAMPLE)) {
+        uint64_t time = clock_request ? message->clock.now_ns : message->sample.capture_ns;
+        /* Leave room for the largest prediction horizon and one expiry step. */
+        if (time >= UINT64_MAX - UINT32_MAX * NS_PER_MS || (clock_request && time < gate->now)) {
+            MsgError(rcvid, EINVAL);
+            return EOK;
+        }
+        if (time > gate->now) {
+            gate->now = time;
+            int error = apply_decision(gate, false);
+            if (error != EOK) {
+                MsgError(rcvid, error);
+                return error;
+            }
+        }
+        if (clock_request) {
+            MsgReply(rcvid, EOK, NULL, 0);
+            return EOK;
+        }
     }
 
     bool renew;
@@ -262,7 +295,8 @@ static int run(controller_t *gate, const name_attach_t *channel)
             if (expires > gate->now && (!wake || expires < wake))
                 wake = expires;
         }
-        if (wake && TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE | TIMER_ABSTIME,
+        if (!gate->test_clock && wake &&
+            TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE | TIMER_ABSTIME,
                                  NULL, &wake, NULL) == -1)
             return errno;
 
@@ -291,19 +325,26 @@ static int run(controller_t *gate, const name_attach_t *channel)
 
 int main(int argc, char **argv)
 {
+    controller_t gate = {.beam = -1, .off_reason = BG_HOLD_STALE_SAMPLE};
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--phase") == 0)
             settings.mode = BG_MODE_PHASE;
         else if (strcmp(argv[i], "--require-prediction") == 0)
             settings.prediction_required = true;
-        else {
+        else if (strcmp(argv[i], "--test-clock") == 0) {
+#ifdef BG_ENABLE_TEST_CLOCK
+            gate.test_clock = true;
+#else
+            fprintf(stderr, "Test clock is unavailable in gate-core\n");
+            return EXIT_FAILURE;
+#endif
+        } else {
             fprintf(stderr, "Usage: gate-core [--phase] [--require-prediction]\n");
             return EXIT_FAILURE;
         }
     }
 
     const char *path = getenv("BG_JOURNAL");
-    controller_t gate = {.beam = -1, .off_reason = BG_HOLD_STALE_SAMPLE};
     name_attach_t *channel = NULL;
     int error = update_clock(&gate);
     if (error != EOK)
