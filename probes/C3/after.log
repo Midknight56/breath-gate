@@ -1,0 +1,3 @@
+PASS: 3960 matching step hashes, 3960 changed with seed 456
+Dose inside/outside: seed 123 1241/91, repeat 1241/91, seed 456 1248/83
+Host: 1000 traces, 3960000 steps, 0.309512 s, 12794320 steps/s, checksum 2031828447022817092

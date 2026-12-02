@@ -1,0 +1,7 @@
+/usr/bin/ld: /tmp/ccPsPWj5.o: in function `trace':
+check.c:(.text+0xa3): undefined reference to `patient_hash'
+/usr/bin/ld: check.c:(.text+0xca): undefined reference to `patient_step'
+/usr/bin/ld: /tmp/ccPsPWj5.o: in function `main':
+check.c:(.text.startup+0x21c): undefined reference to `patient_step'
+/usr/bin/ld: check.c:(.text.startup+0x224): undefined reference to `patient_hash'
+collect2: error: ld returned 1 exit status
