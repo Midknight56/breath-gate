@@ -7,7 +7,9 @@ BG_GATE_GUEST_PREFIX=l6-sol-b bash scripts/gate.sh build/respdb-gate build/respd
 bash scripts/gate.sh --full build/respdb-all
 ```
 
-The first command runs S0 and T1 through T8. T4 keeps the fixed list of 200 traces. T7 checks the timing report with known inputs on the host. The report and each test log go in a new folder under `build/gate`. Set `BG_GATE_OUTPUT` to choose another parent folder. A skipped or failed row gives the command a nonzero exit code.
+The first command runs S0 and T1 through T8. T4 keeps the fixed list of 200 traces. T7 checks the timing report with known inputs on the host and runs the timing trace on a named guest. The report and each test log go in a new folder under `build/gate`. Set `BG_GATE_OUTPUT` to choose another parent folder. A skipped or failed row gives the command a nonzero exit code.
+
+If the machine pool is full, the next guest boot retries every 30 seconds for up to one hour.
 
 The second command replays every held out trace at its recorded rate using the host gate logic. It checks that every opened step is in the amplitude window. It reports the trace and sample counts.
 

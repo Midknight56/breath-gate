@@ -17,6 +17,9 @@ if (( $# > 2 )) || { [[ $mode == full ]] && (( $# > 1 )); }; then
     usage >&2
     exit 2
 fi
+if [[ $mode == gate ]]; then
+    source tests/target/machine_pool.sh || exit 1
+fi
 
 fixed=$(realpath -m -- "${1:-build/respdb-gate}") || exit 1
 if [[ $mode == full ]]; then
@@ -82,7 +85,11 @@ test_t6() {
 }
 
 test_t7() {
-    make -s build/host/bg-timing-report && bash src/console/timing_t7.sh
+    local guest_test=src/gate/qnx/timing_guest.sh runner="$work/timing_guest.sh"
+    make -s build/host/bg-timing-report && bash src/console/timing_t7.sh || return 1
+    # Run the package script with this worker's guest name in place of its fixed name.
+    sed '/^export BG_GUEST_NAME=[[:alnum:]-]*$/d' "$guest_test" >"$runner" &&
+        BG_GUEST_NAME="$guest_prefix-7" bash -c 'source "$1"' "$guest_test" "$runner"
 }
 
 full_replay() {
@@ -127,9 +134,9 @@ if [[ $mode == full ]]; then
         skip_case Full "Every held out trace at its recorded rate on the host" "Missing full export."
     fi
 else
-    run_case S0 "One sample and an expiring permit" env BG_GUEST_NAME="$guest_prefix-1" bash tests/target/s0_skeleton.sh
     run_case T1 "Window edges and interlocks" make -s test-t1
     run_case T2 "Patient dose inside and outside" test_t2
+    run_case S0 "One sample and an expiring permit" env BG_GUEST_NAME="$guest_prefix-1" bash tests/target/s0_skeleton.sh
     run_case T3 "Permit close and expiry" bash src/beam/t3.sh "$guest_prefix-2"
     if [[ -r $fixed/gate.tsv ]]; then
         run_case T4 "Fixed set of 200 traces" test_t4
@@ -142,7 +149,7 @@ else
     else
         skip_case T6 "Prediction and equal inside time" "Missing full export."
     fi
-    run_case T7 "Controller timing report checks on the host" test_t7
+    run_case T7 "Controller timing report on the host and guest" test_t7
     run_case T8 "Console pages in a hidden browser" env BG_GUEST_NAME="$guest_prefix-6" bash src/console/test_guest.sh
 fi
 
@@ -150,12 +157,12 @@ fi
     printf '# Breath Gate checks\n\n'
     printf '| Test | Check | Result | Log |\n'
     printf '| --- | --- | --- | --- |\n'
-    printf '%s\n' "${rows[@]}"
+    printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2
     printf '\n%d failed and %d skipped out of %d rows.\n' "$failures" "$skips" "${#rows[@]}"
-    for id in T4 T5 T6 Full; do
+    for id in T4 T5 T6 T7 Full; do
         if [[ -f $report/$id.log ]]; then
             printf '\n'
-            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|Full host replay:)' \
+            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|Largest absolute error:|Full host replay:)' \
                 "$report/$id.log" | sed 's/^/- /'
         fi
     done
