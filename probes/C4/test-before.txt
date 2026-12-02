@@ -1,0 +1,21 @@
+test_probe (unittest.loader._FailedTest.test_probe) ... ERROR
+
+======================================================================
+ERROR: test_probe (unittest.loader._FailedTest.test_probe)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_probe
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 394, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/loader.py", line 337, in _get_module_from_name
+    __import__(name)
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-fc-c4/probes/C4/test_probe.py", line 5, in <module>
+    from probe import predict, score_targets, select_signals, tune_history
+ModuleNotFoundError: No module named 'probe'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

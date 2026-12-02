@@ -1,0 +1,17 @@
+test_removes_identical_samples_at_the_same_time (test_probe.ProbeTest.test_removes_identical_samples_at_the_same_time) ... ERROR
+
+======================================================================
+ERROR: test_removes_identical_samples_at_the_same_time (test_probe.ProbeTest.test_removes_identical_samples_at_the_same_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-fc-c4/probes/C4/test_probe.py", line 37, in test_removes_identical_samples_at_the_same_time
+    time, position_mm = read_trace(db, 1)
+                        ^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-fc-c4/probes/C4/probe.py", line 45, in read_trace
+    raise ValueError(f"Invalid samples or too little history in signal {signal}")
+ValueError: Invalid samples or too little history in signal 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.013s
+
+FAILED (errors=1)
