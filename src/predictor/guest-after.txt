@@ -1,0 +1,4 @@
+make: 'build/qnx/breath-predictor' is up to date.
+make: 'build/qnx/predictor-check' is up to date.
+PASS: runner sent two matching proposals and skipped the late sample
+PASS: test guest stopped

@@ -1,0 +1,4 @@
+src/predictor/test_t6.c:1:10: fatal error: predictor.h: No such file or directory
+    1 | #include "predictor.h"
+      |          ^~~~~~~~~~~~~
+compilation terminated.
