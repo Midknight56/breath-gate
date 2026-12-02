@@ -40,7 +40,9 @@ for path in Makefile include scripts sim src tests tools; do
     ln -s "$PWD/$path" "$work/$path" || exit 1
 done
 cd "$work" || exit 1
-python=${BG_GATE_PYTHON:-python3}
+# The gate makes its own Python environment outside the repo (scripts/py-env.sh), so a fresh clone works.
+python=${BG_GATE_PYTHON:-$(bash scripts/py-env.sh)} || exit 1
+export BG_T8_PYTHON=${BG_T8_PYTHON:-$python}
 guest_prefix=${BG_GATE_GUEST_PREFIX:-breath-gate-$$}
 rows=()
 failures=0
