@@ -27,6 +27,6 @@ done
 
 guest_put "$scratch"/build/qnx/{beam,gate-core,gate-core-test} "$scratch/gate-t5" /tmp
 guest_run 'chmod 755 /tmp/beam /tmp/gate-core /tmp/gate-core-test /tmp/gate-t5'
-guest_root 'BG_JOURNAL=/tmp/t5-journal.csv /tmp/beam </dev/null >/tmp/t5-beam.log 2>&1 &'
+guest_root 'umask 022; BG_BEAM_JOURNAL=/tmp/t5-beam-journal.csv /tmp/beam </dev/null >/tmp/t5-beam.log 2>&1 &'
 export QVM_TIMEOUT=${QVM_TIMEOUT:-300}
 guest_run 'waitfor /dev/beam 10 && /tmp/gate-t5'

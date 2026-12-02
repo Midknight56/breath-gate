@@ -18,6 +18,7 @@
 
 #define MS UINT64_C(1000000)
 #define JOURNAL "/tmp/t5-journal.csv"
+#define BEAM_JOURNAL "/tmp/t5-beam-journal.csv"
 
 enum { STALE_TRIALS = 10000 };
 
@@ -132,7 +133,7 @@ static beam_status_t output(bool on)
     return status;
 }
 
-static void row(bool on, uint32_t reason, const char *missing)
+static uint64_t row(bool on, uint32_t reason, const char *missing)
 {
     char line[96];
     uint64_t time;
@@ -144,6 +145,7 @@ static void row(bool on, uint32_t reason, const char *missing)
     check(time >= last_row_time && actual_on == on && actual_reason == reason,
           "unexpected journal state or hold reason");
     last_row_time = time;
+    return time;
 }
 
 static void replay_stale(void)
@@ -227,12 +229,17 @@ static void process_loss(void)
     send_sample(capture, 0);
     output(true);
     row(true, BG_HOLD_NONE, "fresh grant missing from the journal");
+    fclose(journal);
     kill_gate();
     check(now_ns() < capture + 100 * MS, "controller died after the input was already old");
     until(capture + 140 * MS);
-    output(false);
+    beam_status_t off = output(false);
     puts("T5 PASS: output closed after controller process loss");
-    row(false, BG_HOLD_PROCESS_LOST, "process loss hold missing from the journal");
+    journal = fopen(BEAM_JOURNAL, "r");
+    check(journal != NULL, "process loss hold missing from the beam journal");
+    check(row(false, BG_HOLD_PROCESS_LOST, "process loss hold missing from the beam journal")
+          == off.expired_ns, "beam journal time differs from the output transition");
+    check(fgetc(journal) == EOF && feof(journal), "expected exactly one beam journal row");
     fclose(journal);
     puts("T5 PASS: journal recorded the process loss reason");
 }
@@ -243,11 +250,11 @@ int main(void)
     test = "setup";
     beam = open(BG_BEAM_PATH, O_RDONLY);
     check(beam != -1, "open the output status");
+    trial = 1;
+    process_loss();
     live_freeze();
     replay_cough_and_drift();
     replay_stale();
-    trial = 1;
-    process_loss();
     close(beam);
     return EXIT_SUCCESS;
 }

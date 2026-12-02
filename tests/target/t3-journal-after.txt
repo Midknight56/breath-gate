@@ -1,0 +1,5 @@
+T3: reader sees OFF and cannot grant permits
+T3: startup, zero lifetime and invalid requests pass
+T3: only final holder close revoked the permit and wrote one row
+T3: 1000/1000 permits closed within 70 ms of grant (40 ms lifetime)
+T3: 500 killed senders and 500 stopped senders each recorded one row

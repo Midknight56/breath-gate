@@ -2,6 +2,7 @@
 #include "bg_msgs.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <inttypes.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -18,6 +19,8 @@ enum { NS_PER_MS = 1000000, NS_PER_SEC = 1000000000 };
 static beam_status_t output;
 static uint64_t expires_ns;
 static timer_t expiry_timer;
+static iofunc_ocb_t *permit_holder;
+static FILE *journal;
 
 typedef struct {
     iofunc_ocb_t base;
@@ -45,6 +48,27 @@ static int beam_clock(uint64_t *now_ns)
     return EOK;
 }
 
+static void beam_hold(uint64_t now_ns)
+{
+    output.enabled = 0;
+    output.expired_ns = now_ns;
+    permit_holder = NULL;
+    /* Both close and expiry mean the source stopped providing a fresh permit. */
+    if (fprintf(journal, "%" PRIu64 ",0,%u\n", now_ns,
+                (unsigned)BG_HOLD_PROCESS_LOST) < 0 || fflush(journal) == EOF)
+        perror("write beam journal");
+}
+
+static int beam_close(resmgr_context_t *ctp, void *reserved, iofunc_ocb_t *ocb)
+{
+    if (ocb == permit_holder) {
+        uint64_t now_ns = output.granted_ns;
+        beam_clock(&now_ns);
+        beam_hold(now_ns);
+    }
+    return iofunc_close_ocb_default(ctp, reserved, ocb);
+}
+
 static int beam_expire(message_context_t *context, int code, unsigned flags, void *data)
 {
     (void)context;
@@ -52,12 +76,10 @@ static int beam_expire(message_context_t *context, int code, unsigned flags, voi
     (void)flags;
     (void)data;
 
-    uint64_t now_ns = 0;
+    uint64_t now_ns = output.granted_ns;
     /* A pulse queued before renewal cannot expire the new permit early. */
-    if (output.enabled && (beam_clock(&now_ns) != EOK || now_ns >= expires_ns)) {
-        output.enabled = 0;
-        output.expired_ns = now_ns;
-    }
+    if (output.enabled && (beam_clock(&now_ns) != EOK || now_ns >= expires_ns))
+        beam_hold(now_ns);
     return EOK;
 }
 
@@ -105,19 +127,25 @@ static int beam_devctl(resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *oc
     uint64_t now_ns = 0;
     int status = beam_clock(&now_ns);
     if (status != EOK) {
-        output.enabled = 0;
+        if (output.enabled)
+            beam_hold(output.granted_ns);
         return status;
     }
+    if (output.enabled && now_ns >= expires_ns)
+        beam_hold(now_ns);
 
     uint64_t deadline_ns = permit.valid_ms ? now_ns + (uint64_t)permit.valid_ms * NS_PER_MS : 0;
     const struct itimerspec timer = {
         .it_value = {.tv_sec = deadline_ns / NS_PER_SEC, .tv_nsec = deadline_ns % NS_PER_SEC}
     };
     if (timer_settime(expiry_timer, TIMER_ABSTIME, &timer, NULL) == -1) {
+        status = errno;
         output.enabled = 0;
-        return errno;
+        permit_holder = NULL;
+        return status;
     }
     expires_ns = deadline_ns;
+    permit_holder = permit.valid_ms ? ocb : NULL;
     output = (beam_status_t){
         .number = permit.number, .granted_ns = now_ns, .enabled = permit.valid_ms != 0
     };
@@ -155,6 +183,12 @@ static int beam_read(resmgr_context_t *ctp, io_read_t *msg, iofunc_ocb_t *ocb)
 
 int main(void)
 {
+    const char *path = getenv("BG_BEAM_JOURNAL");
+    journal = fopen(path ? path : "beam-journal.csv", "a");
+    if (!journal) {
+        perror("open beam journal");
+        return 1;
+    }
     dispatch_t *dispatch = dispatch_create();
     if (!dispatch) {
         perror("create beam dispatcher");
@@ -165,6 +199,7 @@ int main(void)
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect, _RESMGR_IO_NFUNCS, &io);
     io.devctl = beam_devctl;
     io.read = beam_read;
+    io.close_ocb = beam_close;
     iofunc_attr_t attr;
     iofunc_attr_init(&attr, S_IFCHR | 0644, NULL, NULL);
     iofunc_funcs_t funcs = {

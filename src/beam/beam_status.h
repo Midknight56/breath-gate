@@ -4,7 +4,7 @@
 #include <devctl.h>
 #include <stdint.h>
 
-/* Read only record of the simulated output and its last expiry. */
+/* Read only record of the simulated output and its last automatic hold. */
 typedef struct {
     uint64_t number;
     uint64_t granted_ns;

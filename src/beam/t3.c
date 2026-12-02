@@ -3,6 +3,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <inttypes.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -13,6 +14,7 @@
 #include <unistd.h>
 
 enum { TRIALS = 1000, PERMIT_MS = 40, BOUND_MS = 70, NS_PER_MS = 1000000 };
+#define JOURNAL "/tmp/t3-beam-journal.csv"
 
 static void require(int ok, const char *check)
 {
@@ -151,11 +153,46 @@ static void reap_sender(pid_t sender)
             "confirm sender was killed");
 }
 
-static void check_losses(void)
+static void check_row(FILE *journal, uint64_t expected_time)
+{
+    char expected[96], actual[96];
+    snprintf(expected, sizeof(expected), "%" PRIu64 ",0,%u\n",
+             expected_time, (unsigned)BG_HOLD_PROCESS_LOST);
+    clearerr(journal);
+    require(fgets(actual, sizeof(actual), journal) && strcmp(actual, expected) == 0,
+            "beam journal must record the off time and process loss reason");
+    require(fgetc(journal) == EOF && feof(journal),
+            "beam journal must record exactly one row per loss of permit");
+}
+
+static void check_handles(FILE *journal)
+{
+    int previous = open_beam(O_WRONLY);
+    int holder = open_beam(O_WRONLY);
+    int duplicate = dup(holder);
+    int reader = open_beam(O_RDONLY);
+    require(duplicate >= 0, "duplicate the permit holder handle");
+    require(permit(previous, 3, BG_PERMIT_MAX_MS, BG_HOLD_NONE) == EOK &&
+            permit(holder, 4, BG_PERMIT_MAX_MS, BG_HOLD_NONE) == EOK,
+            "replace the permit holder");
+    require(close(previous) == 0 && close(holder) == 0 && output_is("ON\n"),
+            "former holder and duplicate close must leave the active permit on");
+    require(close(duplicate) == 0 && output_is("OFF\n"),
+            "final holder close must turn output off before expiry");
+    beam_status_t off = output_status(reader);
+    require(!off.enabled && off.number == 4 && off.expired_ns >= off.granted_ns &&
+            off.expired_ns < off.granted_ns + BG_PERMIT_MAX_MS * NS_PER_MS,
+            "holder close must record the transition before expiry");
+    check_row(journal, off.expired_ns);
+    close(reader);
+    puts("T3: only final holder close revoked the permit and wrote one row");
+}
+
+static void check_losses(FILE *journal)
 {
     int reader = open_beam(O_RDONLY);
     for (unsigned trial = 0; trial < TRIALS; trial++) {
-        uint64_t number = trial + 4;
+        uint64_t number = trial + 5;
         uint64_t before_ns = now_ns();
         pid_t sender = start_sender(reader, number);
         int was_on = output_is("ON\n");
@@ -181,16 +218,18 @@ static void check_losses(void)
         if (off.enabled || off.number != number ||
             off.granted_ns < before_ns || off.granted_ns > confirmed_ns ||
             confirmed_ns >= off.granted_ns + PERMIT_MS * NS_PER_MS ||
-            off.expired_ns < off.granted_ns + PERMIT_MS * NS_PER_MS ||
+            off.expired_ns < off.granted_ns + (stopped ? PERMIT_MS * NS_PER_MS : 0u) ||
             off.expired_ns > off.granted_ns + BOUND_MS * NS_PER_MS) {
             fprintf(stderr, "T3: trial %u missed the permit expiry checks\n", trial + 1);
             exit(EXIT_FAILURE);
         }
+        check_row(journal, off.expired_ns);
     }
     close(reader);
-    printf("T3: %d/%d permits expired within %d ms of grant (%d ms lifetime)\n",
+    printf("T3: %d/%d permits closed within %d ms of grant (%d ms lifetime)\n",
            TRIALS, TRIALS, BOUND_MS, PERMIT_MS);
-    printf("T3: %d killed senders and %d stopped senders\n", TRIALS / 2, TRIALS / 2);
+    printf("T3: %d killed senders and %d stopped senders each recorded one row\n",
+           TRIALS / 2, TRIALS / 2);
 }
 
 int main(int argc, char **argv)
@@ -200,6 +239,10 @@ int main(int argc, char **argv)
         return EXIT_SUCCESS;
     }
     check_requests();
-    check_losses();
+    FILE *journal = fopen(JOURNAL, "r");
+    require(journal != NULL, "open the beam journal");
+    check_handles(journal);
+    check_losses(journal);
+    fclose(journal);
     return EXIT_SUCCESS;
 }
