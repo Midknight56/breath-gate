@@ -1,7 +1,9 @@
+#include "beam_status.h"
 #include "bg_msgs.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <pwd.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,9 +12,12 @@
 #include <sys/resmgr.h>
 #include <time.h>
 
-/* One dispatch thread owns the deadline. The simulated output is the
- * predicate now < expires_ns. No further message is needed for expiry. */
+enum { NS_PER_MS = 1000000, NS_PER_SEC = 1000000000 };
+
+/* One dispatch thread owns the simulated output and its timer. */
+static beam_status_t output;
 static uint64_t expires_ns;
+static timer_t expiry_timer;
 
 typedef struct {
     iofunc_ocb_t base;
@@ -36,12 +41,55 @@ static int beam_clock(uint64_t *now_ns)
     struct timespec now;
     if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
         return errno;
-    *now_ns = (uint64_t)now.tv_sec * 1000000000u + now.tv_nsec;
+    *now_ns = (uint64_t)now.tv_sec * NS_PER_SEC + now.tv_nsec;
     return EOK;
+}
+
+static int beam_expire(message_context_t *context, int code, unsigned flags, void *data)
+{
+    (void)context;
+    (void)code;
+    (void)flags;
+    (void)data;
+
+    uint64_t now_ns = 0;
+    /* A pulse queued before renewal cannot expire the new permit early. */
+    if (output.enabled && (beam_clock(&now_ns) != EOK || now_ns >= expires_ns)) {
+        output.enabled = 0;
+        output.expired_ns = now_ns;
+    }
+    return EOK;
+}
+
+static int beam_init_timer(dispatch_t *dispatch)
+{
+    int pulse = pulse_attach(dispatch, MSG_FLAG_ALLOC_PULSE, 0, beam_expire, NULL);
+    if (pulse == -1)
+        return -1;
+    int channel = message_connect(dispatch, MSG_FLAG_SIDE_CHANNEL);
+    if (channel == -1)
+        return -1;
+    struct sigevent event;
+    SIGEV_PULSE_INIT(&event, channel, SIGEV_PULSE_PRIO_INHERIT, pulse, 0);
+    return timer_create(CLOCK_MONOTONIC, &event, &expiry_timer);
+}
+
+static int beam_report(resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
+{
+    if (!(ocb->ioflag & _IO_FLAG_RD))
+        return EBADF;
+    if (msg->i.nbytes != sizeof(output))
+        return EMSGSIZE;
+    memset(&msg->o, 0, sizeof(msg->o));
+    msg->o.nbytes = sizeof(output);
+    memcpy(_IO_OUTPUT_PAYLOAD(msg), &output, sizeof(output));
+    return _RESMGR_PTR(ctp, &msg->o, sizeof(msg->o) + sizeof(output));
 }
 
 static int beam_devctl(resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
 {
+    if (msg->i.dcmd == BEAM_DCMD_STATUS)
+        return beam_report(ctp, msg, ocb);
     if (msg->i.dcmd != BG_DCMD_PERMIT)
         return iofunc_devctl_default(ctp, msg, ocb);
     if (!(ocb->ioflag & _IO_FLAG_WR))
@@ -57,10 +105,22 @@ static int beam_devctl(resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *oc
     uint64_t now_ns = 0;
     int status = beam_clock(&now_ns);
     if (status != EOK) {
-        expires_ns = 0;
+        output.enabled = 0;
         return status;
     }
-    expires_ns = now_ns + (uint64_t)permit.valid_ms * 1000000u;
+
+    uint64_t deadline_ns = permit.valid_ms ? now_ns + (uint64_t)permit.valid_ms * NS_PER_MS : 0;
+    const struct itimerspec timer = {
+        .it_value = {.tv_sec = deadline_ns / NS_PER_SEC, .tv_nsec = deadline_ns % NS_PER_SEC}
+    };
+    if (timer_settime(expiry_timer, TIMER_ABSTIME, &timer, NULL) == -1) {
+        output.enabled = 0;
+        return errno;
+    }
+    expires_ns = deadline_ns;
+    output = (beam_status_t){
+        .number = permit.number, .granted_ns = now_ns, .enabled = permit.valid_ms != 0
+    };
     memset(&msg->o, 0, sizeof(msg->o));
     return _RESMGR_PTR(ctp, &msg->o, sizeof(msg->o));
 }
@@ -79,7 +139,7 @@ static int beam_read(resmgr_context_t *ctp, io_read_t *msg, iofunc_ocb_t *ocb)
         status = beam_clock(&now_ns);
         if (status != EOK)
             return status;
-        strcpy(state, now_ns < expires_ns ? "ON\n" : "OFF\n");
+        strcpy(state, output.enabled && now_ns < expires_ns ? "ON\n" : "OFF\n");
     }
     size_t size = strlen(state);
     size_t offset = (size_t)ocb->offset;
@@ -123,18 +183,23 @@ int main(void)
         perror("attach beam");
         return 1;
     }
+    if (beam_init_timer(dispatch) == -1) {
+        perror("prepare beam expiry");
+        return 1;
+    }
     dispatch_context_t *context = dispatch_context_alloc(dispatch);
     if (!context) {
         perror("allocate beam context");
         return 1;
     }
     for (;;) {
-        if (!dispatch_block(context)) {
+        dispatch_context_t *received = dispatch_block(context);
+        if (!received) {
             if (errno == EINTR)
                 continue;
             perror("wait at beam");
             return 1;
         }
-        dispatch_handler(context);
+        dispatch_handler(received);
     }
 }
