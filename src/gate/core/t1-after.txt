@@ -1,0 +1,6 @@
+mkdir -p build/host
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP -c src/gate/core/test_t1.c -o build/host/test_t1.o
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP -c src/gate/core/gate_core.c -o build/host/gate_core.o
+gcc  build/host/test_t1.o build/host/gate_core.o  -o build/host/test_t1
+build/host/test_t1
+T1: 107 checks, 0 failures

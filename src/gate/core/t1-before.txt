@@ -1,0 +1,27 @@
+mkdir -p build/host
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/gate/core/test_t1.c -o build/host/test_t1
+/usr/bin/ld: /tmp/ccmwzVHP.o: in function `send_sample':
+test_t1.c:(.text+0x50): undefined reference to `bg_gate_sample'
+/usr/bin/ld: /tmp/ccmwzVHP.o: in function `expect':
+test_t1.c:(.text+0x114): undefined reference to `bg_gate_decision'
+/usr/bin/ld: /tmp/ccmwzVHP.o: in function `start':
+test_t1.c:(.text+0x283): undefined reference to `bg_gate_init'
+/usr/bin/ld: /tmp/ccmwzVHP.o: in function `send_prediction.isra.0':
+test_t1.c:(.text+0x2f7): undefined reference to `bg_gate_prediction'
+/usr/bin/ld: /tmp/ccmwzVHP.o: in function `main':
+test_t1.c:(.text.startup+0x1f5): undefined reference to `bg_gate_counters'
+/usr/bin/ld: test_t1.c:(.text.startup+0x38c): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0x4d6): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0x52e): undefined reference to `bg_gate_init'
+/usr/bin/ld: test_t1.c:(.text.startup+0x5c8): undefined reference to `bg_gate_init'
+/usr/bin/ld: test_t1.c:(.text.startup+0x61a): undefined reference to `bg_gate_init'
+/usr/bin/ld: test_t1.c:(.text.startup+0x88b): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0x986): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0xab3): undefined reference to `bg_gate_sample'
+/usr/bin/ld: test_t1.c:(.text.startup+0xb0f): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0xc3f): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0xddc): undefined reference to `bg_gate_counters'
+/usr/bin/ld: test_t1.c:(.text.startup+0xe23): undefined reference to `bg_gate_destroy'
+/usr/bin/ld: test_t1.c:(.text.startup+0x1002): undefined reference to `bg_gate_destroy'
+collect2: error: ld returned 1 exit status
+make: *** [src/gate/core/gate_core.mk:8: build/host/test_t1] Error 1
