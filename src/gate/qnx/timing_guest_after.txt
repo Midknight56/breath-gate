@@ -1,0 +1,5 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Largest absolute error: 0.072933 ms
+T7: the console served a passing 100 ms report for both controller transitions
