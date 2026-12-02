@@ -1,0 +1,3 @@
+# patient=synthetic
+# signal=truncated
+# rate_hz=66

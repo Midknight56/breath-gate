@@ -1,0 +1,8 @@
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP -c sim/headless/test_t2.c -o build/host/test_t2.o
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP -c sim/headless/patient.c -o build/host/patient.o
+gcc  build/host/test_t2.o build/host/patient.o  -lm -o build/host/test_t2
+Beam on: 5 inside steps, 2 outside steps
+Beam off: 0 inside steps, 0 outside steps
+Repeated seeded run: 137 inside steps, 44 outside steps
+4305 checks, 0 failures
+Exit code 0

@@ -27,7 +27,10 @@ typedef struct {
 } bg_decision_t;
 
 /* Copy settings. Borrow the monotonic clock context until destroy.
- * Return NULL on invalid settings or allocation failure. One caller at a time. */
+ * Return NULL on invalid settings or allocation failure. One caller at a time.
+ * The amplitude band also bounds any prediction, in either mode.
+ * Phase uses the last complete period between confirmed troughs.
+ * The first confirmed trough sets the baseline for this gate instance. */
 bg_gate_t *bg_gate_init(const bg_gate_settings_t *settings, bg_now_ns_fn now_ns,
                         void *clock_context);
 void bg_gate_destroy(bg_gate_t *gate);
@@ -35,5 +38,10 @@ void bg_gate_sample(bg_gate_t *gate, const bg_sample_t *sample);
 void bg_gate_prediction(bg_gate_t *gate, const bg_prediction_t *prediction);
 /* Consult the clock on reads too, so an idle input can become stale. */
 bg_decision_t bg_gate_decision(bg_gate_t *gate);
+/* Samples include every submission. Accepted and held split samples by their
+ * decision on arrival. Stale counts entries into the stale hold after startup.
+ * Predictions count every submission. Transitions count changes in allow.
+ * Permits remain zero here since only the caller sends them.
+ * Read the decision first to include any changes caused by the clock. */
 bg_counters_t bg_gate_counters(const bg_gate_t *gate);
 #endif
