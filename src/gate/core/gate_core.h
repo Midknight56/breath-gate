@@ -44,4 +44,7 @@ bg_decision_t bg_gate_decision(bg_gate_t *gate);
  * Permits remain zero here since only the caller sends them.
  * Read the decision first to include any changes caused by the clock. */
 bg_counters_t bg_gate_counters(const bg_gate_t *gate);
+/* Read the newest accepted position and capture time. Both are zero until a sample
+ * passes input checks. A beam hold or a rejected input does not erase it. */
+void bg_gate_last_sample(const bg_gate_t *gate, bg_mm_t *value_mm, uint64_t *capture_ns);
 #endif

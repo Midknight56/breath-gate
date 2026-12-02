@@ -62,7 +62,8 @@ static bool read_state(bg_state_t *state)
     return read && state->header.type == BG_MSG_STATE &&
            state->header.version == BG_WIRE_VERSION && state->header.reserved == 0 &&
            state->mode <= BG_MODE_PHASE && state->beam_on <= 1 &&
-           isfinite(state->low_mm) && isfinite(state->high_mm);
+           isfinite(state->low_mm) && isfinite(state->high_mm) &&
+           isfinite(state->last_sample_mm);
 }
 
 static int recent_transitions(const char *path, transition_t rows[TRACE_ROWS])
@@ -107,6 +108,9 @@ static void state_reply(FILE *reply, const char *journal)
 {
     bg_state_t state = {0};
     const bool live = read_state(&state);
+    struct timespec now = {0};
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    const uint64_t observed_ns = (uint64_t)now.tv_sec * UINT64_C(1000000000) + now.tv_nsec;
     transition_t rows[TRACE_ROWS];
     const int count = recent_transitions(journal, rows);
     headers(reply, "200 OK", "application/json");
@@ -118,11 +122,14 @@ static void state_reply(FILE *reply, const char *journal)
                 "\"phaseFromPpm\":%u,\"phaseToPpm\":%u,"
                 "\"beamOn\":%s,\"holdReason\":%u,\"dutyPpm\":%u,"
                 "\"samples\":\"%" PRIu64 "\",\"accepted\":\"%" PRIu64 "\","
-                "\"held\":\"%" PRIu64 "\",\"stale\":\"%" PRIu64 "\"}",
+                "\"held\":\"%" PRIu64 "\",\"stale\":\"%" PRIu64 "\","
+                "\"lastSampleMm\":%.17g,\"lastCaptureNs\":\"%" PRIu64 "\","
+                "\"observedNs\":\"%" PRIu64 "\"}",
                 state.mode, state.low_mm, state.high_mm,
                 state.phase_start_ppm, state.phase_end_ppm,
                 state.beam_on ? "true" : "false", state.hold_reason, state.duty_ppm,
-                c->samples, c->accepted, c->held, c->stale);
+                c->samples, c->accepted, c->held, c->stale,
+                state.last_sample_mm, state.last_capture_ns, observed_ns);
     } else {
         fputs("null", reply);
     }

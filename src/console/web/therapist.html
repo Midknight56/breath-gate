@@ -26,6 +26,31 @@
       </dl>
     </section>
     <section class="panel">
+      <h2>Breathing position</h2>
+      <figure>
+        <svg id="breath" viewBox="0 0 352 153" role="img" aria-label="Breathing curve"
+             aria-describedby="breath-summary">
+          <text x="5" y="13">mm</text>
+          <rect id="breath-band" x="53" width="291" height="0"/>
+          <text id="breath-high" class="band-label" x="49" text-anchor="end"></text>
+          <text id="breath-low" class="band-label" x="49" text-anchor="end"></text>
+          <path id="breath-line" d=""/>
+          <circle id="breath-latest" r="3" visibility="hidden"/>
+          <text x="5" y="124">Beam</text>
+          <rect class="beam-track" x="53" y="115" width="291" height="12"/>
+          <g id="breath-beam"></g>
+          <text x="53" y="146">25 s ago</text>
+          <text x="344" y="146" text-anchor="end">Now</text>
+        </svg>
+        <ul class="breath-key" aria-label="Chart key">
+          <li><span class="window-key"></span>Position band</li>
+          <li><span class="beam-on"></span>Beam on</li>
+          <li><span class="beam-off"></span>Beam off</li>
+        </ul>
+        <figcaption id="breath-summary">Waiting for controller state</figcaption>
+      </figure>
+    </section>
+    <section class="panel">
       <h2>Beam transition trace</h2>
       <figure>
         <div class="plot">

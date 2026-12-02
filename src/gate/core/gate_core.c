@@ -236,3 +236,9 @@ bg_counters_t bg_gate_counters(const bg_gate_t *gate)
 {
     return gate->counts;
 }
+
+void bg_gate_last_sample(const bg_gate_t *gate, bg_mm_t *value_mm, uint64_t *capture_ns)
+{
+    *value_mm = gate->sample.value_mm;
+    *capture_ns = gate->sample.capture_ns;
+}
