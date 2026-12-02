@@ -1,1 +1,2 @@
 FAIL film: missing 01-beam.mp4, 02-console.mp4, 03-hold.mp4, 04-predict.mp4, 05-gate.mp4, 01-beam.png, 02-console.png, 05-gate.png, captions.srt, window-survey.csv
+FAIL film: missing live-beam.json

@@ -38,16 +38,6 @@ def prepare(database, work):
         file.write("# patient=film\n# signal=breathing\n# rate_hz=66\n# source=RespDB\n")
         np.savetxt(file, replay, fmt="%.9g")
 
-    model = np.interp(2 + np.arange(22 * 24) / 24, time, mm) - centre
-    model *= 2.1 / np.max(np.abs(model))
-    for start in range(len(model) - 241):
-        steps = model[start:start + 242]
-        inside = np.abs(steps[:-2] * 0.8) <= 0.75
-        if inside[:6].all() and np.count_nonzero(inside) >= 24 and np.count_nonzero(~inside) >= 24:
-            np.savetxt(work / "chest.txt", steps, fmt="%.12g")
-            return
-    raise ValueError("No ten second cut shows the needed motion and beam changes")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

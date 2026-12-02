@@ -8,38 +8,41 @@ wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh check'
 ```
 
 The capture needs the QNX kit and the guest runner from the project build
-instructions. It also needs Windows Python and the patient view executable
-listed in the [patient view instructions](../sim/view3d/README.md).
-The launch uses a private desktop and muted audio. The full size window stays
-beyond every screen. The browser runs without a window.
+instructions. Ubuntu needs FFmpeg, FFprobe, Tesseract with English text
+recognition, DejaVu fonts and the Python Pillow package on the normal system
+paths. The Python setup script installs the browser used for the console.
+The patient view needs Windows Python and the executable listed in the
+[patient view instructions](../sim/view3d/README.md). It uses a private
+desktop and muted audio. The full size window stays beyond every screen.
+The browser runs without a window.
 
 The script uses the release checksum to check the breathing database before
 reading it. Set `RESPDB_DIR` in the Ubuntu shell to reuse a copy outside the
 project. Otherwise the script fetches the 613 MB release into the user's
-cache. The database and the temporary trace files stay out of the film
-bundle. Set `BG_FILM_TOOLS` to use a folder with media tools in its `bin`
-directory. If the media tools are missing, the script can extract the
-required Ubuntu packages to its temporary folder without a system install.
+cache. The database and all trace files stay out of the film bundle.
+The script starts two fresh guests in order. It stops each after capture.
 
-| Clip | What was captured |
-| --- | --- |
-| Patient view | The existing 3D view replays ten seconds from RespDB signal 866. The chest trace is centred and scaled to fit the view. The patient model delays and scales it to move the tumour. The film cue reads the model position and lights the beam inside the target. |
-| Therapist console | The guest tracker replays the same centred trace at its nominal rate of 66 readings per second. The browser records the live console. |
-| Sensor hold | The trace eases into a steady input before the capture stops the tracker process. The console shows the lamp going off, a stale reading and a count that stops moving. |
-| Prediction | The card reads the equal inside time result from the [prediction report](../tests/target/t6-equal-after.txt). The prediction run widened each decision window edge by about 0.50 mm to hold inside time fixed. |
-| Fresh starts | The card reads the [three recorded runs](../evidence/gate-3-runs.md). The capture checks the saved results before drawing the card. |
+| Clip | Kind | How it was captured or drawn |
+| --- | --- | --- |
+| `01-beam` | Live recording rendered in 3D | The guest tracker replays a centred excerpt of RespDB signal 866 at 66 readings per second. The controller and beam run on that guest. The capture reads the console's `/state` once for every frame at 24 frames per second. It records the lamp, position, window and capture time. The patient view reads those recorded rows after the guest stops because its recorder takes a complete set of rows at startup. |
+| `02-console` | Live | A fresh guest plays the same tracker input. A browser with no window records the real therapist page. |
+| `03-hold` | Live | The trace eases into a steady input. The capture stops the tracker process. The page shows the lamp going off, a stale reading and a count that stops moving. |
+| `04-predict` | Card | The card reads the equal inside time result from the [prediction report](../tests/target/t6-equal-after.txt). That run widened each decision window edge by about 0.50 mm to hold inside time fixed. |
+| `05-gate` | Live, then card | The first five seconds replay a timed guest shell recording. The shell runs `uname -sr` so the output leaves out the guest hostname. The card then shows the results from the [three recorded runs](../evidence/gate-3-runs.md). |
 
-On the filmed console, the capture fits the panels on one screen and replaces
-the word “sample” with “reading,” including in the hold reason. The page still
-gets its data from the guest. The patient, tumour and beam are a model.
-The real recording measures a chest marker. This is a research prototype,
-not a medical device.
+In the patient view, the real chest marker reading drives both the drawn chest
+and the tumour position. The beam image copies the controller lamp. The dose
+labels count how long the drawn beam is on in the captured frames. The
+patient, tumour and beam are a model. The project is a research prototype.
+It has never treated a patient.
 
 Join the five numbered clips in order. Import
 [`captions.srt`](../evidence/film/captions.srt) for the joined film. Each clip is
-silent. The check reads a frame every two seconds and all three stills for
-blocked words. The report and window survey are in [the evidence
-folder](../evidence/film).
+silent. Live sources account for 39 of the 59 seconds. The check reads a
+frame every two seconds and all three stills for blocked words. The
+[evidence folder](../evidence/film) holds the word report, the window survey
+and a count of the patient frame readings. That count includes a file hash
+to match it to the delivered clip.
 
 Source data is [RespDB](https://www.fdr.uni-hamburg.de/record/17691), under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

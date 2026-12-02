@@ -5,6 +5,7 @@
 import argparse
 import csv
 from decimal import Decimal
+from hashlib import sha256
 import json
 import math
 import os
@@ -25,9 +26,11 @@ CAPTIONS = (
     "Every check passes on a fresh start.",
 )
 STILLS = ("01-beam", "02-console", "05-gate")
+PATIENT_FRAMES = 240
+TERMINAL_SECONDS = 5
 BANNED = re.compile(
-    r"\b(?:simulat(?:e[ds]?|ing|ions?)|tests?|fakes?|samples?|demos?|mocks?|sandboxes?"
-    r"|qemu|godot|varian|rpm|chromium|playwright|ubuntu|wsl|elekta|accuray|viewray"
+    r"\b(?:simulat(?:e[ds]?|ing|ions?)|tests?|fakes?|samples?|demos?|mocks?|sandbox(?:es)?"
+    r"|qemu|qnxqemu|godot|varian|rpm|chromium|playwright|ubuntu|wsl|elekta|accuray|viewray"
     r"|siemens|hitachi|mevion|iba|ion beam applications)\b", re.I,
 )
 
@@ -94,14 +97,32 @@ def words(image):
     return " ".join(result.stdout.split())
 
 
+def check_live_beam(output):
+    proof = json.loads((output / "live-beam.json").read_text(encoding="utf-8"))
+    require(proof["source"] == "/state" and proof["frames"] == PATIENT_FRAMES
+            and proof["fresh_frames"] == PATIENT_FRAMES,
+            "the patient view needs one fresh guest reading for every frame")
+    require(0 < proof["beam_on_frames"] < PATIENT_FRAMES
+            and 0 < proof["outside_frames"] < PATIENT_FRAMES
+            and proof["beam_on_outside_frames"] == 0,
+            "the patient view needs both beam states and no beam on outside the window")
+    require(proof["clip_sha256"] == sha256((output / "01-beam.mp4").read_bytes()).hexdigest(),
+            "the live beam receipt does not match the clip")
+    require(re.search(r"\bBEAM ON\b", words(output / "01-beam.png"), re.I),
+            "the patient still must show the beam on")
+    print("PASS One fresh guest reading per patient frame. The beam never shows on outside the window.")
+
+
 def check_words(output, info):
     lines = []
     matches = []
+    terminal = False
 
     def read(label, image):
         visible = words(image)
         lines.append(f"{label} | {visible}")
         matches.extend(f"{label}: {match.group()}" for match in BANNED.finditer(visible))
+        return visible
 
     with tempfile.TemporaryDirectory(prefix="breath-film-check-") as temporary:
         work = Path(temporary)
@@ -115,7 +136,10 @@ def check_words(output, info):
             times = range(0, math.ceil(duration), 2)
             require(len(images) == len(times), f"{name}: missing frames for word check")
             for second, image in zip(times, images):
-                read(f"{name} at {second:02d} s", image)
+                visible = read(f"{name} at {second:02d} s", image)
+                if name == "05-gate" and second < TERMINAL_SECONDS:
+                    terminal |= bool(re.search(r"\bQNX\s+\$\s+uname\s+-sr\b", visible, re.I)
+                                     and re.search(r"\bQNX\s+8\.0\.0\b", visible))
         for name in STILLS:
             read(f"{name}.png", output / f"{name}.png")
     result = f"{len(matches)} hits in {len(lines)} images."
@@ -123,11 +147,13 @@ def check_words(output, info):
                                            encoding="utf-8")
     require(not matches, result + " " + ", ".join(matches))
     print(f"PASS Word check. {result}")
+    require(terminal, "the final clip must show the guest prompt and uname output")
+    print("PASS The final clip shows the guest terminal.")
 
 
 def check(output):
     expected = [*(f"{clip}.mp4" for clip in CLIPS), *(f"{still}.png" for still in STILLS),
-                "captions.srt", "window-survey.csv"]
+                "captions.srt", "window-survey.csv", "live-beam.json"]
     missing = [name for name in expected if not (output / name).is_file()]
     require(not missing, "missing " + ", ".join(missing))
     info = []
@@ -153,6 +179,8 @@ def check(output):
         print(f"PASS {path.name}. {duration:.2f} s. {path.stat().st_size:,} bytes.")
     durations = [duration for duration, _ in info]
     require(sum(durations) < 180, "total runs 3:00 or longer")
+    require(sum(durations[:3]) + TERMINAL_SECONDS > sum(durations) / 2,
+            "live footage must be most of the film")
     require((output / "captions.srt").read_text(encoding="utf-8").strip() == captions(durations).strip(),
             "caption text or times differ from the clip boundaries")
     print("PASS Five exact captions match the clip boundaries.")
@@ -161,6 +189,7 @@ def check(output):
         require(image["codec_name"] == "png" and (image["width"], image["height"]) in
                 ((1280, 720), (1920, 1080)), f"{still}.png: unexpected image format")
     survey(output / "window-survey.csv")
+    check_live_beam(output)
     check_words(output, info)
     print(f"PASS Five silent clips and three stills. Total {sum(durations):.2f} s.")
 

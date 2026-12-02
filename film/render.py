@@ -4,13 +4,15 @@
 
 import argparse
 from decimal import Decimal
+from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import shutil
 
 from PIL import Image, ImageDraw, ImageFont
 
-from check import CLIPS, captions, run
+from check import BANNED, CLIPS, TERMINAL_SECONDS, captions, run
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +23,8 @@ SOFT = "#a8c5d4"
 BLUE = "#70dbf4"
 GREEN = "#9cf6ca"
 LINE = "#315166"
+FPS = 30
+CARD_SECONDS = 10
 
 
 def card(section, title):
@@ -87,6 +91,49 @@ def gate(path):
     image.save(path)
 
 
+def terminal_frames(work, card_image):
+    # Classic script logs give one elapsed delta and byte count per write.
+    # Drop the recorder's header and footer. Only replay shell output bytes.
+    terminal = (work / "terminal.log").read_bytes().split(b"\n", 1)[1]
+    events = []
+    clock = Decimal(0)
+    end = 0
+    for row in (work / "terminal.time").read_text(encoding="ascii").splitlines():
+        delta, length = row.split()
+        clock += Decimal(delta)
+        end += int(length)
+        events.append((clock, end))
+    visible = terminal[:end].decode("ascii")
+    if (not events or events[-1][0] >= TERMINAL_SECONDS - 2
+            or not re.search(r"^QNX \$ uname -sr\r?\nQNX 8\.0\.0\r?$", visible, re.M)
+            or BANNED.search(visible) or re.search(r"[^\x20-\x7e\r\n]", visible)):
+        raise ValueError("The guest terminal recording is incomplete or cannot be shown")
+
+    folder = work / "final-frames"
+    folder.mkdir()
+    event = 0
+    measured = -1
+    frame = folder / "terminal.png"
+    terminal_count = TERMINAL_SECONDS * FPS
+    for index in range(terminal_count):
+        second = Decimal(index) / FPS
+        while event < len(events) and events[event][0] <= second:
+            event += 1
+        if event != measured:
+            image, draw, _ = card("LIVE GUEST", "System shell")
+            draw.rounded_rectangle((64, 228, 1216, 652), radius=16, fill="#142333", outline=LINE, width=2)
+            output = terminal[:events[event - 1][1]].decode("ascii") if event else ""
+            draw.multiline_text((96, 274), "\n".join(output.splitlines()), fill=WHITE,
+                                font=ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), 32), spacing=14)
+            frame.unlink(missing_ok=True)
+            image.save(frame)
+            measured = event
+        (folder / f"{index:03d}.png").hardlink_to(frame)
+    for index in range(terminal_count, terminal_count + CARD_SECONDS * FPS):
+        (folder / f"{index:03d}.png").hardlink_to(card_image)
+    return folder
+
+
 def encode(path, seconds, *input_options):
     run("ffmpeg", "-v", "error", "-y", *input_options, "-t", seconds,
         "-vf", "scale=1280:720:flags=lanczos,fps=30", "-an", "-c:v", "libx264",
@@ -121,13 +168,20 @@ def render(work, patient, output):
     encode_console(work / "03-hold", hold)
     console_index = int((work / "console-still.txt").read_text(encoding="ascii"))
     still(console, Decimal(console_index) / 5 + Decimal("0.034"), output / "02-console.png")
-    for draw, clip in ((prediction, predict), (gate, final)):
-        image = work / f"{clip.stem}.png"
-        draw(image)
-        encode(clip, 10, "-loop", 1, "-framerate", 30, "-i", image)
-    still(final, 2, output / "05-gate.png")
-    (output / "captions.srt").write_text(captions(list(map(Decimal, (10, 12, 12, 10, 10)))),
-                                         encoding="utf-8")
+    proof = json.loads((work / "live-beam.json").read_text(encoding="ascii"))
+    proof["clip_sha256"] = sha256(beam.read_bytes()).hexdigest()
+    (output / "live-beam.json").write_text(json.dumps(proof, indent=2) + "\n", encoding="ascii")
+    prediction_card = work / "prediction.png"
+    prediction(prediction_card)
+    encode(predict, CARD_SECONDS, "-loop", 1, "-framerate", FPS, "-i", prediction_card)
+    gate_card = work / "gate.png"
+    gate(gate_card)
+    terminal = terminal_frames(work, gate_card)
+    final_seconds = TERMINAL_SECONDS + CARD_SECONDS
+    encode(final, final_seconds, "-framerate", FPS, "-i", terminal / "%03d.png")
+    still(final, TERMINAL_SECONDS + 2, output / "05-gate.png")
+    durations = map(Decimal, (10, 12, 12, CARD_SECONDS, final_seconds))
+    (output / "captions.srt").write_text(captions(durations), encoding="utf-8")
 
 
 if __name__ == "__main__":
