@@ -1,0 +1,11 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/beam/beam_main.c -o build/qnx/beam
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/gate/qnx/gate_main.c -o build/qnx/gate-core
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/tracker/tracker_main.c -o build/qnx/tracker-in -lm
+T3: reader sees OFF and cannot grant permits
+T3: startup, zero lifetime and invalid requests pass
+T3: 1000/1000 permits expired within 70 ms of grant (40 ms lifetime)
+T3: 500 killed senders and 500 stopped senders
+One sample: startup OFF, fresh ON, expired OFF
