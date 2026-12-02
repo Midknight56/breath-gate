@@ -65,6 +65,46 @@ dl {
 dt, figcaption, footer { color: #b8cadb; }
 dd { margin: .2rem 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 figure { margin: 0; }
+#breath {
+  display: block;
+  width: 100%;
+  max-height: 20rem;
+  border: 1px solid #36516b;
+  border-radius: .35rem;
+  background: #0c1723;
+}
+#breath text { fill: #b8cadb; font-size: 11px; }
+#breath .band-label { fill: #d2c6ff; }
+#breath-band, .window-key { fill: #443768; background: #443768; }
+#breath-line {
+  fill: none;
+  stroke: #a5dcff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#breath-latest { fill: #a5dcff; }
+.beam-track { fill: #142333; }
+.beam-on { fill: #9cf6ca; background: #9cf6ca; }
+.beam-off { fill: #627d94; background: #627d94; }
+.breath-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  padding: 0;
+  margin: .6rem 0 .4rem;
+  list-style: none;
+  color: #d7e5ef;
+  font-size: .85rem;
+}
+.breath-key span {
+  display: inline-block;
+  vertical-align: middle;
+  width: .85rem;
+  height: .6rem;
+  margin-right: .35rem;
+  border-radius: .1rem;
+}
 .plot {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
