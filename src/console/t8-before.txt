@@ -1,0 +1,4 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+make: *** No rule to make target 'build/qnx/bg-console'.  Stop.

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Physicist | Breath Gate</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>Breath Gate</strong>
+    <nav aria-label="Console">
+      <a href="/">Therapist</a>
+      <a href="/physicist" aria-current="page">Physicist</a>
+      <a href="/timing">Timing report</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Physicist</h1>
+    <section class="panel">
+      <h2>Controller setup</h2>
+      <dl>
+        <div><dt>Gating mode</dt><dd id="mode">Unavailable</dd></div>
+        <div><dt>Active window</dt><dd id="window">Unavailable</dd></div>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Run counts</h2>
+      <dl>
+        <div><dt>Samples processed</dt><dd id="samples">Unavailable</dd></div>
+        <div><dt>Samples accepted</dt><dd id="accepted">Unavailable</dd></div>
+        <div><dt>Samples held</dt><dd id="held">Unavailable</dd></div>
+        <div><dt>Stale samples</dt><dd id="stale">Unavailable</dd></div>
+        <div><dt>Beam duty</dt><dd id="duty">Unavailable</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer>research prototype, not a medical device</footer>
+</body>
+</html>
