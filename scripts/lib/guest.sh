@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Source from a test running in the project root. Each test owns its guest.
+source "$(dirname "${BASH_SOURCE[0]}")/qvm.sh"
 guest_name=${BG_GUEST_NAME:-breath-gate-$$}
 guest_transport=
 guest_pid=

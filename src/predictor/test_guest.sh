@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source scripts/lib/qvm.sh
 model=${1:?Give the trained model path}
 read -r version delay history <"$model"
 [[ "$version" == BG_PREDICTOR_0.1 && "$delay" == 480 && "$history" =~ ^[0-9]+$ ]]

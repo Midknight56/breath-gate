@@ -5,6 +5,7 @@ scratch=$(mktemp -d)
 trap 'rm -r -- "$scratch"' EXIT
 export POOL_TEST_LOG="$scratch/calls"
 export PATH="$scratch:$PATH"
+export QVM_BIN="$scratch/qvm"
 cat >"$scratch/qvm" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in

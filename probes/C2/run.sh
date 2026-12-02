@@ -9,6 +9,7 @@ fi
 guest=$1
 mode=$2
 probe=$(cd -- "$(dirname -- "$0")" && pwd)
+source "$probe/../../scripts/lib/qvm.sh"
 build=$(mktemp -d)
 trap 'rm -f "$build/check" "$build/manager" "$build/sender"; rmdir "$build"' EXIT
 remote=/tmp/breath-gate-c2
