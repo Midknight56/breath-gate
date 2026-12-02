@@ -1,0 +1,7 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+make: 'build/qnx/beam' is up to date.
+T3: reader sees OFF and cannot grant permits
+T3: no indepenT3: startup, zero lifetime and invalid requests pass
+dent output record (status 25)
