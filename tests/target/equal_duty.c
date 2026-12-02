@@ -1,0 +1,92 @@
+#include "gate_core.h"
+#include "patient.h"
+#include "predictor.h"
+
+#include <assert.h>
+#include <float.h>
+#include <inttypes.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define STEP_NS UINT64_C(40000000)
+#define EPOCH_NS UINT64_C(1000000000)
+#define SEED UINT64_C(20261202)
+enum { LEARN_STEPS = 500, DELAY_STEPS = 12, DELAY_MS = 480 };
+
+static uint64_t clock_ns(void *context)
+{
+    return *(const uint64_t *)context;
+}
+
+/* A delayed beam step counts where the patient is when the beam arrives. */
+int main(int argc, char **argv)
+{
+    unsigned history;
+    double low, high, padding = 0;
+    assert(argc == 5 && sscanf(argv[2], "%u", &history) == 1 &&
+           sscanf(argv[3], "%lf", &low) == 1 && sscanf(argv[4], "%lf", &high) == 1 &&
+           isfinite(low) && isfinite(high) && low < high);
+    bool calibrate = strcmp(argv[1], "thresholds") == 0;
+    assert(calibrate || (sscanf(argv[1], "%lf", &padding) == 1 &&
+                        isfinite(padding) && padding >= 0));
+
+    uint64_t now = 0;
+    const bg_gate_settings_t gate_settings = {
+        .mode = BG_MODE_AMPLITUDE,
+        .low_mm = calibrate ? -DBL_MAX : low - padding,
+        .high_mm = calibrate ? DBL_MAX : high + padding,
+        .max_sample_age_ms = 80, .max_prediction_age_ms = 40,
+        .max_jump_mm = 5, .max_baseline_drift_mm = 5,
+        .min_breath_period_ms = 1, .max_breath_period_ms = 30000
+    };
+    const bg_patient_settings_t patient_settings = {
+        .seed = SEED, .dt_ns = STEP_NS, .chest_to_tumour_scale = 1,
+        .target_low_mm = low, .target_high_mm = high
+    };
+    bg_gate_t *gate = bg_gate_init(&gate_settings, clock_ns, &now);
+    bg_patient_t *patient = bg_patient_init(&patient_settings);
+    bg_predictor_t predictor;
+    assert(gate && patient && bg_predictor_init(&predictor, history, DELAY_MS));
+    bool delayed[DELAY_STEPS] = {0};
+    double thresholds[DELAY_STEPS] = {0};
+    double mm;
+    uint32_t i = 0;
+    size_t got;
+    while ((got = fread(&mm, 1, sizeof(mm), stdin)) == sizeof(mm)) {
+        assert(isfinite(mm) && i < UINT32_MAX - 1);
+        now = EPOCH_NS + i * STEP_NS;
+        bg_sample_t sample = {
+            .header = {BG_MSG_SAMPLE, BG_WIRE_VERSION, 0},
+            .sequence = i + 1, .quality = BG_QUALITY_GOOD, .capture_ns = now, .value_mm = mm
+        };
+        bg_gate_sample(gate, &sample);
+        bg_prediction_t prediction;
+        bool predicted = bg_predictor_sample(&predictor, &sample, now, &prediction);
+        if (predicted)
+            bg_gate_prediction(gate, &prediction);
+        unsigned slot = i % DELAY_STEPS;
+        if (calibrate) {
+            if (delayed[slot] && mm >= low && mm <= high)
+                assert(fwrite(&thresholds[slot], sizeof(double), 1, stdout) == 1);
+            if (predicted) {
+                double lesser = fmin(mm, prediction.predicted_mm);
+                double greater = fmax(mm, prediction.predicted_mm);
+                thresholds[slot] = fmax(0, fmax(low - lesser, greater - high));
+            }
+        } else {
+            bg_patient_step(patient, mm, delayed[slot]);
+        }
+        delayed[slot] = i >= LEARN_STEPS && predicted && bg_gate_decision(gate).allow;
+        ++i;
+    }
+    assert(got == 0 && !ferror(stdin) && i > LEARN_STEPS + DELAY_STEPS);
+    if (!calibrate) {
+        bg_patient_state_t result = bg_patient_state(patient);
+        assert(result.steps == i);
+        printf("%" PRIu64 " %" PRIu64 "\n", result.dose_inside_ns, result.dose_outside_ns);
+    }
+    bg_patient_destroy(patient);
+    bg_gate_destroy(gate);
+    return fflush(stdout) == EOF;
+}

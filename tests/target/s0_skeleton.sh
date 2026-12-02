@@ -21,18 +21,19 @@ fi
 
 set -eu
 cd "$(dirname "$0")/../.."
-for program in tracker-in gate-core beam; do
-    if [ ! -x "build/qnx/$program" ]; then
-        echo "Missing foundation program: build/qnx/$program"
-        exit 1
-    fi
-done
+if [ -z "${QNX_HOST:-}" ]; then
+    source "$HOME/qnx800/qnxsdp-env.sh"
+fi
+scratch=$(mktemp -d)
+source tests/target/machine_pool.sh
 source scripts/lib/guest.sh
-trap guest_down EXIT
+trap 'guest_down; rm -r -- "$scratch"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+for path in Makefile src include sim tests; do ln -s "$PWD/$path" "$scratch/$path"; done
+make -s -C "$scratch" build/qnx/{beam,gate-core,tracker-in}
 guest_up
-guest_put build/qnx/{beam,gate-core,tracker-in} tests/target/s0_skeleton.sh /tmp
+guest_put "$scratch"/build/qnx/{beam,gate-core,tracker-in} tests/target/s0_skeleton.sh /tmp
 guest_run 'chmod 755 /tmp/beam /tmp/gate-core /tmp/tracker-in'
-guest_root '/tmp/beam </dev/null >/tmp/beam.out 2>&1 &'
+guest_root 'BG_BEAM_JOURNAL=/tmp/s0-beam-journal.csv /tmp/beam </dev/null >/tmp/beam.out 2>&1 &'
 guest_run 'sh /tmp/s0_skeleton.sh --inside'

@@ -1,0 +1,3 @@
+T6: 1147 of 1147 test traces, 251 patients, 480 ms delay.
+T6: With the same window, prediction changed inside time from 18736.16 s to 9848.92 s and outside time from 17507.04 s to 5356.56 s.
+T6: With 0.50129022 mm added to each decision window edge, prediction held inside time at 18736.16 s and changed outside time from 17507.04 s to 12097.40 s.

@@ -1,0 +1,9 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+T5 PASS: sensor freeze held with the stale sample reason
+T5 PASS: cough held while the sample was still in the window
+T5 PASS: baseline drift held while the sample was still in the window
+T5 PASS: 0 observed openings with old input in 10000 replay trials
+T5 PASS: output closed after controller process loss
+T5 FAIL controller process loss, trial 1: process loss hold missing from the journal

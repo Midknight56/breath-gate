@@ -1,0 +1,3 @@
+T7: signed milliseconds, inclusive 100 ms limit and invalid input checks passed
+Largest absolute error: 0.043152 ms
+T7: the console served a passing 100 ms report for both controller transitions

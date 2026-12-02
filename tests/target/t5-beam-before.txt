@@ -1,0 +1,2 @@
+T5 PASS: output closed after controller process loss
+T5 FAIL controller process loss, trial 1: process loss hold missing from the beam journal

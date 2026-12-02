@@ -1,0 +1,1 @@
+T3: trial 395 missed the permit expiry checks

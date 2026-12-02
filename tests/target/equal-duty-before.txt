@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-2-J/tests/target/test_equal_duty.py", line 5, in <module>
+    from equal_duty import matching_padding
+ModuleNotFoundError: No module named 'equal_duty'
