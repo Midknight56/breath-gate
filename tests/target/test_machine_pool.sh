@@ -17,6 +17,16 @@ case "$*" in
         echo 'started' ;;
     'up worker-2') echo 'qvm: invalid guest name' >&2; exit 17 ;;
     'up worker-3') echo 'qvm: limit reached: 20 machines are up (max 20)' >&2; exit 1 ;;
+    'up worker-4')
+        n=$(grep -c '^boot4$' "$POOL_TEST_LOG" || true)
+        echo 'boot4' >>"$POOL_TEST_LOG"
+        if [[ $n -lt 1 ]]; then
+            echo 'qvm: worker-4 did not answer ssh in 180 s (console: x)' >&2
+            exit 1
+        fi
+        echo 'started' ;;
+    'up worker-5') echo 'boot5' >>"$POOL_TEST_LOG"; echo 'qvm: worker-5 did not answer ssh in 180 s' >&2; exit 1 ;;
+    'down worker-4'|'down worker-5') echo "${*}" >>"$POOL_TEST_LOG" ;;
     'info worker-1') echo 'guest info' ;;
     *) exit 2 ;;
 esac
@@ -45,4 +55,16 @@ status=0
 qvm up worker-3 >"$scratch/error" 2>&1 || status=$?
 [[ $status == 1 && $(cat "$scratch/error") == *'20 machines are up'* ]]
 [[ $(cat "$POOL_TEST_LOG") == $'up\nwait 30\nwait 30' ]]
-echo 'PASS: pool cap retries, other errors and one hour cutoff'
+
+# A machine that boots but never answers ssh (a slow start on a busy PC) is stopped and started again, at most 3 tries.
+unset POOL_TEST_TIMEOUT
+: >"$POOL_TEST_LOG"
+[[ $(qvm up worker-4 2>/dev/null) == started ]]
+[[ $(cat "$POOL_TEST_LOG") == $'boot4
+down worker-4
+boot4' ]]
+: >"$POOL_TEST_LOG"
+status=0
+qvm up worker-5 >"$scratch/error" 2>&1 || status=$?
+[[ $status == 1 && $(grep -c '^boot5$' "$POOL_TEST_LOG") == 3 && $(grep -c '^down worker-5$' "$POOL_TEST_LOG") == 3 ]]
+echo 'PASS: pool cap retries, other errors, one hour cutoff, and slow boot retries'

@@ -1,0 +1,1 @@
+pool_test_exit=1

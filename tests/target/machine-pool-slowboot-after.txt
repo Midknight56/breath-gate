@@ -1,0 +1,2 @@
+PASS: pool cap retries, other errors, one hour cutoff, and slow boot retries
+pool_test_exit=0
