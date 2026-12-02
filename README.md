@@ -42,6 +42,8 @@ The gate starts a fresh QNX test machine for each test, stops it after, and writ
 | Timing report against the 100 ms limit | `tests/target/t7-live-after.txt` |
 | Gate 9 of 9, three runs in a row | `evidence/gate-3-runs.md` |
 
+Try the permit pattern yourself in the [QNX codelab](codelab/markdown/permit-that-expires/permit-that-expires.md).
+
 ## Honest limits
 
 - Research prototype, not a medical device. It has not run on a treatment machine or with a patient.
