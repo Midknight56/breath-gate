@@ -1,0 +1,2 @@
+Full host replay: 1147 held out traces, 292 at 25 samples per second, 855 at 66, 8385470 samples.
+Full host replay: 802543 of 4567521 in window steps opened. 0 steps opened outside the window.
