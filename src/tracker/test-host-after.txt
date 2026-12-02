@@ -1,0 +1,15 @@
+PASS: 25 and 66 sample rates and fractional positions
+PASS: truncated and invalid traces rejected
+test_duplicate_patient (__main__.SplitTest.test_duplicate_patient) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+OK
+PASS: unverified database refused before export
+Train: 166 patients, 718 usable signals. Test: 251 patients, 1147 usable signals.
+Fixed gate list: 200 signals. Excluded: 646 signals (258 from source records, 388 from sample checks).
+PASS: disjoint patient lists and 200 distinct usable traces reproduced
+1865
+PASS: full export has the same patient, signal and gate lists
+272b21a1faa60f9a9d7f41807adb1d059e9e4f319901c1f94f95078b7f864a73  build/respdb-final/dataset/gate.tsv

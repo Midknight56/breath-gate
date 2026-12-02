@@ -1,0 +1,26 @@
+src/tracker/test_trace.c:1:10: fatal error: trace.h: No such file or directory
+    1 | #include "trace.h"
+      |          ^~~~~~~~~
+compilation terminated.
+test_duplicate_patient (__main__.SplitTest.test_duplicate_patient) ... ERROR
+
+======================================================================
+ERROR: test_duplicate_patient (__main__.SplitTest.test_duplicate_patient)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-2-C/tools/test_respdb.py", line 20, in test_duplicate_patient
+    from respdb_tables import read_split
+ImportError: cannot import name 'read_split' from 'respdb_tables' (/mnt/d/Projects/qnx-entries/_wt/breath-gate-2-C/tools/respdb_tables.py)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.015s
+
+FAILED (errors=1)
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-2-C/tools/test_respdb.py", line 83, in <module>
+    check_export(args.database, args.output)
+  File "/mnt/d/Projects/qnx-entries/_wt/breath-gate-2-C/tools/test_respdb.py", line 39, in check_export
+    assert result.returncode == 0, result.stderr.strip()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: usage: respdb_tables.py [-h] database
+respdb_tables.py: error: unrecognized arguments: /mnt/d/Projects/qnx-entries/_data/respdb/open_access_rpm_signals_master.db src/tracker/.unused/dataset
