@@ -156,7 +156,7 @@ else
 fi
 
 {
-    printf '# Breath Gate checks\n\n'
+    printf '# Exhale Gate checks\n\n'
     printf '| Test | Check | Result | Log |\n'
     printf '| --- | --- | --- | --- |\n'
     printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2

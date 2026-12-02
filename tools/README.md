@@ -1,4 +1,4 @@
-# Breath Gate trace export and replay
+# Exhale Gate trace export and replay
 
 Use Ubuntu 24.04 from the project root. See [DATA.md](../DATA.md) for the source, licence and fetch script.
 

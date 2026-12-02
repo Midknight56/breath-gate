@@ -1,4 +1,4 @@
-# Breath Gate film
+# Exhale Gate film
 
 Run from the project root in PowerShell.
 

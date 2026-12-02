@@ -1,6 +1,6 @@
-# Breath Gate
+# Exhale Gate
 
-Breath Gate is a research prototype, not a medical device. The beam in this project is a software state. S0 sends one chest position and reads that state on the guest.
+Exhale Gate is a research prototype, not a medical device. The beam in this project is a software state. S0 sends one chest position and reads that state on the guest.
 
 ## Parts
 

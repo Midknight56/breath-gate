@@ -1,4 +1,4 @@
-# Breath Gate checks
+# Exhale Gate checks
 
 Run from the project root in Ubuntu. Use the trace exports described in the [trace guide](../../tools/README.md). Set `BG_GATE_PYTHON` to a Python with NumPy installed outside the worktree. Set `BG_T8_PYTHON` as described in the [console guide](../../src/console/README.md).
 

@@ -107,7 +107,7 @@ class DesktopSurvey:
 
     @contextmanager
     def private_process(self, args, cwd):
-        name = f"BreathGate_{uuid4().hex}"
+        name = f"ExhaleGate_{uuid4().hex}"
         # The new desktop has no user input. The launcher never switches to it.
         access = 0x0001 | 0x0002 | 0x0040 | 0x0080  # Read, create, enumerate, write.
         desktop = self.user.CreateDesktopW(name, None, None, 0, access, None)

@@ -1,4 +1,4 @@
-﻿# Breath Gate
+﻿# Exhale Gate
 
 A radiotherapy beam controller on QNX 8.0 that lets the beam fire only while a breathing tumour is inside its planned window, and holds the beam the moment the breath, the sensor or the software is not right.
 
@@ -14,7 +14,7 @@ A radiotherapy beam controller on QNX 8.0 that lets the beam fire only while a b
 
 ## In short
 
-People with a lung tumour are treated while they breathe, so the tumour moves in and out of the beam. Breath Gate tracks the breath, opens the beam only inside the planned window, and closes it by itself on any fault, on QNX 8.0. In a replay of 1,147 real breathing traces, it opened the beam on 802,543 in window steps and on 0 steps outside the window.
+People with a lung tumour are treated while they breathe, so the tumour moves in and out of the beam. Exhale Gate tracks the breath, opens the beam only inside the planned window, and closes it by itself on any fault, on QNX 8.0. In a replay of 1,147 real breathing traces, it opened the beam on 802,543 in window steps and on 0 steps outside the window.
 
 ## Run it
 

@@ -1,10 +1,10 @@
-PASS 01-beam.mp4. 10.00 s. 843,334 bytes.
-PASS 02-console.mp4. 12.00 s. 456,491 bytes.
-PASS 03-hold.mp4. 12.00 s. 324,883 bytes.
-PASS 04-predict.mp4. 10.00 s. 111,850 bytes.
-PASS 05-gate.mp4. 15.00 s. 99,120 bytes.
+PASS 01-beam.mp4. 10.00 s. 842,406 bytes.
+PASS 02-console.mp4. 12.00 s. 458,694 bytes.
+PASS 03-hold.mp4. 12.00 s. 320,984 bytes.
+PASS 04-predict.mp4. 10.00 s. 110,712 bytes.
+PASS 05-gate.mp4. 15.00 s. 97,943 bytes.
 PASS Five exact captions match the clip boundaries.
-PASS 13 window observations. All 7 visible windows were off screen.
+PASS 10 window observations. All 5 visible windows were off screen.
 PASS One fresh guest reading per patient frame. The beam never shows on outside the window.
 PASS Word check. 0 hits in 33 images.
 PASS The final clip shows the guest terminal.
