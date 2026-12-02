@@ -1,0 +1,10 @@
+test_extrapolates_a_line_from_past_and_current_points (test_probe.ProbeTest.test_extrapolates_a_line_from_past_and_current_points) ... ok
+test_keeps_the_current_sample_and_checks_exactly_half_a_second_ahead (test_probe.ProbeTest.test_keeps_the_current_sample_and_checks_exactly_half_a_second_ahead) ... ok
+test_removes_identical_samples_at_the_same_time (test_probe.ProbeTest.test_removes_identical_samples_at_the_same_time) ... ok
+test_selects_one_eligible_signal_per_patient_and_splits_by_patient (test_probe.ProbeTest.test_selects_one_eligible_signal_per_patient_and_splits_by_patient) ... ok
+test_tunes_on_the_fitted_traces_and_uses_the_full_history_range (test_probe.ProbeTest.test_tunes_on_the_fitted_traces_and_uses_the_full_history_range) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.070s
+
+OK
