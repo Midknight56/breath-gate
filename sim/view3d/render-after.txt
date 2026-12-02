@@ -1,0 +1,3 @@
+PASS: 240 frames matched the model. Beam on in 23, off in 217.
+PASS: chest, tumour and target visible. Silent clip.
+PASS: 14 window surveys. All 9 observations were off screen.
