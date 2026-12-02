@@ -1,0 +1,18 @@
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Guest pool full. Retrying in 30 seconds.
+Tracker sent 2630 samples at 25 per second
+PASS: signal 1244, 25 per second, 2630 received, 40 gaps off by over 2 ms
+Tracker sent 2315 samples at 66 per second
+PASS: signal 1286, 66 per second, 2315 received, 41 gaps off by over 2 ms
+PASS: guest tracker rejected the truncated trace
+/usr/local/bin/qvm: line 146: syntax error near unexpected token `('
+/usr/local/bin/qvm: line 146: `tmp/qvm-shot.bmp >/dev/null 2>&1 && chmod 644 /tmp/qvm-shot.bmp" || die "screenshot failed (is Screen up? qvm screen $name)"'
+One sample: startup OFF, fresh ON, expired OFF
+l6-sol-c-1       inactive 22630
+l6-sol-c-2       inactive 22200
