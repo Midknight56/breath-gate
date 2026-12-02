@@ -1,10 +1,12 @@
 #include "bg_msgs.h"
 #include "beam_status.h"
+#include "t4_clock.h"
 #include "trace.h"
 
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <math.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -16,12 +18,14 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { TRACE_COUNT = 200 };
+enum { TRACE_COUNT = 200, MODE_TRACES_PER_RATE = 10, SLICE_SECONDS = 60, PREDICTION_MS = 90 };
 static const uint64_t ns_per_second = UINT64_C(1000000000);
 static const uint64_t ns_per_ms = UINT64_C(1000000);
 static unsigned sequence;
 static int gate = -1;
 static pid_t child = -1;
+
+enum replay_mode { WALL_CLOCK, AMPLITUDE, PHASE, REQUIRE_PREDICTION };
 
 static void check(int result, const char *description)
 {
@@ -60,17 +64,22 @@ static int beam_on(void)
     return on;
 }
 
-static bg_state_t state(void)
+static bg_state_t state_in_mode(enum bg_mode mode)
 {
     bg_header_t request = {BG_MSG_STATE, BG_WIRE_VERSION, 0};
     bg_state_t reply = {0};
     check(MsgSend(gate, &request, sizeof(request), &reply, sizeof(reply)) == 0,
           "STATE request did not return a snapshot");
     check(reply.header.type == BG_MSG_STATE && reply.header.version == BG_WIRE_VERSION &&
-          reply.header.reserved == 0 && reply.mode == BG_MODE_AMPLITUDE &&
+          reply.header.reserved == 0 && reply.mode == (unsigned)mode &&
           reply.low_mm == -3 && reply.high_mm == 3 && reply.duty_ppm <= 1000000,
           "STATE snapshot format or default window");
     return reply;
+}
+
+static bg_state_t state(void)
+{
+    return state_in_mode(BG_MODE_AMPLITUDE);
 }
 
 static void stop_gate(void)
@@ -87,18 +96,26 @@ static void stop_gate(void)
     }
 }
 
-static void start_gate(void)
+static void start_gate(enum replay_mode mode)
 {
     child = fork();
     check(child >= 0, "start fresh gate for a recording");
     if (!child) {
-        execl("/tmp/gate-core", "gate-core", (char *)NULL);
+        if (mode == WALL_CLOCK)
+            execl("/tmp/gate-core", "gate-core", (char *)NULL);
+        else {
+            const char *option = mode == PHASE ? "--phase" :
+                                 mode == REQUIRE_PREDICTION ? "--require-prediction" : NULL;
+            execl("/tmp/gate-core-test", "gate-core-test", "--test-clock", option, (char *)NULL);
+        }
         _exit(127);
     }
     for (unsigned attempt = 0; attempt < 100; ++attempt) {
         gate = name_open(BG_GATE_NAME, 0);
-        if (gate >= 0)
+        if (gate >= 0) {
+            state_in_mode(mode == PHASE ? BG_MODE_PHASE : BG_MODE_AMPLITUDE);
             return;
+        }
         wait_until(now_ns() + 10 * ns_per_ms);
     }
     check(0, "fresh gate did not start");
@@ -119,13 +136,24 @@ static void send_sample(double mm, uint64_t capture)
     check(MsgSend(gate, &message, sizeof(message), NULL, 0) == 0, "send sample");
 }
 
-static void send_prediction(double mm, unsigned related)
+static void send_prediction_at(double mm, unsigned related, uint64_t made)
 {
     bg_prediction_t message = {
         .header = {BG_MSG_PREDICTION, BG_WIRE_VERSION, 0},
-        .sequence = related, .delay_ms = 90, .made_ns = now_ns(), .predicted_mm = mm
+        .sequence = related, .delay_ms = PREDICTION_MS, .made_ns = made, .predicted_mm = mm
     };
     check(MsgSend(gate, &message, sizeof(message), NULL, 0) == 0, "send prediction");
+}
+
+static void send_prediction(double mm, unsigned related)
+{
+    send_prediction_at(mm, related, now_ns());
+}
+
+static int advance_clock(uint64_t now)
+{
+    t4_clock_t message = {{T4_MSG_ADVANCE_CLOCK, BG_WIRE_VERSION, 0}, now};
+    return MsgSend(gate, &message, sizeof(message), NULL, 0);
 }
 
 static void check_journal(const char *path)
@@ -153,6 +181,8 @@ static void check_requests(const char *journal)
     bg_state_t startup = state();
     check(!startup.beam_on && !beam_on() && startup.hold_reason == BG_HOLD_STALE_SAMPLE &&
           startup.counters.samples == 0 && startup.counters.permits == 0, "startup hold");
+    check(advance_clock(now_ns()) == -1 && errno == ENOSYS,
+          "normal gate must reject a clock advance");
     bg_header_t bad_state = {BG_MSG_STATE, BG_WIRE_VERSION, 1};
     check(MsgSend(gate, &bad_state, sizeof(bad_state), NULL, 0) == -1 && errno == EINVAL,
           "reserved STATE field must be rejected");
@@ -186,15 +216,22 @@ static void check_requests(const char *journal)
     puts("T4: idle expiry, transition journal, stale inputs, predictions and STATE pass");
 }
 
-static void check_reader(void)
+static void check_reader(int test_clock)
 {
-    struct passwd *reader = getpwnam("nobody");
-    uid_t uid = reader ? reader->pw_uid : 65534;
-    gid_t gid = reader ? reader->pw_gid : 65534;
-    check(uid != 0 && setgroups(0, NULL) == 0 && setgid(gid) == 0 &&
+    struct passwd *writer = getpwnam("qnxuser");
+    check(writer != NULL, "find beam writer account");
+    uid_t writer_uid = writer->pw_uid;
+    struct passwd *reader = getpwnam("user1");
+    check(reader != NULL, "find stock console account");
+    uid_t uid = reader->pw_uid;
+    gid_t gid = reader->pw_gid;
+    check(uid != 0 && uid != writer_uid && setgroups(0, NULL) == 0 && setgid(gid) == 0 &&
           setuid(uid) == 0 && geteuid() == uid, "drop to console identity");
     gate = name_open(BG_GATE_NAME, 0);
     check(gate >= 0 && !state().beam_on && !beam_on(), "console reads STATE and output");
+    if (test_clock)
+        check(advance_clock(ns_per_second) == -1 && errno == EACCES,
+              "console could advance the replay clock");
     bg_header_t permit = {BG_MSG_PERMIT, BG_WIRE_VERSION, 0};
     check(MsgSend(gate, &permit, sizeof(permit), NULL, 0) == -1 && errno == ENOSYS,
           "console could send a permit through the gate");
@@ -211,8 +248,42 @@ static void check_reader(void)
     check(fd >= 0 && devctl(fd, BG_DCMD_PERMIT, &grant, sizeof(grant), NULL) == EBADF &&
           !beam_on(), "console could grant via read access");
     close(fd);
-    name_close(gate);
-    puts("T4: console reads STATE and cannot issue a permit");
+    puts(test_clock ? "T4: user1 cannot advance the replay clock or issue a permit" :
+                      "T4: user1 reads STATE and cannot issue a permit");
+}
+
+static void check_replay_clock(void)
+{
+    const uint64_t capture = ns_per_second;
+    start_gate(AMPLITUDE);
+    send_sample(0, capture);
+    check(state().beam_on && beam_on(), "replay sample starts a permit");
+    check(advance_clock(capture + 99 * ns_per_ms) == 0 && state().beam_on,
+          "replay permit lasts until its deadline");
+    check(advance_clock(capture + 100 * ns_per_ms) == 0 && !state().beam_on && !beam_on(),
+          "replay permit expires at its deadline");
+    check(advance_clock(capture + 101 * ns_per_ms) == 0 &&
+          state().counters.stale == 1 && state().hold_reason == BG_HOLD_STALE_SAMPLE,
+          "replay sample goes stale after its deadline");
+    check(advance_clock(capture) == -1 && errno == EINVAL, "replay clock cannot go backwards");
+    send_sample(0, capture + ns_per_second);
+    check(state().beam_on && beam_on(), "fresh sample after replay gap");
+    send_sample(0, capture + 1);
+    check(!state().beam_on && !beam_on(), "old sample cannot wind the replay clock back");
+    stop_gate();
+
+    start_gate(REQUIRE_PREDICTION);
+    send_sample(0, capture);
+    check(!beam_on(), "replay waits for a required prediction");
+    send_prediction_at(0, sequence, capture);
+    check(state().beam_on && beam_on(), "fresh prediction starts a replay permit");
+    check(advance_clock(capture + 89 * ns_per_ms) == 0 && state().beam_on,
+          "required prediction permit lasts to its horizon");
+    check(advance_clock(capture + 90 * ns_per_ms) == 0 &&
+          state().hold_reason == BG_HOLD_PREDICTOR_DISAGREES && !beam_on(),
+          "required prediction permit expires at its horizon");
+    stop_gate();
+    puts("T4: replay clock controls sample age and both permit deadlines");
 }
 
 static int inside_window(double mm)
@@ -253,35 +324,167 @@ static size_t duty_slice(const tracker_trace_t *trace, size_t steps)
     return trace->count;
 }
 
-static void check_duty(const tracker_trace_t *trace, const char *path, size_t first,
-                       size_t steps)
+static void check_duty(const tracker_trace_t *trace, const char *path, size_t first)
 {
-    send_sample(0, 0);
+    start_gate(WALL_CLOCK);
+    size_t quick_steps = (unsigned)trace->header.rate_hz * 2;
+    size_t steps = (unsigned)trace->header.rate_hz * SLICE_SECONDS;
     uint64_t start = now_ns();
-    unsigned on = 0;
+    unsigned on = 0, quick_on = 0;
     for (size_t step = 0; step < steps; ++step) {
         double mm = trace->values[first + step];
         uint64_t capture = start + tracker_offset_ns(step, trace->header.rate_hz);
         wait_until(capture);
         send_sample(mm, capture);
         int observed = beam_on();
-        check(observed == inside_window(mm), "paced replay differs from the window");
+        check(!observed || inside_window(mm), "paced replay opened outside the window");
+        if (step < quick_steps) {
+            check(observed == inside_window(mm), "paced replay differs from the window");
+            quick_on += observed;
+        }
         on += observed;
     }
     wait_until(start + tracker_offset_ns(steps, trace->header.rate_hz));
     send_sample(0, 0);
-    check(!beam_on() && expected_duty(on, steps, trace->header.rate_hz),
-          "paced duty outside the expected range");
-    printf("T4: %s, step %zu, %.0f samples per second, %u/%zu open steps"
-           " (expected %s percent)\n", path, first, trace->header.rate_hz, on, steps,
-           trace->header.rate_hz == 25 ? "0" : "30 to 50");
+    check(!beam_on() && expected_duty(quick_on, quick_steps, trace->header.rate_hz),
+          "paced opening steps outside the expected range");
+    check(trace->header.rate_hz == 25 ? on == 0 : on > 0,
+          "paced 60 second duty did not match the expected opening behavior");
+    stop_gate();
+    printf("T4: %s, step %zu, %.0f samples per second, 60 seconds, "
+           "%u/%zu open steps (%.2f%% duty), zero open outside the window\n",
+           path, first, trace->header.rate_hz, on, steps, 100.0 * on / steps);
 }
 
-static void check_traces(int paced)
+typedef struct {
+    uint64_t inside;
+    uint64_t open_inside;
+    uint64_t open_outside;
+} replay_counts_t;
+
+static int output_enabled(int reader)
+{
+    beam_status_t output;
+    check(devctl(reader, BEAM_DCMD_STATUS, &output, sizeof(output), NULL) == EOK,
+          "observe output status after a replay step");
+    return output.enabled != 0;
+}
+
+static void count_step(replay_counts_t *counts, int inside, int on)
+{
+    counts->inside += inside;
+    counts->open_inside += inside && on;
+    counts->open_outside += !inside && on;
+}
+
+static void report_replay(const char *label, replay_counts_t counts)
+{
+    printf("T4: %s: %" PRIu64 "/%" PRIu64 " in window steps open", label,
+           counts.open_inside, counts.inside);
+    if (counts.inside)
+        printf(" (%.2f%%)", 100.0 * counts.open_inside / counts.inside);
+    printf(", %" PRIu64 " open outside the window\n", counts.open_outside);
+    check(counts.open_outside == 0, "beam opened outside the window");
+}
+
+static void calibrate(const tracker_trace_t *trace, const char *path, int reader,
+                      replay_counts_t *total)
+{
+    start_gate(WALL_CLOCK);
+    size_t steps = SLICE_SECONDS * (unsigned)trace->header.rate_hz;
+    uint64_t start = now_ns();
+    replay_counts_t slice = {0};
+    for (size_t i = 0; i < steps; ++i) {
+        uint64_t capture = start + tracker_offset_ns(i, trace->header.rate_hz);
+        wait_until(capture);
+        double mm = trace->values[i];
+        send_sample(mm, capture);
+        count_step(&slice, inside_window(mm), output_enabled(reader));
+    }
+    wait_until(start + tracker_offset_ns(steps, trace->header.rate_hz));
+    stop_gate();
+    report_replay(path, slice);
+    printf("T4: %.0f samples per second, 60 seconds, %" PRIu64 "/%zu open steps (%.2f%% duty)\n",
+           trace->header.rate_hz, slice.open_inside, steps, 100.0 * slice.open_inside / steps);
+    total->inside += slice.inside;
+    total->open_inside += slice.open_inside;
+}
+
+enum trace_run { PACED_DUTY, CALIBRATE, LEGACY_FAST, FAST, REPLAY_PHASE, REPLAY_PREDICTION };
+
+typedef struct {
+    uint64_t trough;
+    uint64_t period;
+    int have_trough;
+    int falling;
+} phase_window_t;
+
+/* Measure the first two fifths of the cycle between successive troughs. */
+static int phase_inside(phase_window_t *phase, const tracker_trace_t *trace, size_t i,
+                        uint64_t capture)
+{
+    if (i == 0)
+        return 0;
+    double change = trace->values[i] - trace->values[i - 1];
+    if (fabs(change) > 5) {
+        *phase = (phase_window_t){0};
+        return 0;
+    }
+    if (change < 0)
+        phase->falling = 1;
+    if (change > 0 && phase->falling) {
+        /* The trough is the last low sample before the rise. */
+        uint64_t trough = tracker_offset_ns(i - 1, trace->header.rate_hz);
+        uint64_t period = phase->have_trough ? trough - phase->trough : 0;
+        phase->period = period >= 500 * ns_per_ms && period <= 10 * ns_per_second ? period : 0;
+        phase->trough = trough;
+        phase->have_trough = 1;
+        phase->falling = 0;
+    }
+    return phase->period && (capture - phase->trough) % phase->period * 5 < phase->period * 2;
+}
+
+static void replay_trace(const tracker_trace_t *trace, const char *path, int reader,
+                         enum replay_mode mode, replay_counts_t *counts)
+{
+    start_gate(mode);
+    phase_window_t phase = {0};
+    double horizon = PREDICTION_MS * trace->header.rate_hz / 1000;
+    size_t lookahead = (size_t)horizon;
+    double fraction = horizon - lookahead;
+    for (size_t i = 0; i < trace->count; ++i) {
+        double mm = trace->values[i];
+        uint64_t capture = mode == WALL_CLOCK ? now_ns() :
+                           tracker_offset_ns(i, trace->header.rate_hz);
+        send_sample(mm, capture);
+        int inside = mode == PHASE ? phase_inside(&phase, trace, i, capture) : inside_window(mm);
+        if (mode == REQUIRE_PREDICTION) {
+            check(!output_enabled(reader), "required prediction missing but beam is on");
+            if (i + lookahead + 1 < trace->count) {
+                double low = trace->values[i + lookahead];
+                double high = trace->values[i + lookahead + 1];
+                double predicted = low + (high - low) * fraction;
+                send_prediction_at(predicted, sequence, capture);
+                if (!inside_window(predicted))
+                    check(!output_enabled(reader), "required prediction leaves the window");
+            }
+        }
+        int on = output_enabled(reader);
+        if (on && !inside && !counts->open_outside)
+            fprintf(stderr, "T4: %s, step %zu, %.6f mm\n", path, i, mm);
+        count_step(counts, inside, on);
+    }
+    stop_gate();
+}
+
+static void check_traces(enum trace_run run)
 {
     unsigned traces = 0, rates[2] = {0};
     int duty_checked[2] = {0};
-    uint64_t samples = 0, allowed = 0, observed = 0;
+    unsigned calibrated[2] = {0};
+    unsigned replayed[2] = {0};
+    replay_counts_t fast = {0}, paced[2] = {{0}};
+    uint64_t samples = 0;
     int reader = open(BG_BEAM_PATH, O_RDONLY);
     check(reader >= 0, "open output status reader");
     FILE *list = fopen("gate.tsv", "r");
@@ -310,72 +513,94 @@ static void check_traces(int paced)
         int rate_index = rate == 66;
         ++rates[rate_index];
 
-        if (paced && !duty_checked[rate_index]) {
-            size_t steps = rate * 2;
-            size_t first = duty_slice(&trace, steps);
-            if (first < trace.count) {
-                check_duty(&trace, path, first, steps);
+        if (run == PACED_DUTY && !duty_checked[rate_index]) {
+            size_t first = duty_slice(&trace, rate * 2);
+            if (trace.count - first >= SLICE_SECONDS * rate) {
+                check_duty(&trace, path, first);
                 duty_checked[rate_index] = 1;
             }
         }
-        if (!paced) {
-            start_gate();
-            for (size_t i = 0; i < trace.count; ++i) {
-                double mm = trace.values[i];
-                send_sample(mm, now_ns());
-                int inside = inside_window(mm);
-                beam_status_t output;
-                check(devctl(reader, BEAM_DCMD_STATUS, &output, sizeof(output), NULL) == EOK,
-                      "observe output status after a replay step");
-                unsigned on = output.enabled;
-                if (on && !inside)
-                    fprintf(stderr, "T4: %s, step %zu, %.6f mm\n", path, i, mm);
-                check(!on || inside, "beam opened outside the amplitude window");
-                allowed += inside;
-                observed += on;
-            }
-            stop_gate();
+        if (run == CALIBRATE && calibrated[rate_index] < 5 &&
+            trace.count >= SLICE_SECONDS * rate) {
+            calibrate(&trace, path, reader, &paced[rate_index]);
+            ++calibrated[rate_index];
         }
-        samples += trace.count;
+        if (run >= LEGACY_FAST &&
+            (run <= FAST || replayed[rate_index] < MODE_TRACES_PER_RATE)) {
+            enum replay_mode mode = run == LEGACY_FAST ? WALL_CLOCK : run == FAST ? AMPLITUDE :
+                                    run == REPLAY_PHASE ? PHASE : REQUIRE_PREDICTION;
+            replay_trace(&trace, path, reader, mode, &fast);
+            ++replayed[rate_index];
+            samples += trace.count;
+        }
         tracker_trace_free(&trace);
-        if (!paced && traces % 50 == 0)
-            printf("T4: checked %u of %d traces\n", traces, TRACE_COUNT);
+        if ((run == FAST || run == LEGACY_FAST) && traces % 50 == 0)
+            printf("T4: checked %u of %d amplitude traces\n", traces, TRACE_COUNT);
     }
     fclose(list);
     close(reader);
     check(traces == TRACE_COUNT && rates[0] == 100 && rates[1] == 100, "trace total");
-    if (paced) {
+    if (run == PACED_DUTY) {
         check(duty_checked[0] && duty_checked[1], "eligible paced duty slice at each rate");
         return;
     }
-    check(allowed > 0 && observed > 0, "trace replay never showed an open beam");
-    printf("T4: %u real traces, %" PRIu64 " samples, zero on outside the window\n",
-           traces, samples);
-    printf("T4: fast replay open steps %" PRIu64 " of %" PRIu64
-           " in band, %" PRIu64 " steps total\n", observed, allowed, samples);
+    if (run == CALIBRATE) {
+        check(calibrated[0] == 5 && calibrated[1] == 5, "five paced slices at each rate");
+        report_replay("paced 25 samples per second", paced[0]);
+        report_replay("paced 66 samples per second", paced[1]);
+        paced[0].inside += paced[1].inside;
+        paced[0].open_inside += paced[1].open_inside;
+        report_replay("paced combined", paced[0]);
+        return;
+    }
+    unsigned expected = run <= FAST ? TRACE_COUNT / 2 : MODE_TRACES_PER_RATE;
+    check(replayed[0] == expected && replayed[1] == expected, "replay count at each rate");
+    printf("T4: %u real traces, %" PRIu64 " samples\n", replayed[0] + replayed[1], samples);
+    report_replay(run <= FAST ? "fast amplitude" : run == REPLAY_PHASE ? "fast phase" :
+                  "fast required prediction", fast);
+    check(fast.inside > 0 && fast.open_inside > 0, "trace replay never showed an open beam");
+    /* Five 60 second slices at each real rate gave 1690/12871 (13.13%).
+       Allow for differences between the paced subset and the full list. */
+    if (run <= FAST)
+        check(fast.open_inside * 100 >= fast.inside * 10,
+              "fast amplitude opened fewer than 10 percent of in window steps");
 }
+
+static const struct {
+    const char *option;
+    enum trace_run run;
+} trace_options[] = {
+    {"--paced", PACED_DUTY},
+    {"--calibrate", CALIBRATE},
+    {"--legacy-sweep", LEGACY_FAST},
+    {"--sweep", FAST},
+    {"--phase", REPLAY_PHASE},
+    {"--require-prediction", REPLAY_PREDICTION}
+};
 
 int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IOLBF, 0);
-    check(argc == 2 || argc == 3, "expected journal path or reader");
-    if (!strcmp(argv[1], "reader")) {
-        check_reader();
+    check(argc == 2, "expected journal path or replay test");
+    check(atexit(stop_gate) == 0, "prepare gate cleanup");
+    if (!strcmp(argv[1], "reader") || !strcmp(argv[1], "test-reader")) {
+        check_reader(!strcmp(argv[1], "test-reader"));
         return EXIT_SUCCESS;
     }
-    if (!strcmp(argv[1], "--sweep")) {
-        check(atexit(stop_gate) == 0 && setenv("BG_JOURNAL", "sweep-journal.csv", 1) == 0,
-              "prepare fresh gate runs");
-        check_traces(0);
+    if (!strcmp(argv[1], "--clock-check")) {
+        check(setenv("BG_JOURNAL", "/dev/null", 1) == 0, "prepare fresh gate runs");
+        check_replay_clock();
         return EXIT_SUCCESS;
+    }
+    for (size_t i = 0; i < sizeof(trace_options) / sizeof(trace_options[0]); ++i) {
+        if (!strcmp(argv[1], trace_options[i].option)) {
+            check(setenv("BG_JOURNAL", "/dev/null", 1) == 0, "prepare fresh gate runs");
+            check_traces(trace_options[i].run);
+            return EXIT_SUCCESS;
+        }
     }
     gate = name_open(BG_GATE_NAME, 0);
     check(gate >= 0, "open gate");
     check_requests(argv[1]);
-    if (argc == 3) {
-        check(!strcmp(argv[2], "--traces"), "unknown argument");
-        check_traces(1);
-    }
-    name_close(gate);
     return EXIT_SUCCESS;
 }

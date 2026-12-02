@@ -1,0 +1,23 @@
+﻿T4: traces/2264.txt: 0/0 in window steps open (0.00%), 0 open outside the window
+T4: 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty)
+T4: traces/622.txt: 0/0 in window steps open (0.00%), 0 open outside the window
+T4: 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty)
+T4: traces/772.txt: 0/0 in window steps open (0.00%), 0 open outside the window
+T4: 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty)
+T4: traces/1188.txt: 0/0 in window steps open (0.00%), 0 open outside the window
+T4: 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty)
+T4: traces/989.txt: 0/0 in window steps open (0.00%), 0 open outside the window
+T4: 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty)
+T4: traces/1131.txt: 88/2934 in window steps open (3.00%), 0 open outside the window
+T4: 66 samples per second, 60 seconds, 88/3960 open steps (2.22% duty)
+T4: traces/259.txt: 390/2578 in window steps open (15.13%), 0 open outside the window
+T4: 66 samples per second, 60 seconds, 390/3960 open steps (9.85% duty)
+T4: traces/1894.txt: 316/2874 in window steps open (11.00%), 0 open outside the window
+T4: 66 samples per second, 60 seconds, 316/3960 open steps (7.98% duty)
+T4: traces/375.txt: 423/2163 in window steps open (19.56%), 0 open outside the window
+T4: 66 samples per second, 60 seconds, 423/3960 open steps (10.68% duty)
+T4: traces/1393.txt: 473/2322 in window steps open (20.37%), 0 open outside the window
+T4: 66 samples per second, 60 seconds, 473/3960 open steps (11.94% duty)
+T4: paced 25 samples per second: 0/0 in window steps open (0.00%), 0 open outside the window
+T4: paced 66 samples per second: 1690/12871 in window steps open (13.13%), 0 open outside the window
+T4: paced combined: 1690/12871 in window steps open (13.13%), 0 open outside the window
