@@ -1,0 +1,11 @@
+T4: console reads STATE and cannot issue a permit
+T4: idle expiry, transition journal, stale inputs, predictions and STATE pass
+T4: traces/2264.txt, step 104, 25 samples per second, 0/50 open steps (expected 0 percent)
+T4: traces/259.txt, step 72, 66 samples per second, 49/132 open steps (expected 30 to 50 percent)
+One sample: startup OFF, fresh ON, expired OFF
+T4: checked 50 of 200 traces
+T4: checked 100 of 200 traces
+T4: checked 150 of 200 traces
+T4: checked 200 of 200 traces
+T4: 200 real traces, 1267470 samples, zero on outside the window
+T4: fast replay open steps 4359 of 577596 in band, 1267470 steps total
