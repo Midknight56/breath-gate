@@ -1,0 +1,10 @@
+﻿T4: user1 reads STATE and cannot issue a permit
+T4: idle expiry, transition journal, stale inputs, predictions and STATE pass
+One sample: startup OFF, fresh ON, expired OFF
+T4: checked 50 of 200 amplitude traces
+T4: checked 100 of 200 amplitude traces
+T4: checked 150 of 200 amplitude traces
+T4: checked 200 of 200 amplitude traces
+T4: 200 real traces, 1267470 samples
+T4: fast amplitude: 4359/577596 in window steps open (0.75%), 0 open outside the window
+T4: fast amplitude opened fewer than 10 percent of in window steps (errno 2, sample 1267470)

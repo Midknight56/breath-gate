@@ -1,0 +1,18 @@
+﻿T4: normal gate refuses the test clock option
+T4: user1 reads STATE and cannot issue a permit
+T4: idle expiry, transition journal, stale inputs, predictions and STATE pass
+T4: user1 cannot advance the replay clock or issue a permit
+T4: replay clock controls sample age and both permit deadlines
+One sample: startup OFF, fresh ON, expired OFF
+T4: traces/2264.txt, step 104, 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty), zero open outside the window
+T4: traces/259.txt, step 72, 66 samples per second, 60 seconds, 450/3960 open steps (11.36% duty), zero open outside the window
+T4: checked 50 of 200 amplitude traces
+T4: checked 100 of 200 amplitude traces
+T4: checked 150 of 200 amplitude traces
+T4: checked 200 of 200 amplitude traces
+T4: 200 real traces, 1267470 samples
+T4: fast amplitude: 87784/577596 in window steps open (15.20%), 0 open outside the window
+T4: 20 real traces, 111424 samples
+T4: fast phase: 12378/16281 in window steps open (76.03%), 0 open outside the window
+T4: 20 real traces, 111424 samples
+T4: fast required prediction: 8992/51744 in window steps open (17.38%), 0 open outside the window
