@@ -1,0 +1,12 @@
+== steady-chair on main
+steady-chair: FAIL: tools/qvm is missing
+exit=1
+== breath-gate on main
+breath-gate: FAIL: tools/qvm is missing
+exit=1
+== steady-chair on branch
+steady-chair-qvm: PASS: tests use the repo's own tools/qvm
+exit=0
+== breath-gate on branch
+breath-gate-qvm: PASS: tests use the repo's own tools/qvm
+exit=0

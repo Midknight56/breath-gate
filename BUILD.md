@@ -16,13 +16,20 @@ make test
 
 ## Run the sample
 
-With the named machine runner installed, the test boots a fresh guest, copies the programs, runs the sample and stops its machine. Supply an unused machine name when working in a shared pool.
+The tests start QNX machines with `tools/qvm`, a copy kept inside this repo. It needs no root and no systemd, and it runs without KVM when KVM is missing (slower). Install its packages and point it at the quick start image:
+
+```bash
+sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil
+export QVM_IMG="$HOME/qsti/qemu/output"   # the folder that holds ifs.bin and disk-qemu
+```
+
+Each test starts a fresh machine with its own disk overlay and stops it when the test ends. The test copies the programs, runs the sample and stops its machine. Set `BG_GUEST_NAME` to choose the machine name.
 
 ```bash
 BG_GUEST_NAME=breath-gate-1 tests/target/s0_skeleton.sh
 ```
 
-For a judge with no named machine runner, provide QEMU for x86_64, KVM access, OpenSSH, sshpass, iproute2 and the stock image account. Set `QNX_IMAGE_DIR` to the directory that holds `ifs.bin` and the raw `disk-qemu` file. Local port 2222 must be free. The same test starts a private disk snapshot in the background and stops it on exit.
+To skip `tools/qvm`, set `BG_GUEST_BACKEND=qemu` and provide QEMU for x86_64, KVM access, OpenSSH, sshpass, iproute2 and the stock image account. Set `QNX_IMAGE_DIR` to the directory that holds `ifs.bin` and the raw `disk-qemu` file. Local port 2222 must be free. The same test starts a private disk snapshot in the background and stops it on exit.
 
 ```bash
 export QNX_IMAGE_DIR="$HOME/qsti/qemu/output"

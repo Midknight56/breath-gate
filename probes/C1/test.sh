@@ -4,6 +4,7 @@ set -euo pipefail
 machine=${1:?usage: bash probes/C1/test.sh MACHINE or --build-only}
 remote=/tmp/breath-c1
 here=$(cd "$(dirname "$0")" && pwd)
+source "$here/../../scripts/lib/qvm.sh"
 build=$(mktemp -d)
 trap 'rm -f "$build/c1-play"; rmdir "$build"' EXIT
 if ! qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror "$here/play.c" -o "$build/c1-play" -lm; then
