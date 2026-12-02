@@ -1,0 +1,21 @@
+Build from sources
+mkdir -p build/qnx
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/beam/beam_main.c -o build/qnx/beam
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/tracker/tracker_main.c -o build/qnx/tracker-in -lm
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/gate/qnx/gate_main.c -o build/qnx/gate-core
+mkdir -p build/host
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP tests/host/test_contracts.c -o build/host/test_contracts
+build/host/test_contracts
+8 checks, 0 failures
+Data checks passed: counts, missing file, wrong checksum preserved
+
+Fresh named guest 1
+One sample: startup OFF, fresh ON, expired OFF
+Fresh named guest 2, feature gate
+| S0 | One sample and an expiring permit | PASS | One sample: startup OFF, fresh ON, expired OFF
+Red: 8 of 9.
+Named guest 1: inactive
+Named guest 2: inactive
+Fresh guest using the direct image runner
+One sample: startup OFF, fresh ON, expired OFF
+Local port 2222 released

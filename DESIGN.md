@@ -21,7 +21,7 @@ Amplitude mode uses a closed interval of chest positions in mm. Phase mode selec
 
 ## Messages
 
-The field layouts are in `include/bg_msgs.h`. Local messages use the guest's native byte order. Version 1 reserves zero for unused header fields. Positions are finite 64 bit floating point numbers in mm. Times in ns share the guest monotonic clock. A host simulation supplies its own clock in the same units.
+The field layouts are in `include/bg_msgs.h`. Local messages use the guest's native byte order. Wire version 0.1 reserves zero for unused header fields. Positions are finite 64 bit floating point numbers in mm. Times in ns share the guest monotonic clock. A host simulation supplies its own clock in the same units.
 
 | Message | Sender and recipient | Contract |
 | --- | --- | --- |

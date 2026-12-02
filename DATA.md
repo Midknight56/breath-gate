@@ -36,4 +36,4 @@ Pass a directory as the first argument to select a download folder. Set `RESPDB_
 | respphase | 0 |
 | signal | 2511 |
 
-All 12 user tables are shown. These are raw row counts. The published cohort totals come from the authors. Package 2 C must check patient identifiers and usable signals before writing the split. The reader opens the file in read only mode.
+All 12 user tables are shown. These are raw row counts. The published cohort totals come from the authors. Package `2-C` must check patient identifiers and usable signals before writing the split. The reader opens the file in read only mode.

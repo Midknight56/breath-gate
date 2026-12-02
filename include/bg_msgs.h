@@ -6,7 +6,7 @@
 
 #define BG_GATE_NAME "breath-gate"
 #define BG_BEAM_PATH "/dev/beam"
-#define BG_WIRE_VERSION 1u
+#define BG_WIRE_VERSION 0x0001u /* 0.1: high byte major, low byte minor */
 #define BG_QUALITY_GOOD 1u
 #define BG_PERMIT_MAX_MS 250u
 
