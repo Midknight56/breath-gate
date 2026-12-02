@@ -1,16 +1,40 @@
 # Build and run
 
-| Item | Value |
-| --- | --- |
-| QNX version | QNX Software Development Platform 8.0 (free QNX Everywhere licence) |
-| Target | QEMU, x86_64, the QNX 8.0 quick start image __QSTI_VERSION__ __ALSO__ |
-| Toolchain | qcc (`ntox86_64`), from the SDP |
-| Host | Ubuntu 22.04 or 24.04 (WSL2 works) |
+Breath Gate is a research prototype, not a medical device. The guest programs run on the stock QNX 8.0 quick start image for x86_64. The host checks run on Ubuntu 24.04. WSL 2 with that distribution is also supported.
 
-## Steps
+## Build
 
-1. Install SDP 8.0 and the quick start image for QEMU with the QNX Software Center.
-2. `source ~/qnx800/qnxsdp-env.sh`
-3. `./scripts/build.sh`
-4. `./scripts/run-qemu.sh <path to the quick start image's output folder>`
-5. `./scripts/gate.sh`
+Install the QNX 8.0 Software Development Platform and the x86_64 quick start image. On Ubuntu, provide Bash, GNU Make, gcc and Python 3 with SQLite support. Run the following from the project root.
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+scripts/build.sh
+make test
+```
+
+`make qnx` calls `qcc -Vgcc_ntox86_64`. It builds `beam`, `gate-core` and `tracker-in` in `build/qnx/`. `make host` builds the plain C host checks in `build/host/`. Later packages add the patient model and gate logic to the host build. `make test` runs the host checks. These commands need no breathing data.
+
+## Run the sample
+
+With the named machine runner installed, the test boots a fresh guest, copies the programs, runs the sample and stops its machine. Supply an unused machine name when working in a shared pool.
+
+```bash
+BG_GUEST_NAME=breath-gate-1 tests/target/s0_skeleton.sh
+```
+
+For a judge with no named machine runner, provide QEMU for x86_64, KVM access, OpenSSH, sshpass, iproute2 and the stock image account. Set `QNX_IMAGE_DIR` to the directory that holds `ifs.bin` and the raw `disk-qemu` file. Local port 2222 must be free. The same test starts a private disk snapshot in the background and stops it on exit.
+
+```bash
+export QNX_IMAGE_DIR="$HOME/qsti/qemu/output"
+BG_GUEST_BACKEND=qemu tests/target/s0_skeleton.sh
+```
+
+Both paths run without a window or sound. The beam device starts as root to attach its path. The device allows its owner, `qnxuser`, to send permits. Other accounts have read access. The test reads startup OFF, fresh ON and expired OFF. These observations concern a software output.
+
+`scripts/gate.sh` runs S0 and prints the eight feature rows. It writes the table under `evidence/`. Exit code 1 is expected while any feature row is RED. S0 itself exits 0 on success.
+
+## Add a package
+
+Keep each package's build rules in a `.mk` file under its owned source folder. The top Makefile includes `src/*/*.mk`, `src/*/*/*.mk` and `sim/*/*.mk`. Append program targets to `QNX_BINS` or `HOST_BINS`. Give each target its sources and header prerequisites. Use `QNX_CC` or `HOST_CC`, `CPPFLAGS` and `CFLAGS`. Use `build/qnx` or `build/host` as an order only prerequisite.
+
+Host checks named `tests/host/test_*.c` and `tests/host/test_*.sh` run automatically. A package can keep a check in its own source tree by appending its executable to `HOST_TESTS` or its shell script to `HOST_SHELL_TESTS` in its fragment. The runner is `tests/host/test.h`. The timing package owns fragments whose names start with `timing`. No package needs to edit the top Makefile.

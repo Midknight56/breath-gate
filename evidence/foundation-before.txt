@@ -1,0 +1,17 @@
+# Gate: Breath Gate (02 Dec 2026 10:42 AM)
+
+| Test | Checks | Result | Number or last line | Time |
+| --- | --- | --- | --- | --- |
+| S0 | One sample and an expiring permit | FAIL (1) | Missing foundation program: build/qnx/tracker-in | 0 s |
+| T1 | Window edges and interlocks | RED (not built) | | |
+| T2 | Patient dose inside and outside | RED (not built) | | |
+| T3 | Permit expires after sender loss | RED (not built) | | |
+| T4 | Window and duty on 200 traces | RED (not built) | | |
+| T5 | Fault holds and journal | RED (not built) | | |
+| T6 | Dose with prediction on held out patients | RED (not built) | | |
+| T7 | Controller timing report | RED (not built) | | |
+| T8 | Console pages in a hidden browser | RED (not built) | | |
+
+Red: 9 of 9. Total time 0 s.
+make: *** No rule to make target 'test'.  Stop.
+python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/breath-gate-foundation/tools/respdb_tables.py': [Errno 2] No such file or directory

@@ -1,9 +1,45 @@
-# Design
+# Breath Gate
+
+Breath Gate is a research prototype, not a medical device. The beam in this project is a software state. S0 sends one chest position and reads that state on the guest.
 
 ## Parts
 
-## Messages between parts
+| Part | Role |
+| --- | --- |
+| Tracker | Reads a trace at its recorded rate. Sends chest position and capture time. S0 accepts one position on the command line. |
+| Gate | Checks the measured breath and the interlocks. Renews or withholds a short permit. The planned controller has high priority. |
+| Beam device | Owns the simulated output at `/dev/beam`. It uses its own clock to decide whether its permit is fresh. |
+| Predictor | Offers a future chest position with a sequence number and time. It runs at low priority. A late answer cannot open the beam. |
+| Interlocks | Hold on stale input, a sudden jump, irregular breathing or baseline drift. Process loss and operator hold have separate reasons. |
+| Console | Reads state for the therapist and physicist pages. Shows the trace, window, lamp, progress and reason for a hold. |
+| Timing test | Feeds a known trace and reports the error in our controller against the planned 100 ms reference. |
+| Host model | Steps a virtual tumour and credits enabled time inside or outside the model target. The view renders that model for the film. |
+| Journal | Records each change in beam state with time and reason. |
+| Codelab | Explains the expiring permit using the simulated device. |
 
-## Decisions
+Amplitude mode uses a closed interval of chest positions in mm. Phase mode selects an interval within a breath. Phase zero is the start of inhalation. The phase increases through one million parts per cycle, then wraps to zero. A start greater than the end selects an interval that crosses zero. Both edges count. S0 uses only the amplitude band from minus 3 to plus 3 mm.
 
-## What is not done
+## Messages
+
+The field layouts are in `include/bg_msgs.h`. Local messages use the guest's native byte order. Wire version 0.1 reserves zero for unused header fields. Positions are finite 64 bit floating point numbers in mm. Times in ns share the guest monotonic clock. A host simulation supplies its own clock in the same units.
+
+| Message | Sender and recipient | Contract |
+| --- | --- | --- |
+| SAMPLE | Tracker to gate | Header, sequence number, quality and capture time, followed by the measured position. Quality 1 means good. The tracker advances the number for each sample. |
+| PREDICTION | Predictor to gate | Header, matching sample number, delay in ms, time made and position predicted for the capture time plus the delay. |
+| PERMIT | Gate to beam | Device command `BG_DCMD_PERMIT` carries a permit number, lifetime in ms and reason. There is no extra payload header. Zero lifetime closes the output. A positive lifetime requires reason zero. The beam measures lifetime from receipt. S0 caps it at 250 ms. |
+| STATE | Console to gate | Send the STATE header alone. The reply includes the mode, both window definitions, observed beam state, hold reason, duty in parts per million and counts since startup. Duty is the fraction of elapsed observation time spent on. |
+
+SAMPLE and PREDICTION use synchronous requests with an empty success reply. STATE returns one complete snapshot. An unsupported request returns an error. In S0 only SAMPLE and PERMIT have handlers. Each fresh open and read of the beam device returns one line, `ON` or `OFF`.
+
+## Design decisions
+
+1. The output starts off. Only an unexpired permit can open it. Loss of renewal lets it close by itself.
+2. The host model alone knows the tumour position. It counts one fixed step of dose time for each enabled step. The gate sees only the chest signal.
+3. Timing reports measure our own controller code.
+4. Fetch RespDB separately and credit its authors. Split training and test sets by patient. Keep that split in a file.
+5. The film shows the virtual model and names no real machine or maker. Use the description “research prototype, not a medical device”.
+6. Train on the host. Run inference on the guest using a small plain C model or the available inference runtime.
+7. The planned gate has no network access. The planned console account can read state and cannot write permits. S0 has no console or network code in the gate. It exercises the device file permissions. It does not install a process security policy.
+
+The plain C gate takes an injected clock so tests can advance time without sleeping. See `src/gate/core/gate_core.h`. The seed, step duration, lag, scale and model target belong to the patient model in `sim/headless/patient.h`. Both headers define interfaces for later packages.
