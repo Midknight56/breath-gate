@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Therapist | Breath Gate</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>Breath Gate</strong>
+    <nav aria-label="Console">
+      <a href="/" aria-current="page">Therapist</a>
+      <a href="/physicist">Physicist</a>
+      <a href="/timing">Timing report</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Therapist</h1>
+    <section class="panel status" aria-label="Beam status">
+      <p id="lamp" class="lamp" role="status">Beam unknown</p>
+      <dl>
+        <div><dt>Hold reason</dt><dd id="reason">Waiting for controller state</dd></div>
+        <div><dt>Gate window</dt><dd id="window">Unavailable</dd></div>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Beam transition trace</h2>
+      <figure>
+        <div class="plot">
+          <div class="axis" aria-hidden="true"><span>ON</span><span>OFF</span></div>
+          <canvas id="trace" width="720" height="176" role="img"
+                  aria-label="Beam transition trace" aria-describedby="trace-summary"></canvas>
+        </div>
+        <figcaption id="trace-summary">Waiting for the journal</figcaption>
+      </figure>
+    </section>
+    <section class="panel">
+      <h2>Run progress</h2>
+      <dl>
+        <div><dt>Samples processed</dt><dd id="samples">Unavailable</dd></div>
+        <div><dt>Samples accepted</dt><dd id="accepted">Unavailable</dd></div>
+        <div><dt>Samples held</dt><dd id="held">Unavailable</dd></div>
+        <div><dt>Beam duty</dt><dd id="duty">Unavailable</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer>research prototype, not a medical device</footer>
+</body>
+</html>
