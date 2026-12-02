@@ -1,12 +1,12 @@
 # RespDB
 
-RespDB is a respiratory signal dataset by Lukas Wimmert, Frederic Madesta, Tobias Gauer and Rene Werner, published in 2024. The authors describe 2,510 signals from 419 patients. Their record gives sample rates of 25 and 66 Hz. The original data carries the Creative Commons Attribution 4.0 licence. [Dataset](https://doi.org/10.25592/uhhfdm.17691) · [Licence](https://creativecommons.org/licenses/by/4.0/)
+RespDB is a public respiratory signal dataset. Its record lists 2,510 signals from 419 patients, at 25 and 66 samples per second.
 
-Also cite Lukas Wimmert, Maximilian Nielsen, Frederic Madesta, Tobias Gauer, Christian Hofmann and Rene Werner. Their paper on respiratory signal predictors appeared in *Medical Physics* in 2024. [Paper](https://doi.org/10.1002/mp.17038)
+Source data: [RespDB record](https://www.fdr.uni-hamburg.de/record/17691) · [Licence: CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## Fetch and inspect
 
-From the project root, run the following in Bash. The script verifies the published MD5 checksum before making a download available. It prints both credits. The repository contains no copy of the database.
+From the project root, run the following in Bash. The script verifies the published MD5 checksum before making a download available. It prints the source link. The repository contains no copy of the database.
 
 ```bash
 scripts/fetch-respdb.sh

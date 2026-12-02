@@ -63,4 +63,4 @@ the current smoothed position. The median was 0.869. The spread of the
 middle half was 0.245. The project split and trace spans differ from
 the paper's.
 
-[RespDB source and credit](../../DATA.md).
+[RespDB source](../../DATA.md).

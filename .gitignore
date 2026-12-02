@@ -22,3 +22,7 @@ qnx800/
 *.keystore
 # Large data fetched by script
 data/raw/
+
+# RespDB traces are made locally by probes/C1/respdb.py and never committed.
+probes/C1/*-25.txt
+probes/C1/*-66.txt

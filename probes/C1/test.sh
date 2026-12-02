@@ -14,6 +14,12 @@ echo "PASS: playback probe built"
 if [[ "$machine" == --build-only ]]; then
     exit 0
 fi
+for file in treatment-66.txt planning-25.txt; do
+    if [[ ! -f $here/$file ]]; then
+        echo "FAIL: $file is missing. Make it first: python3 probes/C1/respdb.py PUBLISHED_RESPDB_FILE"
+        exit 1
+    fi
+done
 qvm ssh "$machine" "mkdir -p $remote"
 qvm put "$machine" "$build/c1-play" "$here/treatment-66.txt" "$here/planning-25.txt" "$remote"
 

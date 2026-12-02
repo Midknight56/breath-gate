@@ -37,7 +37,7 @@ SAMPLE and PREDICTION use synchronous requests with an empty success reply. STAT
 1. The output starts off. Only an unexpired permit can open it. Loss of renewal lets it close by itself.
 2. The host model alone knows the tumour position. It counts one fixed step of dose time for each enabled step. The gate sees only the chest signal.
 3. Timing reports measure our own controller code.
-4. Fetch RespDB separately and credit its authors. Split training and test sets by patient. Keep that split in a file.
+4. Fetch RespDB separately and link its source record. Split training and test sets by patient. Keep that split in a file.
 5. The film shows the virtual model and names no real machine or maker. Use the description “research prototype, not a medical device”.
 6. Train on the host. Run inference on the guest using a small plain C model or the available inference runtime.
 7. The planned gate has no network access. The planned console account can read state and cannot write permits. S0 has no console or network code in the gate. It exercises the device file permissions. It does not install a process security policy.

@@ -32,11 +32,8 @@ def show_tables(db):
 def export_trace(signal_id, name, modality, rate, step_ms, amplitude):
     path = Path(__file__).with_name(name)
     header = (
-        "# RespDB 1.0.1, Wimmert, Madesta, Gauer and Werner (2024).\n"
-        "# Dataset: https://doi.org/10.25592/uhhfdm.17691\n"
-        "# Licence: https://creativecommons.org/licenses/by/4.0/\n"
-        "# Paper: Wimmert, Nielsen, Madesta, Gauer, Hofmann and Werner (2024), "
-        "https://doi.org/10.1002/mp.17038\n"
+        "# Source data: RespDB 1.0.1, https://www.fdr.uni-hamburg.de/record/17691\n"
+        "# Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\n"
         f"# Signal {signal_id}, {modality}. {len(amplitude)} samples.\n"
         f"# Median source interval {step_ms:g} ms. Playback {rate} samples per second.\n"
         "# One value in mm per line, converted from cm. All source samples in order.\n"

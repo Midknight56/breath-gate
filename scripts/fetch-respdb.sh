@@ -32,5 +32,5 @@ else
     mv -- "$part" "$file"
 fi
 printf 'Verified %s  %s\n' "$expected" "$file"
-echo 'RespDB, Wimmert, Madesta, Gauer and Werner (2024). DOI 10.25592/uhhfdm.17691. CC BY 4.0.'
-echo 'Wimmert et al., Medical Physics (2024). DOI 10.1002/mp.17038.'
+echo 'Source data: https://www.fdr.uni-hamburg.de/record/17691'
+echo 'Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/'
