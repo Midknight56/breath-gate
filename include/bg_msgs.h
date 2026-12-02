@@ -83,9 +83,12 @@ typedef struct {
     uint32_t hold_reason;
     uint32_t duty_ppm;
     bg_counters_t counters;
+    /* Newest accepted sample, for the breathing trace. Zero capture time: none yet. */
+    bg_mm_t last_sample_mm;
+    uint64_t last_capture_ns;
 } bg_state_t;
 
 _Static_assert(sizeof(bg_header_t) == 8 && sizeof(bg_sample_t) == 32 &&
                sizeof(bg_prediction_t) == 32 && sizeof(bg_permit_t) == 16 &&
-               sizeof(bg_state_t) == 104, "message layout changed");
+               sizeof(bg_state_t) == 120, "message layout changed");
 #endif

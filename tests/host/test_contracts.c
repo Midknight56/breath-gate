@@ -10,7 +10,8 @@ int main(void)
     BG_CHECK(sizeof(bg_sample_t) == 32);
     BG_CHECK(sizeof(bg_prediction_t) == 32);
     BG_CHECK(sizeof(bg_permit_t) == 16);
-    BG_CHECK(sizeof(bg_state_t) == 104);
+    BG_CHECK(sizeof(bg_state_t) == 120);
+    BG_CHECK(offsetof(bg_state_t, last_capture_ns) == 112);
     BG_CHECK(offsetof(bg_sample_t, header) == 0);
     BG_CHECK(offsetof(bg_prediction_t, made_ns) == 16);
     BG_CHECK(BG_MSG_SAMPLE != BG_MSG_PREDICTION);
