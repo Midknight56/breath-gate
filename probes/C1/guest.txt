@@ -1,0 +1,6 @@
+PASS: playback probe built
+rate=66 sent=2315 received=2315 intervals=2314 mean_ms=15.151785 over_2ms=0
+PASS: full trace at 66 samples per second
+rate=25 sent=1345 received=1345 intervals=1344 mean_ms=40.000462 over_2ms=0
+PASS: full trace at 25 samples per second
+PASS: empty trace rejected
