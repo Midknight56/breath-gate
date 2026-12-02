@@ -1,0 +1,19 @@
+Step 1
+Built the server and client.
+Step 2
+Copied the programs to the guest.
+Step 3
+OFF
+Step 4
+ON
+ON
+OFF expired
+OFF
+Step 5
+ON
+OFF client gone
+OFF
+Step 6
+Lab server stopped.
+PASS: All codelab output lines matched.
+Test guest stopped.
