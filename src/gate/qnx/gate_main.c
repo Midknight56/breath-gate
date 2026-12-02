@@ -176,6 +176,7 @@ static void reply_state(controller_t *gate, int rcvid)
         .duty_ppm = duty, .counters = bg_gate_counters(gate->core)
     };
     state.counters.permits = gate->grants;
+    bg_gate_last_sample(gate->core, &state.last_sample_mm, &state.last_capture_ns);
     MsgReply(rcvid, EOK, &state, sizeof(state));
 }
 

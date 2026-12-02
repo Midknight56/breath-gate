@@ -19,7 +19,7 @@ printf '%s\n' '<h2>Controller timing test fixture</h2><p>100 ms reference</p>' >
 deadline=$((SECONDS + 3600))
 until guest_up >"$scratch/guest.log" 2>&1; do
     case "$(cat "$scratch/guest.log")" in
-        *"limit reached: 10 machines are up"*)
+        *"limit reached:"*" machines are up"*)
             ((SECONDS < deadline)) || exit 1
             sleep 30;;
         *) cat "$scratch/guest.log" >&2; exit 1;;
@@ -50,5 +50,5 @@ if ! curl --silent --show-error --fail --max-time 2 "$base/state" >/dev/null; th
     guest_run 'cat /tmp/t8-console.log'
     exit 1
 fi
-guest_run '(sleep 7; /tmp/t8-input 120; sleep 7; slay gate-core) </dev/null >/tmp/t8-input.log 2>&1 &'
-"${BG_T8_PYTHON:-python3}" src/console/test_t8.py "$base" 120
+guest_run '(sleep 7; /tmp/t8-input 400 --curve; sleep 7; slay gate-core) </dev/null >/tmp/t8-input.log 2>&1 &'
+"${BG_T8_PYTHON:-python3}" src/console/test_t8.py "$base" 400

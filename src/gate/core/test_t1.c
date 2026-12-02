@@ -273,6 +273,33 @@ static void predictions(void)
     bg_gate_destroy(f.gate);
 }
 
+static void latest_accepted_sample(void)
+{
+    fixture_t f;
+    start(&f, defaults);
+    bg_state_t state = { .last_sample_mm = 99, .last_capture_ns = 99 };
+    bg_gate_last_sample(f.gate, &state.last_sample_mm, &state.last_capture_ns);
+    BG_CHECK(state.last_sample_mm == 0);
+    BG_CHECK(state.last_capture_ns == 0);
+
+    sample(&f, 100, 0.5);
+    bg_gate_last_sample(f.gate, &state.last_sample_mm, &state.last_capture_ns);
+    BG_CHECK(state.last_sample_mm == 0.5);
+    BG_CHECK(state.last_capture_ns == 100 * NS_PER_MS);
+
+    sample(&f, 150, 3.25);
+    expect(&f, BG_HOLD_OUT_OF_WINDOW);
+    f.now = 170 * NS_PER_MS;
+    send_sample(&f, f.now, 0, 1);
+    send_sample(&f, 149 * NS_PER_MS, BG_QUALITY_GOOD, 1);
+    f.now = 500 * NS_PER_MS;
+    expect(&f, BG_HOLD_STALE_SAMPLE);
+    bg_gate_last_sample(f.gate, &state.last_sample_mm, &state.last_capture_ns);
+    BG_CHECK(state.last_sample_mm == 3.25);
+    BG_CHECK(state.last_capture_ns == 150 * NS_PER_MS);
+    bg_gate_destroy(f.gate);
+}
+
 int main(void)
 {
     amplitude_and_expiry();
@@ -281,6 +308,7 @@ int main(void)
     jump_and_breath_period();
     baseline_drift();
     predictions();
+    latest_accepted_sample();
     fputs("T1: ", stdout);
     return bg_test_result();
 }

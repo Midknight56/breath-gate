@@ -1,6 +1,6 @@
 # Breath Gate console
 
-The therapist page shows the beam lamp, hold reason, active gate window and samples processed. The trace shows beam transitions from the gate journal. The current STATE message has no breathing position. The physicist page shows the active gate setup and run counts.
+The therapist page shows the beam lamp, hold reason, active gate window and samples processed. The breathing curve shows the last 25 seconds of position samples seen by the page. The page requests STATE every 200 ms while active. It skips a request if the last one is still in progress. The shaded band marks the position bounds in millimetres. In phase mode the gate window label shows the phase range. The strip below the curve uses the beam transition journal. The physicist page shows the active gate setup and run counts.
 
 Build the console with the QNX kit from the project root in Ubuntu.
 
