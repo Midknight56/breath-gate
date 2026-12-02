@@ -1,0 +1,37 @@
+/usr/bin/ld: /tmp/ccCyEWYl.o: in function `fixed_trace':
+test_t2.c:(.text+0x1e2): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text+0x21d): undefined reference to `bg_patient_state'
+/usr/bin/ld: test_t2.c:(.text+0x3a1): undefined reference to `bg_patient_step'
+/usr/bin/ld: test_t2.c:(.text+0x3ae): undefined reference to `bg_patient_state'
+/usr/bin/ld: test_t2.c:(.text+0x602): undefined reference to `bg_patient_destroy'
+/usr/bin/ld: /tmp/ccCyEWYl.o: in function `main':
+test_t2.c:(.text.startup+0xc2): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0xcd): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0xe5): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0x20d): undefined reference to `bg_patient_synthetic_chest'
+/usr/bin/ld: test_t2.c:(.text.startup+0x221): undefined reference to `bg_patient_synthetic_chest'
+/usr/bin/ld: test_t2.c:(.text.startup+0x245): undefined reference to `bg_patient_synthetic_chest'
+/usr/bin/ld: test_t2.c:(.text.startup+0x262): undefined reference to `bg_patient_synthetic_chest'
+/usr/bin/ld: test_t2.c:(.text.startup+0x29a): undefined reference to `bg_patient_lock_step'
+/usr/bin/ld: test_t2.c:(.text.startup+0x2c8): undefined reference to `bg_patient_step'
+/usr/bin/ld: test_t2.c:(.text.startup+0x2d0): undefined reference to `bg_patient_synthetic_chest'
+/usr/bin/ld: test_t2.c:(.text.startup+0x2da): undefined reference to `bg_patient_step'
+/usr/bin/ld: test_t2.c:(.text.startup+0x2e7): undefined reference to `bg_patient_state'
+/usr/bin/ld: test_t2.c:(.text.startup+0x2f9): undefined reference to `bg_patient_state'
+/usr/bin/ld: test_t2.c:(.text.startup+0x3ef): undefined reference to `bg_patient_destroy'
+/usr/bin/ld: test_t2.c:(.text.startup+0x3f7): undefined reference to `bg_patient_destroy'
+/usr/bin/ld: test_t2.c:(.text.startup+0x3ff): undefined reference to `bg_patient_destroy'
+/usr/bin/ld: test_t2.c:(.text.startup+0x40d): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0x492): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0x517): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0x59c): undefined reference to `bg_patient_init'
+/usr/bin/ld: test_t2.c:(.text.startup+0x621): undefined reference to `bg_patient_init'
+/usr/bin/ld: /tmp/ccCyEWYl.o:test_t2.c:(.text.startup+0x69f): more undefined references to `bg_patient_init' follow
+/usr/bin/ld: /tmp/ccCyEWYl.o: in function `main':
+test_t2.c:(.text.startup+0x6c7): undefined reference to `bg_patient_step'
+/usr/bin/ld: test_t2.c:(.text.startup+0x6db): undefined reference to `bg_patient_lock_step'
+/usr/bin/ld: test_t2.c:(.text.startup+0x6e8): undefined reference to `bg_patient_state'
+/usr/bin/ld: test_t2.c:(.text.startup+0x779): undefined reference to `bg_patient_destroy'
+/usr/bin/ld: test_t2.c:(.text.startup+0x877): undefined reference to `bg_patient_state'
+collect2: error: ld returned 1 exit status
+Exit code 1
