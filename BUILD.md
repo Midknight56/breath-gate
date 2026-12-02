@@ -1,6 +1,6 @@
 # Build and run
 
-Breath Gate is a research prototype, not a medical device. The guest programs run on the stock QNX 8.0 quick start image for x86_64. The host checks run on Ubuntu 24.04. WSL 2 with that distribution is also supported.
+Exhale Gate is a research prototype, not a medical device. The guest programs run on the stock QNX 8.0 quick start image for x86_64. The host checks run on Ubuntu 24.04. WSL 2 with that distribution is also supported.
 
 ## Build
 

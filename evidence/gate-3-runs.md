@@ -1,4 +1,4 @@
-# Breath Gate gate, three runs in a row
+# Exhale Gate gate, three runs in a row
 
 Each run is a fresh clone of main at f465721 and a clean build, on 2 Dec 2026, while other QNX test machines ran on the same PC (9 to 13 up). Command per run:
 

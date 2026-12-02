@@ -235,7 +235,7 @@ func label(content: String, location: Vector2, size: int, colour: Color) -> Labe
 func build_overlay() -> void:
 	overlay = CanvasLayer.new()
 	add_child(overlay)
-	label("BREATH GATE  /  PATIENT VIEW", Vector2(42, 28), 15, SOFT)
+	label("EXHALE GATE  /  PATIENT VIEW", Vector2(42, 28), 15, SOFT)
 	label("The beam waits for the breath.", Vector2(40, 53), 37, TEXT)
 	rect(Vector2(40, 110), Vector2(880, 1), Color("#254356"))
 	rect(Vector2(665, 135), Vector2(255, 314), Color("#102738"))

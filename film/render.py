@@ -36,7 +36,7 @@ def card(section, title):
         draw.text((x, y), label, font=ImageFont.truetype(str(FONTS / face), size),
                   fill=colour, anchor="lt")
 
-    text(64, 55, "BREATH GATE  /  " + section, 22, SOFT, True)
+    text(64, 55, "EXHALE GATE  /  " + section, 22, SOFT, True)
     text(60, 104, title, 53, bold=True)
     draw.line((64, 190, 1216, 190), fill=LINE, width=2)
     return image, draw, text

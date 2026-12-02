@@ -1,4 +1,4 @@
-# First checks: Breath Gate
+# First checks: Exhale Gate
 
 Lane lead summary. Details: one file per check in `first-checks/`.
 
