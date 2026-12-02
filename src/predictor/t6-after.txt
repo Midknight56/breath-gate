@@ -1,0 +1,9 @@
+make: 'build/host/test_t6' is up to date.
+PASS: forecast, late proposal, matching sample and measured window
+Fit: 166 train patients, 718/718 train signals, history 8, 480 ms, scaled MSE 0.18887.
+Dose replay: 251 test patients, 1147/1147 test signals, seed 20261202, 480 ms in both arms.
+Model beam time, no prediction: 18736.16 s inside, 17507.04 s outside.
+Model beam time, prediction on: 9848.92 s inside, 5356.56 s outside.
+Outside share: 48.30% to 35.23%. Outside time fell for 1111/1114 signals with baseline outside time.
+Relative RMSE: median 0.869, IQR 0.245 (1147 signals, current smoothed position = 1).
+PASS: T6 outside dose and outside share fell on held out patients
