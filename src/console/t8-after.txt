@@ -2,6 +2,7 @@ PASS console refused the beam writer account
 PASS console account denied beam write access
 PASS therapist window, empty trace and initial hold
 PASS guest state changes, sample progress and journal trace
+PASS breathing curve ends at the live sample with the window and beam on interval drawn
 PASS physicist setup and timing report page with fixture
 PASS page server accepts reads on named routes only
 PASS controller disconnect clears live values
