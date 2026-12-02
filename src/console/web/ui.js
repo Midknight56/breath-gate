@@ -4,11 +4,11 @@ const elements = Object.fromEntries(
     [...document.querySelectorAll("[id]")].map(element => [element.id, element])
 );
 const holdReasons = [
-    "None", "Stale sample", "Outside gate window", "Cough or jump",
+    "None", "Stale reading", "Outside gate window", "Cough or jump",
     "Irregular breath", "Baseline drift", "Predictor disagrees",
     "Process lost", "Operator hold"
 ];
-const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
+const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 const positionText = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const pollMs = 200;
 const breathSpanNs = 25_000_000_000n;
@@ -180,7 +180,7 @@ function showBreath(state, journal) {
         setAttributes(latest, {
             cx: x(last.time), cy: y(last.mm), visibility: "visible", "data-capture-ns": last.time
         });
-        show("breath-summary", `Last sample: ${positionText.format(last.mm)} mm`);
+        show("breath-summary", `Last reading: ${positionText.format(last.mm)} mm`);
     } else {
         latest.setAttribute("visibility", "hidden");
         latest.removeAttribute("data-capture-ns");

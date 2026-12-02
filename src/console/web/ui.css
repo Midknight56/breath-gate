@@ -127,3 +127,41 @@ canvas {
   background: #0c1723;
 }
 .report { width: 100%; min-height: 65vh; border: 1px solid #36516b; }
+
+/* Wide screens: the therapist sees the whole console without scrolling. */
+@media (min-width: 1200px) {
+    header, main, footer {
+        max-width: none;
+        padding-inline: 42px;
+    }
+
+    header {
+        padding-block: 15px;
+        font-size: 19px;
+    }
+
+    main.therapist {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        grid-template-areas:
+            "title title"
+            "status status"
+            "curve progress"
+            "curve transitions";
+        gap: 16px;
+        padding-block: 18px 0;
+    }
+
+    main.therapist h1 { grid-area: title; margin: 0; font-size: 38px; }
+    main.therapist > .panel { margin: 0; }
+    .status { grid-area: status; }
+    main.therapist > section:nth-of-type(2) { grid-area: curve; }
+    main.therapist > section:nth-of-type(3) { grid-area: transitions; }
+    main.therapist > section:nth-of-type(4) { grid-area: progress; }
+    main.therapist > section:nth-of-type(4) dl { display: grid; grid-template-columns: 1fr 1fr; }
+    main.therapist > section:nth-of-type(4) dd { font-size: 23px; }
+    main.therapist h2 { font-size: 20px; }
+    #breath { height: 274px; }
+    #trace { height: 56px; }
+    footer { padding-block: 12px; }
+}

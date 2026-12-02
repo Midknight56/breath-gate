@@ -24,21 +24,6 @@ def guest(name, command):
 
 
 def prepare(page):
-    page.add_style_tag(path=Path(__file__).with_name("console.css"))
-    page.evaluate("""() => {
-        const clean = element => {
-            const text = element.textContent.replace(/samples?/gi, word =>
-                (word[0] === 'S' ? 'Reading' : 'reading') + (word.endsWith('s') ? 's' : ''));
-            if (text !== element.textContent) element.textContent = text;
-        };
-        document.querySelectorAll('dt').forEach(clean);
-        for (const element of document.querySelectorAll('#reason, #breath-summary, #trace-summary')) {
-            clean(element);
-            new MutationObserver(() => clean(element)).observe(element, {
-                childList: true, subtree: true, characterData: true,
-            });
-        }
-    }""")
     footer = page.locator("footer").bounding_box()
     if footer["y"] + footer["height"] > SIZE["height"]:
         raise ValueError(f"The console ends at row {footer['y'] + footer['height']:.0f} "
