@@ -159,6 +159,12 @@ else
     else
         skip_case T10 "Trained predictor on a guest with unchanged gate code" "Missing full export."
     fi
+    if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
+        run_case T11 "Beam holds through predictor pause and loss" env BG_T11_PYTHON="$python" \
+            timeout -k 30 1200 bash tests/target/t11.sh "$dataset"
+    else
+        skip_case T11 "Beam holds through predictor pause and loss" "Missing full export."
+    fi
 fi
 
 {
@@ -167,10 +173,10 @@ fi
     printf '| --- | --- | --- | --- |\n'
     printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2V
     printf '\n%d failed and %d skipped out of %d rows.\n' "$failures" "$skips" "${#rows[@]}"
-    for id in T4 T5 T6 T7 T9 T10 Full; do
+    for id in T4 T5 T6 T7 T9 T10 T11 Full; do
         if [[ -f $report/$id.log ]]; then
             printf '\n'
-            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|T9[: ]|T10: Journal:|T10 PASS|Forecast parity:|Largest absolute error:|Full host replay:)' \
+            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|T9[: ]|T10: Journal:|T10 PASS|T11 \||Forecast parity:|Largest absolute error:|Full host replay:)' \
                 "$report/$id.log" | sed 's/^/- /'
         fi
     done

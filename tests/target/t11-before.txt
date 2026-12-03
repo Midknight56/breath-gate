@@ -1,0 +1,7 @@
+timeout -k 30 1200 bash tests/target/t11.sh ~/l6-respdb/all breath-gate-g9-1 (commit 5be63e343485a192d76e6f4dde85335e38c2c576)
+T11 | Phase | Readings | Inside readings | Predictions | Open inside | Open outside | Prediction holds | Stale reading holds
+T11 | before | 85 | 52 | 54 | 1 | 0 | 0 | 0
+T11 | stopped | 1 | 60 | 0 | 0 | 0 | 1 | 0
+T11 | resumed | 215 | 52 | 97 | 14 | 0 | 13 | 0
+T11 | killed | 199 | 107 | 0 | 0 | 0 | 1 | 0
+FAIL: readings did not keep arriving before resumed

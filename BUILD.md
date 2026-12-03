@@ -66,7 +66,9 @@ build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-all
 bash scripts/gate.sh build/respdb-gate build/respdb-all
 ```
 
-`scripts/gate.sh` runs eleven rows, in this order: T1, T2, S0, T3, T4, T5, T6, T7, T8, T9 and T10. Each row that needs QNX starts its own fresh machine. The gate makes its own Python environment outside the repo. It writes the table to `build/gate/run.*/report.md`. It exits 0 only when all eleven rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
+`scripts/gate.sh` runs twelve rows, in this order: T1, T2, S0, T3, T4, T5, T6, T7, T8, T9, T10 and T11. Each row that needs QNX starts its own fresh machine. The gate makes its own Python environment outside the repo. It writes the table to `build/gate/run.*/report.md`. It exits 0 only when all twelve rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
+
+T11 pauses, resumes and kills the predictor during one breathing trace with prediction required. It checks that readings keep arriving and counts beam openings and journal holds in each phase.
 
 ## Add a package
 
