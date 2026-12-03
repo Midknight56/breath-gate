@@ -14,6 +14,10 @@ live_prepare() {
     history=$(sed -n 's/.*history \([0-9]*\), 480 ms.*/\1/p' "$root/src/predictor/t6-after.txt")
     [[ $history =~ ^[0-9]+$ ]]
     printf 'BG_PREDICTOR_0.1 480 %s\n' "$history" > "$work/predictor.model"
+    # BG_LIVE_MODEL=trained runs the trained 32 reading model instead (same gate code).
+    if [[ ${BG_LIVE_MODEL:-} == trained ]]; then
+        cp "$root/src/predictor/linear.model" "$work/predictor.model"
+    fi
 
     source "$HOME/qnx800/qnxsdp-env.sh"
     source "$root/scripts/lib/qvm.sh"

@@ -139,7 +139,7 @@ def capture(urls, names, trace_path, work, output, executable):
                     shots.append(shot)
                 row = []
                 for arm, title, colour in (("off", "Prediction off", "#e6f4f8"),
-                                           ("on", "Prediction on", "#70dbf4")):
+                                           ("on", "Trained model on", "#70dbf4")):
                     duty = pages[arm].locator("#duty").text_content()
                     row.append((title, colour, duty, counters[arm].outside_s))
                 labels.append([[str(shot) for shot in shots], row])
