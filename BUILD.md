@@ -32,14 +32,12 @@ bash scripts/build.sh
 timeout -k 30 1200 bash -ec '
     name=${BG_GUEST_NAME:-test}
     machines=$(qvm list)
-    awk -v name="$name" '\''$2 == "active" { count++; if ($1 == name) used=1 }
-        END { exit (used || count > 10) }'\'' <<< "$machines" ||
-        { echo "Use an unused guest name and wait until at most 10 guests are active." >&2; exit 1; }
+    awk -v name="$name" '\''$1 == name && $2 == "active" { used=1 }
+        END { exit used+0 }'\'' <<< "$machines" ||
+        { echo "Use an unused guest name." >&2; exit 1; }
     trap '\''qvm down "$name"'\'' EXIT
     trap "exit 130" INT
     trap "exit 143" TERM
-    export QVM_MAX=${QVM_MAX:-11}
-    if (( QVM_MAX > 11 )); then QVM_MAX=11; fi
     release=$(qvm up "$name" >&2 && qvm ssh "$name" uname -sr)
     printf "%s\n" "$release"
     [[ $release == "QNX 8.0.0" ]]
@@ -109,6 +107,18 @@ db=data/raw/open_access_rpm_signals_master.db
 The Python setup downloads the packages and browser used by the gate. If the console browser check reports missing system libraries, run `"$python" -m playwright install-deps chromium`. This may ask for administrator access.
 
 ## Run the gate
+
+With the QNX SDP and quick start image set up above, run the quick gate. It needs no breathing data or browser setup.
+
+```bash
+bash scripts/gate.sh --quick
+```
+
+It starts fresh QNX machines and prints the same table as the full gate, with five of its thirteen rows. S0 checks a reading and an expiring permit. T3 checks permit closure, T5 checks fault holds and the journal, and T9 checks permit closure under load. T12 builds and boots the Exhale Gate image and checks startup and permissions. The table and row logs are saved under `build/gate/run.*/`. The quick gate exits 0 if all five rows pass.
+
+In one run on a shared PC with QNX guests under QEMU, all five rows passed in 327.20 seconds, or about 5 minutes and 27 seconds. The timer started when the gate command ran, after the wait for the shared PC.
+
+Run the full gate with both breathing data exports.
 
 ```bash
 bash scripts/setup-check.sh build/respdb-gate build/respdb-all &&

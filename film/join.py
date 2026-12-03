@@ -4,20 +4,22 @@
 """Join the five clips into one film that opens on the live therapist console.
 
 Writes evidence/film/exhale-gate-film.mp4 and evidence/film/captions.srt (burned in), the only caption file.
-If evidence/gate-10-runs.md exists, an 8 s card of that saved record closes the film.
-Usage: python3 film/join.py [evidence/film]
+An 8 s card of the saved record closes the film when the record exists.
 """
+import argparse
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
+
+from check import GATE_CAPTION
+from gate_card import default_record, draw_card
 
 ORDER = (
     ("02-console", "The therapist console, live: the breath, the window and the beam."),
     ("01-beam", "The beam fires only while the tumour is in the window."),
     ("03-hold", "A cough, a frozen sensor or a lost process holds the beam."),
     ("04-predict", "Prediction cuts beam time outside the window."),
-    ("05-gate", "Every check passes on a fresh start."),
+    ("05-gate", GATE_CAPTION),
 )
 STYLE = ("FontName=DejaVu Sans,FontSize=11,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,"
          "BorderStyle=3,Outline=1,Shadow=0,MarginV=3")
@@ -35,14 +37,12 @@ def stamp(ms):
     return f"00:{m:02d}:{s:02d},{f:03d}"
 
 
-def main():
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "evidence/film")
+def join(folder, record):
     start, rows, names = 0.0, [], []
     order = list(ORDER)
-    record = Path("evidence/gate-10-runs.md")
-    if record.exists():
+    if record is not None:
         card = folder / "06-gate-runs.png"
-        subprocess.run(["python3", "-B", "film/gate_card.py", str(record), str(card)], check=True)
+        draw_card(record, card)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", str(card),
                         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", str(folder / "06-gate-runs.mp4")],
                        check=True)
@@ -68,4 +68,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", nargs="?", type=Path, default=Path("evidence/film"))
+    parser.add_argument("--record", type=Path, help="whole gate record to use for the closing card")
+    args = parser.parse_args()
+    record = args.record
+    if record is None and (fallback := default_record()).is_file():
+        record = fallback
+    join(args.folder, record)

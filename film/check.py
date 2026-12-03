@@ -18,12 +18,13 @@ import tempfile
 
 OUTPUT = Path(__file__).resolve().parents[1] / "evidence/film"
 CLIPS = ("01-beam", "02-console", "03-hold", "04-predict", "05-gate")
+GATE_CAPTION = "A recorded gate run from a fresh copy."
 CAPTIONS = (
     "The beam fires only while the tumour is in the window.",
     "The therapist sees the breath, the window and the beam.",
     "A cough, a frozen sensor or a lost process holds the beam.",
     "Prediction cuts beam time outside the window.",
-    "Every check passes on a fresh start.",
+    GATE_CAPTION,
 )
 STILLS = ("01-beam", "02-console", "05-gate")
 PATIENT_FRAMES = 240
@@ -179,7 +180,7 @@ def check(output):
         print(f"PASS {path.name}. {duration:.2f} s. {path.stat().st_size:,} bytes.")
     durations = [duration for duration, _ in info]
     require(sum(durations) < 180, "total runs 3:00 or longer")
-    live = sum(durations[:3]) + durations[4]
+    live = sum(durations[:3])
     if (output / "predict-live.json").is_file():
         live += durations[3]
     require(live > sum(durations) / 2,
@@ -187,8 +188,11 @@ def check(output):
     joined = output / "captions.srt"
     if joined.is_file():
         text = joined.read_text(encoding="utf-8")
-        require(text.startswith("1\n00:00:00,000 --> ") and "The therapist console, live" in text.split("\n\n")[0],
+        blocks = text.strip().split("\n\n")
+        require(text.startswith("1\n00:00:00,000 --> ") and "The therapist console, live" in blocks[0],
                 "the film's captions must open on the live therapist console")
+        require(len(blocks) >= 5 and not re.search(r"\blive\b", blocks[4], re.I),
+                "the gate replay caption must avoid calling the recording live")
         print("PASS One caption file, for the joined film, opening on the live console.")
     for still in STILLS:
         image, = probe(output / f"{still}.png")

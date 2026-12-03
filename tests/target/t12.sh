@@ -7,7 +7,7 @@ source "$HOME/qnx800/qnxsdp-env.sh" >/dev/null
 source scripts/lib/qvm.sh
 
 scratch=$(mktemp -d /tmp/exhale-boot.XXXXXX)
-name=breath-gate-g13-$$
+name=${1:-breath-gate-g13-$$}
 pid=
 cleanup() {
     local status=$?

@@ -5,20 +5,23 @@ root=$PWD
 
 usage() {
     echo 'Usage: bash scripts/gate.sh [fixed export] [full export]'
+    echo '       bash scripts/gate.sh --quick'
     echo '       bash scripts/gate.sh --full [full export]'
 }
 
 mode=gate
 case ${1:-} in
     --help|-h) usage; exit 0 ;;
+    --quick) mode=quick; shift ;;
     --full) mode=full; shift ;;
     -*) usage >&2; exit 2 ;;
 esac
-if (( $# > 2 )) || { [[ $mode == full ]] && (( $# > 1 )); }; then
+if (( $# > 2 )) || { [[ $mode == full ]] && (( $# > 1 )); } ||
+    { [[ $mode == quick ]] && (( $# > 0 )); }; then
     usage >&2
     exit 2
 fi
-if [[ $mode == gate ]]; then
+if [[ $mode != full ]]; then
     source tests/target/machine_pool.sh || exit 1
 fi
 
@@ -42,8 +45,10 @@ for path in Makefile include scripts sim src tests tools; do
 done
 cd "$work" || exit 1
 # The gate makes its own Python environment outside the repo (scripts/py-env.sh), so a fresh clone works.
-python=${BG_GATE_PYTHON:-$(bash scripts/py-env.sh)} || exit 1
-export BG_T8_PYTHON=${BG_T8_PYTHON:-$python}
+if [[ $mode != quick ]]; then
+    python=${BG_GATE_PYTHON:-$(bash scripts/py-env.sh)} || exit 1
+    export BG_T8_PYTHON=${BG_T8_PYTHON:-$python}
+fi
 guest_prefix=${BG_GATE_GUEST_PREFIX:-breath-gate-$$}
 rows=()
 failures=0
@@ -134,38 +139,44 @@ if [[ $mode == full ]]; then
         skip_case Full "Every held out trace at its recorded rate on the host" "Missing full export."
     fi
 else
-    run_case T1 "Window edges and interlocks" make -s test-t1
-    run_case T2 "Patient dose inside and outside" test_t2
+    if [[ $mode == gate ]]; then
+        run_case T1 "Window edges and interlocks" make -s test-t1
+        run_case T2 "Patient dose inside and outside" test_t2
+    fi
     run_case S0 "One reading and an expiring permit" env BG_GUEST_NAME="$guest_prefix-1" bash tests/target/s0_skeleton.sh
     run_case T3 "Permit close and expiry" bash src/beam/t3.sh "$guest_prefix-2"
-    if [[ -r $fixed/gate.tsv ]]; then
-        run_case T4 "Fixed set of 200 traces" test_t4
-    else
-        skip_case T4 "Fixed set of 200 traces" "Missing fixed export."
+    if [[ $mode == gate ]]; then
+        if [[ -r $fixed/gate.tsv ]]; then
+            run_case T4 "Fixed set of 200 traces" test_t4
+        else
+            skip_case T4 "Fixed set of 200 traces" "Missing fixed export."
+        fi
     fi
     run_case T5 "Fault holds and journal" env BG_GUEST_NAME="$guest_prefix-4" bash tests/target/t5.sh
-    if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
-        run_case T6 "Prediction and equal inside time" test_t6
-    else
-        skip_case T6 "Prediction and equal inside time" "Missing full export."
+    if [[ $mode == gate ]]; then
+        if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
+            run_case T6 "Prediction and equal inside time" test_t6
+        else
+            skip_case T6 "Prediction and equal inside time" "Missing full export."
+        fi
+        run_case T7 "Controller timing report on the host and guest" test_t7
+        run_case T8 "Console pages in a hidden browser" env BG_GUEST_NAME="$guest_prefix-6" bash src/console/test_guest.sh
     fi
-    run_case T7 "Controller timing report on the host and guest" test_t7
-    run_case T8 "Console pages in a hidden browser" env BG_GUEST_NAME="$guest_prefix-6" bash src/console/test_guest.sh
     run_case T9 "Priority under load, dropped abilities and rc start" bash src/beam/t9.sh "$guest_prefix-9"
-    if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
-        run_case T10 "Trained predictor on a guest with unchanged gate code" \
-            env BG_T10_SOURCE_ROOT="$root" BG_T10_PYTHON="$python" \
-            bash tests/target/t10.sh "$dataset" "${BG_T10_GUEST_NAME:-$guest_prefix-10}"
-    else
-        skip_case T10 "Trained predictor on a guest with unchanged gate code" "Missing full export."
+    if [[ $mode == gate ]]; then
+        if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
+            run_case T10 "Trained predictor on a guest with unchanged gate code" \
+                env BG_T10_SOURCE_ROOT="$root" BG_T10_PYTHON="$python" \
+                bash tests/target/t10.sh "$dataset" "${BG_T10_GUEST_NAME:-$guest_prefix-10}"
+            run_case T11 "Beam holds through predictor pause and loss" env BG_T11_PYTHON="$python" \
+                timeout -k 30 1200 bash tests/target/t11.sh "$dataset"
+        else
+            skip_case T10 "Trained predictor on a guest with unchanged gate code" "Missing full export."
+            skip_case T11 "Beam holds through predictor pause and loss" "Missing full export."
+        fi
     fi
-    if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
-        run_case T11 "Beam holds through predictor pause and loss" env BG_T11_PYTHON="$python" \
-            timeout -k 30 1200 bash tests/target/t11.sh "$dataset"
-    else
-        skip_case T11 "Beam holds through predictor pause and loss" "Missing full export."
-    fi
-    run_case T12 "Stack startup and permission policy" timeout -k 30 1200 bash tests/target/t12.sh
+    run_case T12 "Stack startup and permission policy" timeout -k 30 1200 \
+        bash tests/target/t12.sh "$guest_prefix-12"
 fi
 
 {
@@ -174,6 +185,9 @@ fi
     printf '| --- | --- | --- | --- |\n'
     printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2V
     printf '\n%d failed and %d skipped out of %d rows.\n' "$failures" "$skips" "${#rows[@]}"
+    if [[ $mode == quick ]]; then
+        printf 'Quick set (%d of 13 rows).\n' "${#rows[@]}"
+    fi
     for id in T4 T5 T6 T7 T9 T10 T11 T12 Full; do
         if [[ -f $report/$id.log ]]; then
             printf '\n'
