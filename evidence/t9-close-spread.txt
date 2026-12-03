@@ -1,0 +1,20 @@
+$ timeout -k 30 1200 bash src/beam/t9.sh breath-gate-g1s-2 (commit adac0e1b124fd43b5e8e7ee3cbea960ec6ac75fa)
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+T9 shipped close time after grant, killed sender, 100 closes: median 0.190 ms, 99th percentile 0.284 ms, max 0.539 ms (bound 91 ms is a ceiling, not a target)
+T9 shipped close time after grant, stopped sender (40 ms timer), 100 closes: median 40.512 ms, 99th percentile 40.582 ms, max 40.600 ms (bound 91 ms is a ceiling, not a target)
+T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+T9 shipped PASS
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+T9 control close time after grant, killed sender, 100 closes: median 0.201 ms, 99th percentile 0.275 ms, max 0.292 ms (bound 91 ms is a ceiling, not a target)
+T9 control: 100 killed senders and 100 stopped senders each recorded one row
+T9 control FAIL as expected
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller
+exit=0

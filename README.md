@@ -56,6 +56,7 @@ Try the permit pattern yourself in the [QNX codelab](codelab/markdown/permit-tha
 | Delay the report says must be corrected | over 0.5 seconds | [AAPM Task Group 76, page 39](docs/research/aapm-tg76-excerpts.txt) |
 | Our controller, largest decision error in T7 | 0.072933 ms | [T7 on a guest](src/gate/qnx/timing_guest_after.txt) |
 | Our beam, permit close bound in T3 and T9 | 91 ms (40 ms permit, 1 ms tick, 50 ms for the guest to get a turn) | [bound and reason](evidence/permit-expiry.md) |
+| Our beam, measured close after grant in T9 (not a measure of QNX) | killed sender: median 0.190 ms, 99th percentile 0.284 ms, max 0.539 ms; stopped sender: median 40.512 ms, 99th percentile 40.582 ms, max 40.600 ms | [T9 spread](evidence/t9-close-spread.txt) |
 
 Even a permit that closes right at the 91 ms bound is the same size as the delays clinic systems already work with, 90 ms to 139 ms from signal to beam on ([bound](evidence/permit-expiry.md), [90 ms](docs/research/aapm-tg76-excerpts.txt), [139 ms](docs/research/gating-delay-2015-abstract.txt)). We did not find a sourced tumour speed, so we give this in time, not in mm. These are timings of our own program under QEMU on a shared PC; they are not a measure of QNX.
 

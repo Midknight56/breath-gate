@@ -24,6 +24,19 @@ T3 passed 1,000 of 1,000 with the same limit and 10 other guests active at launc
 
 These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
 
+## Close spread
+
+The 40 ms permit is the design. The 91 ms bound is a ceiling for the check, not a target. This T9 run at commit adac0e1 printed the spread of close times after grant, 100 closes of each kind on the shipped beam, with the busy loop running ([saved output](t9-close-spread.txt)):
+
+| Sender loss | Median | 99th percentile | Max |
+| --- | --- | --- | --- |
+| Killed sender | 0.190 ms | 0.284 ms | 0.539 ms |
+| Stopped sender (40 ms timer) | 40.512 ms | 40.582 ms | 40.600 ms |
+
+A killed sender closes the beam at once. A stopped sender closes it when the 40 ms permit runs out, about half a millisecond later.
+
+These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+
 ## Earlier runs
 
 What was tested: the beam device in this repo (`src/beam/beam_main.c`), running in the QNX 8.0 quick start image inside the QEMU emulator on a desktop PC, started fresh by `src/beam/t3.sh`.
