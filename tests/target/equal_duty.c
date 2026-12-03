@@ -28,14 +28,15 @@ int main(int argc, char **argv)
            sscanf(argv[3], "%lf", &low) == 1 && sscanf(argv[4], "%lf", &high) == 1 &&
            isfinite(low) && isfinite(high) && low < high);
     bool calibrate = strcmp(argv[1], "thresholds") == 0;
-    assert(calibrate || (sscanf(argv[1], "%lf", &padding) == 1 &&
+    bool decisions = strcmp(argv[1], "decisions") == 0;
+    assert(calibrate || decisions || (sscanf(argv[1], "%lf", &padding) == 1 &&
                         isfinite(padding) && padding >= 0));
 
     uint64_t now = 0;
     const bg_gate_settings_t gate_settings = {
         .mode = BG_MODE_AMPLITUDE,
-        .low_mm = calibrate ? -DBL_MAX : low - padding,
-        .high_mm = calibrate ? DBL_MAX : high + padding,
+        .low_mm = calibrate || decisions ? -DBL_MAX : low - padding,
+        .high_mm = calibrate || decisions ? DBL_MAX : high + padding,
         .max_sample_age_ms = 80, .max_prediction_age_ms = 40,
         .max_jump_mm = 5, .max_baseline_drift_mm = 5,
         .min_breath_period_ms = 1, .max_breath_period_ms = 30000
@@ -63,6 +64,14 @@ int main(int argc, char **argv)
         bg_gate_sample(gate, &sample);
         bg_prediction_t prediction;
         bool predicted = bg_predictor_sample(&predictor, &sample, now, &prediction);
+        if (decisions) {
+            /* The gate checks every condition except the finite window in this mode. */
+            double row[] = {bg_gate_decision(gate).allow, predicted ? prediction.predicted_mm : NAN};
+            if (fwrite(row, sizeof(row), 1, stdout) != 1)
+                return 1;
+            ++i;
+            continue;
+        }
         if (predicted)
             bg_gate_prediction(gate, &prediction);
         unsigned slot = i % DELAY_STEPS;
@@ -81,7 +90,7 @@ int main(int argc, char **argv)
         ++i;
     }
     assert(got == 0 && !ferror(stdin) && i > LEARN_STEPS + DELAY_STEPS);
-    if (!calibrate) {
+    if (!calibrate && !decisions) {
         bg_patient_state_t result = bg_patient_state(patient);
         assert(result.steps == i);
         printf("%" PRIu64 " %" PRIu64 "\n", result.dose_inside_ns, result.dose_outside_ns);

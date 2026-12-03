@@ -36,29 +36,29 @@ belongs to lane integration.
 
 ## Why a straight line, and what a better model changes
 
-The shipped predictor is a straight line fit, not a learned network. The
-only trained value is the history length. We kept it because it has no
-weights to validate, it is a few lines of C, and a wrong forecast is easy
-to explain. The gate treats any forecast as a veto, so a poor forecast can
-cost beam time but cannot open the beam outside the window.
+The shipped predictor fits a straight line. Training sets the history
+length. The fit takes a few lines of C, and a wrong forecast is easy
+to explain. The gate can use a forecast to hold the beam. It still requires
+the measured chest position to be in the window before it can open.
 
-A better model does change the result. `tools/predictor_compare.py` is a
-host only check with a plain gate rule (no interlocks, so its totals differ
-from T6). It fits a direct 12 step linear model on 32 past readings by
-least squares, on the training patients only, and replays the 1,147 held
-out traces. Output: [predictor-compare-after.txt](../../tools/predictor-compare-after.txt).
+`tools/predictor_compare.py` runs on the host with the same gate checks,
+window and baseline as T6. It fits a linear model on the training patients
+only. The model uses 32 past readings to forecast 12 steps ahead. The check
+replays the 1,147 held out traces. [Comparison results](../../tools/predictor-compare-after.txt).
 
 | Host compare, 1,147 held out traces | Straight line | Trained linear |
 | --- | ---: | ---: |
 | Median forecast error | 1.912 mm | 1.316 mm |
-| Inside time, same window | 11,901.44 s | 18,247.80 s |
-| Outside time at matched inside time | 13,403.52 s | 12,851.12 s |
-| Signal 2466, outside time at matched inside time | 73.32 s | 30.40 s |
+| Inside time, same window | 9,848.92 s | 15,140.00 s |
+| Outside time, same window | 5,356.56 s | 7,791.40 s |
+| Outside time at 18,736.16 s inside | 12,097.40 s | 11,310.24 s |
+| Signal 2466, outside time at matched inside time | 73.16 s | 31.00 s |
 
-The biggest change is treatment speed: at the same window the trained
-model keeps about 53 % more beam time inside. The predictor runner takes
-any model that writes a time stamped proposal, so this swap needs no change
-to the gate or the beam.
+Without prediction, the replay gave 18,736.16 s inside and 17,507.04 s
+outside. At the same window the trained model gave about 54 % more
+simulated beam time inside than the straight line and more time outside
+as well. At matched inside time it gave less outside time. A model that
+sends the same proposal fields can run without changes to the gate.
 
 ## T6 results
 
@@ -88,5 +88,26 @@ root mean square error is divided by the error from carrying forward
 the current smoothed position. The median was 0.869. The spread of the
 middle half was 0.245. The project split and trace spans differ from
 the paper's.
+
+## Tumour lag sweep
+
+The host sweep keeps the 480 ms beam delay, forecast and window from T6.
+It changes how far the simulated tumour follows behind the chest. The
+zero lag row reproduces T6. When tumour lag equals beam delay, the model
+scores each beam step at the same chest position that the gate checked.
+[Lag sweep results](../../tests/target/lag-sweep-after.txt).
+
+From Ubuntu with the existing Python environment and full RespDB export,
+run the following after the host test above writes `build/predictor.model`.
+
+```bash
+python=$(bash scripts/py-env.sh)
+gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude -Isrc/gate/core \
+    -Isrc/predictor -Isim/headless tests/target/equal_duty.c \
+    src/gate/core/gate_core.c src/predictor/predictor.c sim/headless/patient.c \
+    -lm -o build/host/equal_duty
+"$python" -B tests/target/lag_sweep.py /home/qnx/l6-respdb/all build/predictor.model build/host/equal_duty
+OPENBLAS_NUM_THREADS=1 "$python" -B tools/predictor_compare.py /home/qnx/l6-respdb/all build/predictor.model build/host/equal_duty
+```
 
 [RespDB source](../../DATA.md).

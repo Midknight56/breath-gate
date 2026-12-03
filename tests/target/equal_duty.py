@@ -14,6 +14,37 @@ from train import HORIZON_STEPS, LEARN_STEPS, load_model, load_split, read_signa
 
 
 STEP_NS = 40_000_000
+T6_PACKAGE = Path(__file__).resolve().parents[2] / "src" / "predictor" / "t6-after.txt"
+
+
+def planning_window(mm):
+    return np.quantile(mm[:LEARN_STEPS], [0.05, 0.45])
+
+
+def replay_inputs(runner, history, mm, low, high):
+    """Read the C gate's window independent decisions and the C forecast."""
+    result = subprocess.run([str(runner.resolve()), "decisions", str(history), str(low), str(high)],
+                            input=mm.tobytes(), capture_output=True, check=True)
+    allowed, forecast = np.frombuffer(result.stdout, dtype=np.float64).reshape(len(mm), 2).T
+    origins = slice(LEARN_STEPS, -HORIZON_STEPS)
+    return mm[origins], allowed[origins].astype(bool), forecast[origins]
+
+
+def in_window(mm, low, high):
+    return (mm >= low) & (mm <= high)
+
+
+def beam_steps(allow, inside):
+    return np.count_nonzero(allow & inside), np.count_nonzero(allow & ~inside)
+
+
+def check_fixed_reference(baseline, predicted):
+    report = T6_PACKAGE.read_text(encoding="utf-8")
+    for arm, steps in (("no prediction", baseline), ("prediction on", predicted)):
+        expected = package_totals(report, arm)
+        actual = tuple(int(count) * STEP_NS for count in steps)
+        if actual != expected:
+            raise ValueError(f"T6 {arm} totals differ in ns: {actual} vs {expected}")
 
 
 def matching_padding(thresholds, target_steps):
@@ -65,7 +96,7 @@ def main():
         mm = read_signal(trace)
         if len(mm) <= LEARN_STEPS + HORIZON_STEPS:
             continue
-        low, high = np.quantile(mm[:LEARN_STEPS], [0.05, 0.45])
+        low, high = planning_window(mm)
         if low == high:
             continue
         recording = low, high, mm.tobytes()

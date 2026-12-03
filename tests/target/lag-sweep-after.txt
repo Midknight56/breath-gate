@@ -1,0 +1,13 @@
+$ python -B tests/target/lag_sweep.py /home/qnx/l6-respdb/all build/predictor.model build/host/equal_duty
+Data: RespDB full export. 1147/1147 T6 test traces, 251 patients.
+Beam delay and forecast horizon: 480 ms in every row. Straight line history: 8 samples.
+Same decision and scoring window in both arms: 5th to 45th percentile of the first 20 s.
+Tumour lag shifts the chest signal used to score each delivered beam step. Between samples, use linear interpolation.
+T6 reference: 0 ms tumour lag and 480 ms beam delay. The 480 ms tumour lag row is a separate case.
+Tumour lag (ms) | Off inside (s) | Off outside (s) | Off outside (%) | On inside (s) | On outside (s) | On outside (%)
+              0 |       18736.16 |        17507.04 |          48.30% |       9848.92 |        5356.56 |         35.23%
+            100 |       21283.80 |        14959.40 |          41.28% |      11101.36 |        4104.12 |         26.99%
+            200 |       24360.92 |        11882.28 |          32.78% |      12547.64 |        2657.84 |         17.48%
+            300 |       28154.48 |         8088.72 |          22.32% |      13963.60 |        1241.88 |          8.17%
+            480 |       36243.20 |            0.00 |           0.00% |      15205.48 |           0.00 |          0.00%
+Worst outside share: prediction off 48.30% at 0 ms; prediction on 35.23% at 0 ms.
