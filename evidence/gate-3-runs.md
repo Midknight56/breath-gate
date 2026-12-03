@@ -68,3 +68,12 @@ A fresh clone of main at b2de44f (after the judge round 1 fixes) and a clean bui
 | T8 | Console pages in a hidden browser | PASS |
 
 0 failed and 0 skipped out of 9 rows.
+
+## Runs 5 and 6 (3 Dec 2026)
+
+| Run | Commit | Rows passed | Note |
+| --- | --- | ---: | --- |
+| 5 | 0337bde | 8 of 9 | T3 FAIL: trial 640 of 1,000 recorded its close after the 70 ms check bound; 11 machines up on the PC. The beam closed. |
+| 6 | 853f57e | 9 of 9 | Fresh clone and clean build, 490 s. T3 now prints how late a miss is. |
+
+Between runs 5 and 6, three standalone T3 runs passed 3,000 of 3,000 trials. See [permit-expiry.md](permit-expiry.md).
