@@ -224,7 +224,9 @@ static void check_losses(FILE *journal)
         }
         if (off.expired_ns < (stopped ? deadline_ns : fault_ns) ||
             off.expired_ns > off.granted_ns + BOUND_MS * NS_PER_MS) {
-            fprintf(stderr, "T3: trial %u recorded its hold outside the expected bound\n", trial + 1);
+            fprintf(stderr, "T3: trial %u recorded its hold outside the expected bound "
+                    "(closed %.3f ms after grant, bound %d ms)\n", trial + 1,
+                    (double)(off.expired_ns - off.granted_ns) / NS_PER_MS, BOUND_MS);
             exit(EXIT_FAILURE);
         }
         check_row(journal, off.expired_ns);
