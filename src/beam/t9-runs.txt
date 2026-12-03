@@ -1,0 +1,106 @@
+Runs with source revision 8811c5578ce1279403e1b17668d5c02296af39c6. Bound set in 8617e743b482fe23ae6bc2b6cc2ca789d142c7d7.
+
+Run 1 (2026-12-03 09:09:14 UTC). Other active guests at launch: 11.
+Host load averages: 10.13 11.78 12.01.
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+T9 shipped PASS
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+T9 control: 100 killed senders and 100 stopped senders each recorded one row
+T9 control FAIL as expected
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller
+Guest shut down
+Other active guests at finish: 9.
+Exit status: 0.
+
+Run 2 (2026-12-03 09:11:33 UTC). Other active guests at launch: 10.
+Host load averages: 8.57 10.55 11.51.
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+T9 shipped PASS
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+T9 control: 100 killed senders and 100 stopped senders each recorded one row
+T9 control FAIL as expected
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller
+Guest shut down
+Other active guests at finish: 8.
+Exit status: 0.
+
+Run 3 (2026-12-03 09:13:49 UTC). Other active guests at launch: 7.
+Host load averages: 9.32 10.27 11.28.
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+T9 shipped PASS
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+T9 control: 100 killed senders and 100 stopped senders each recorded one row
+T9 control FAIL as expected
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller
+Guest shut down
+Other active guests at finish: 11.
+Exit status: 0.
+
+Run 4 (2026-12-03 09:15:58 UTC). Other active guests at launch: 11.
+Host load averages: 8.27 9.43 10.83.
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+T9 shipped PASS
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+T9 control: 100 killed senders and 100 stopped senders each recorded one row
+T9 control FAIL as expected
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller
+Guest shut down
+Other active guests at finish: 7.
+Exit status: 0.
+
+Run 5 (2026-12-03 09:18:09 UTC). Other active guests at launch: 7.
+Host load averages: 11.39 10.49 11.05.
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+T9 shipped PASS
+T9: busy loops running at priorities 45 and 15
+T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+T9 control: 100 killed senders and 100 stopped senders each recorded one row
+T9 control FAIL as expected
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller
+Guest shut down
+Other active guests at finish: 9.
+Exit status: 0.

@@ -4,10 +4,9 @@
 # T9: the beam closes on time while busy loops run above the controller.
 # Two busy loops run on the guest: one at the predictor's priority (15) and one at 45, above the
 # controller (40) and below the beam device (50). A sender at 41 grants short permits and is then
-# killed or stopped, 200 times. The shipped beam must close every permit within the 70 ms bound.
+# killed or stopped, 200 times. The shipped beam must close every permit within the bound in t3.c.
 # Control: the same beam source built the old way (priority 10, a channel that runs at its client's
-# priority, pulse at the timer setter's priority) runs the same load;
-# its result is printed, not required.
+# priority, pulse at the timer setter's priority) must miss the bound under the same load.
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 source "$HOME/qnx800/qnxsdp-env.sh" >/dev/null
@@ -34,15 +33,23 @@ guest_put "$scratch"/build/qnx/{beam,gate-core} src/rc/breath-gate.rc /tmp/rc
 
 run_load() {
     local beam=$1 mode=$2 journal=/tmp/t9-$1.csv
-    guest_root "umask 022; rm -f $journal; BG_BEAM_JOURNAL=$journal /tmp/$beam </dev/null >/tmp/t9-$beam.out 2>&1 &"
+    guest_root "umask 022; rm -f $journal; BG_BEAM_JOURNAL=$journal /tmp/$beam </dev/null >/tmp/t9-$beam.out 2>&1 &" || return 1
     guest_run 'waitfor /dev/beam 10' || { guest_run "cat /tmp/t9-$beam.out"; return 1; }
-    guest_run "on -p 44 sh /tmp/t9-load.sh $mode $journal" || return 1
-    guest_root "slay -f $beam >/dev/null 2>&1; true"
+    local status=0
+    guest_run "on -p 44 sh /tmp/t9-load.sh $mode $journal" || status=$?
+    guest_root "slay -f $beam >/dev/null 2>&1; true" || return 1
     sleep 1
+    guest_run 'test ! -e /dev/beam' || { echo 'T9: beam remained after shutdown'; return 1; }
+    return "$status"
 }
 
-run_load beam load
-run_load beam-prio10 load-control || echo 'T9 control: the beam built at priority 10 did not finish the run'
+status=0
+run_load beam load || status=1
+run_load beam-prio10 load-control || status=1
+if [ "$status" -ne 0 ]; then
+    echo 'T9 FAIL: a load arm did not give its expected result'
+    exit "$status"
+fi
 # rc start: the start script launches the beam and the controller at their fixed priorities, and
 # the beam reports that it dropped its abilities.
 guest_root 'chmod 755 /tmp/rc/beam /tmp/rc/gate-core; BG_DIR=/tmp/rc BG_LOG_DIR=/tmp/rc sh /tmp/rc/breath-gate.rc'
