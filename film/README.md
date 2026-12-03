@@ -36,9 +36,9 @@ labels count how long the drawn beam is on in the captured frames. The
 patient, tumour and beam are a model. The project is a research prototype.
 It has never treated a patient.
 
-Join the five numbered clips in order. Import
-[`captions.srt`](../evidence/film/captions.srt) for the joined film. Each clip is
-silent. Live sources account for all 59 seconds. The check reads a
+`film/join.py` joins the clips into one film that opens on the live console and
+burns in [`captions.srt`](../evidence/film/captions.srt), the only caption file.
+Each clip is silent. The check reads a
 frame every two seconds and all three stills for blocked words. The
 [evidence folder](../evidence/film) holds the word report, the window survey
 and a count of the patient frame readings. That count includes a file hash

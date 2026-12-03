@@ -210,7 +210,7 @@ def render(work, patient, output):
     encode(final, final_seconds, "-framerate", FPS, "-i", terminal / "%03d.png")
     still(final, Decimal(final_seconds) - Decimal("0.5"), output / "05-gate.png")
     durations = map(Decimal, (10, 12, 12, CARD_SECONDS, final_seconds))
-    (output / "captions.srt").write_text(captions(durations), encoding="utf-8")
+    list(durations)  # The joined film writes the only caption file (film/join.py).
 
 
 if __name__ == "__main__":

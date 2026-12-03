@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Join the five clips into one film that opens on the live therapist console.
 
-Writes evidence/film/exhale-gate-film.mp4 and evidence/film/film-captions.srt (burned in).
+Writes evidence/film/exhale-gate-film.mp4 and evidence/film/captions.srt (burned in), the only caption file.
 If evidence/gate-10-runs.md exists, an 8 s card of that saved record closes the film.
 Usage: python3 film/join.py [evidence/film]
 """
@@ -53,7 +53,7 @@ def main():
         rows.append(f"{index}\n{stamp(start)} --> {stamp(start + length)}\n{text}\n")
         start += length
         names.append(clip.resolve())
-    srt = folder / "film-captions.srt"
+    srt = folder / "captions.srt"
     srt.write_text("\n".join(rows), encoding="utf-8", newline="\n")
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as listing:
         for name in names:
