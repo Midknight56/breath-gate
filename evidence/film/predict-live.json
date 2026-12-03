@@ -2,15 +2,15 @@
   "seconds": 10,
   "delay_samples": 32,
   "outside_s": {
-    "off": 2.05,
-    "on": 0.08
+    "off": 2.03,
+    "on": 0.04
   },
   "duty": {
-    "off": "14.9%",
-    "on": "10.9%"
+    "off": "17.8%",
+    "on": "10.8%"
   },
   "samples": {
-    "off": 954,
-    "on": 955
+    "off": 955,
+    "on": 954
   }
 }

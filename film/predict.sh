@@ -26,7 +26,6 @@ trap 'exit 143' TERM
 export PYTHONDONTWRITEBYTECODE=1
 source scripts/lib/live.sh
 
-export BG_LIVE_MODEL=trained
 live_prepare
 off_url=$(live_start "$off_name" off)
 on_url=$(live_start "$on_name" on)
