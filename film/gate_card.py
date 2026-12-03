@@ -27,7 +27,7 @@ def font(size, bold=False):
 
 def record_table(source):
     text = source.read_text(encoding="utf-8")
-    verdict = re.search(r"\*\*(\d+ of \d+ counted runs passed every row\.)\*\*", text)
+    verdict = re.search(r"^\*\*(\d+ of \d+ counted runs[^*\n]*)\*\*$", text, re.M)
     headings, rows = None, []
     for line in text.splitlines():
         if not line.lstrip().startswith("|"):
@@ -42,9 +42,10 @@ def record_table(source):
             headings = (cells[0], *cells[2:])
         elif headings is not None and cells[0].isdigit():
             rows.append((cells[0], *cells[2:]))
-    if verdict is None or not rows:
-        raise ValueError(f"No counted run summary and table in {source}")
-    return verdict[1], headings, rows
+    if not rows:
+        raise ValueError(f"No run table in {source}")
+    summary = verdict[1] if verdict else f"{len(rows)} runs in the saved record."
+    return summary, headings, rows
 
 
 def wrap(text, width, face):
