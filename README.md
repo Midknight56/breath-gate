@@ -20,21 +20,7 @@ People with a lung tumour are treated while they breathe, so the tumour moves in
 
 ## Run it
 
-Ubuntu 24.04 in WSL, the QNX SDP 8.0 kit for x86_64, and the QNX 8.0 quick start image for QEMU. Full steps: [BUILD.md](BUILD.md). The breathing data is fetched separately: [DATA.md](DATA.md). One command start after setup: `bash scripts/demo.sh` (one fresh QNX machine, the live console, Ctrl+C to stop).
-
-```bash
-source ~/qnx800/qnxsdp-env.sh
-./scripts/build.sh
-make test
-# Breathing data: fetch once (613,515,264 bytes, MD5 checked), then the two exports the gate reads.
-scripts/fetch-respdb.sh
-python3 -m venv build/respdb-env
-build/respdb-env/bin/pip install pandas==2.2.3
-db=data/raw/open_access_rpm_signals_master.db
-build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-gate
-build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-all --all
-bash scripts/gate.sh
-```
+Follow [Build and run](BUILD.md) to make a quick start image from an installed QNX 8.0 kit, check your setup and boot a guest. See the [first run transcript](evidence/fresh-start.md) for the output. The gate uses breathing data you [fetch separately](DATA.md). After setup, run `bash scripts/demo.sh` to boot one QNX guest and open the live console. Press Ctrl+C to stop it.
 
 The gate starts a fresh QNX test machine for each test, stops it after, and writes a table under `build/gate/`.
 
