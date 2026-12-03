@@ -1,3 +1,4 @@
+#include "bg_prio.h"
 #include "predictor.h"
 
 #include <errno.h>
@@ -32,17 +33,8 @@ static bool read_model(const char *path, bg_predictor_t *predictor)
 
 static int lower_priority(void)
 {
-    struct sched_param params;
-    int policy;
-    pthread_t self = pthread_self();
-    int status = pthread_getschedparam(self, &policy, &params);
-    if (status)
-        return status;
-    int minimum = sched_get_priority_min(policy);
-    if (minimum == -1)
-        return errno;
-    int priority = params.sched_priority - 5;
-    return pthread_setschedprio(self, priority < minimum ? minimum : priority);
+    /* Advisory only: a fixed priority below the controller and the tracker. */
+    return bg_set_priority(BG_PRIO_PREDICTOR);
 }
 
 static uint64_t now_ns(void)

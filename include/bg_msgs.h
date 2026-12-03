@@ -10,6 +10,17 @@
 #define BG_QUALITY_GOOD 1u
 #define BG_PERMIT_MAX_MS 250u
 
+/* Fixed priorities (QNX scheduling, higher runs first). The beam's expiry must never wait behind
+ * the controller, and the controller must never wait behind the predictor or the console. All are
+ * below 64, the range an unprivileged process may use. */
+#ifndef BG_PRIO_BEAM /* T9 builds a control copy with the old priority, 10 */
+#define BG_PRIO_BEAM 50      /* beam device thread and its expiry pulse */
+#endif
+#define BG_PRIO_GATE 40      /* controller */
+#define BG_PRIO_TRACKER 40   /* sensor input: QNX runs the controller at the sender's priority while it handles a reading */
+#define BG_PRIO_PREDICTOR 15 /* advisory, never on the safety path */
+#define BG_PRIO_CONSOLE 10   /* therapist pages */
+
 /* Local x86_64 messages. Positions are IEEE 754 binary64 millimetres. */
 typedef double bg_mm_t;
 _Static_assert(sizeof(bg_mm_t) == 8 && DBL_MANT_DIG == 53 && DBL_MAX_EXP == 1024,

@@ -1,5 +1,6 @@
 #include "bg_msgs.h"
 #include "bg_wait.h"
+#include "bg_prio.h"
 #include "trace.h"
 #include <errno.h>
 #include <math.h>
@@ -94,6 +95,11 @@ done:
 
 int main(int argc, char **argv)
 {
+    int priority_error = bg_set_priority(BG_PRIO_TRACKER);
+    if (priority_error) {
+        fprintf(stderr, "Set tracker priority: %s\n", strerror(priority_error));
+        return 1;
+    }
     int with_predictor = argc == 4 && strcmp(argv[3], "--predictor") == 0;
     if ((argc == 3 || with_predictor) && strcmp(argv[1], "--trace") == 0) {
         FILE *file = fopen(argv[2], "r");
