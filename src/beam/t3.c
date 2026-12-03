@@ -33,6 +33,36 @@ typedef struct {
     unsigned still_open;
 } load_counts_t;
 
+/* Close time after grant, in ns, for every recorded close; split by how the sender was lost.
+ * A killed sender closes the permit at once; a stopped sender's permit closes on its 40 ms timer. */
+static uint64_t close_ns[2][TRIALS];
+static unsigned close_count[2];
+
+static int compare_u64(const void *a, const void *b)
+{
+    uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b;
+    return (x > y) - (x < y);
+}
+
+static void print_spread(const char *label)
+{
+    static const char *kind[2] = {"killed sender", "stopped sender (40 ms timer)"};
+    for (int k = 0; k < 2; k++) {
+        unsigned n = close_count[k];
+        if (n == 0)
+            continue;
+        qsort(close_ns[k], n, sizeof(close_ns[k][0]), compare_u64);
+        uint64_t median = close_ns[k][(n - 1) / 2];
+        uint64_t p99 = close_ns[k][(n * 99 + 99) / 100 - 1];
+        uint64_t max = close_ns[k][n - 1];
+        printf("%s close time after grant, %s, %u closes: median %.3f ms, 99th percentile %.3f ms, "
+               "max %.3f ms (bound %d ms is a ceiling, not a target)\n",
+               label, kind[k], n, (double)median / NS_PER_MS, (double)p99 / NS_PER_MS,
+               (double)max / NS_PER_MS, BOUND_MS);
+    }
+    close_count[0] = close_count[1] = 0;
+}
+
 static void require(int ok, const char *check)
 {
     if (!ok) {
@@ -245,6 +275,8 @@ static load_counts_t check_losses(FILE *journal, int under_load)
         }
         require(off.expired_ns >= (stopped ? deadline_ns : fault_ns),
                 "beam closed before the fault or stopped permit deadline");
+        if (!under_load || off.expired_ns < load_end_ns)
+            close_ns[stopped][close_count[stopped]++] = off.expired_ns - off.granted_ns;
         if (under_load) {
             if (off.expired_ns <= off.granted_ns + BOUND_MS * NS_PER_MS)
                 ++counts.on_time;
@@ -281,6 +313,7 @@ static void check_load(FILE *journal, int control)
     printf("%s: %u/%u closed within %d ms of grant (%d ms lifetime), %u closed late, "
            "%u never closed while the load window ran\n",
            arm, counts.on_time, LOAD_TRIALS, BOUND_MS, PERMIT_MS, counts.late, counts.still_open);
+    print_spread(arm);
     printf("%s: %u killed senders and %u stopped senders each recorded one row\n",
            arm, LOAD_TRIALS / 2, LOAD_TRIALS / 2);
     if (control) {
@@ -317,6 +350,7 @@ int main(int argc, char **argv)
     check_losses(journal, 0);
     printf("T3: %u/%u permits closed within %d ms of grant (%d ms lifetime)\n",
            TRIALS, TRIALS, BOUND_MS, PERMIT_MS);
+    print_spread("T3");
     printf("T3: %u killed senders and %u stopped senders each recorded one row\n",
            TRIALS / 2, TRIALS / 2);
     fclose(journal);
