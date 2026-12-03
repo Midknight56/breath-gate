@@ -1,0 +1,10 @@
+Guest pool at 12. Waiting 15 seconds.
+Guest pool at 11. Waiting 15 seconds.
+Guest pool at 11. Waiting 15 seconds.
+Active before start: 11
+breath-gate-g4-1 up: ssh port 22250 (15 s)
+Start commit: ef37d88995fa2386bba13e9248e2431e7a58f81a
+Usage: breath-predictor model_file (expected a valid 0.1 model)
+Predictor exit: 2
+T10 FAIL: the start commit refused the trained model file
+breath-gate-g4-1 inactive 22250

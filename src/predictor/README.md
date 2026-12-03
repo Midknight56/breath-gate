@@ -1,9 +1,7 @@
 # Breath predictor
 
-The predictor fits a straight line to recent chest positions. It extends the
-line to the sample time plus the configured delay. Training picks how many
-samples to use. The runner sends a time stamped proposal. The gate still
-decides whether to permit the beam.
+The predictor sends a time stamped proposal from either a straight line fit
+or a trained linear model. The gate decides whether to permit the beam.
 
 ## Build and test
 
@@ -19,10 +17,18 @@ source ~/qnx800/qnxsdp-env.sh
 bash src/predictor/test_guest.sh build/predictor.model
 ```
 
-The export needs a new folder. The host test writes the model under
-`build/`. The guest uses that file and sends synthetic samples to check
-message fields and late sample handling. `make test` runs the small
-checks without RespDB. `make qnx` builds `build/qnx/breath-predictor`.
+The export needs a new folder. The host test writes `build/predictor.model`
+and `build/linear.model`. It compares the C and Python forecasts and
+replays both files with the C gate. The guest test above checks message
+fields and late sample handling for the straight line. T10 runs the
+trained model and tracker on one guest with a real trace.
+
+```bash
+bash tests/target/t10.sh build/predictor-data
+```
+
+`make test` runs the small checks without RespDB. `make qnx` builds
+`build/qnx/breath-predictor`.
 
 On the guest, start `breath-predictor model_file`. Send the gate its
 original `BG_MSG_SAMPLE` first. Give the predictor a copy with the same
@@ -30,16 +36,23 @@ sequence and capture time at the local name `breath-predictor`. Keep that
 copy off the gate decision path. The runner accepts one sample stream and
 sends `BG_MSG_PREDICTION` to `breath-gate`. It skips samples whose forecast
 time has passed. The gate checks the sample number, age and window before
-acting on any proposal. The guest test provides the sample stream and
-proposal receiver. Connecting the normal tracker stream to the runner
-belongs to lane integration.
+acting on any proposal. Use `tracker-in --trace file --predictor` to feed
+the same readings to both processes.
 
-## Why a straight line, and what a better model changes
+## Model files
 
-The shipped predictor fits a straight line. Training sets the history
-length. The fit takes a few lines of C, and a wrong forecast is easy
-to explain. The gate can use a forecast to hold the beam. It still requires
-the measured chest position to be in the window before it can open.
+`BG_PREDICTOR_0.1 480 8` selects the straight line fit with a 480 ms
+delay and an eight reading history.
+
+`BG_PREDICTOR_0.2 480 linear 32` selects the trained model. The header is
+followed by 32 weights, oldest first. The forecast adds the weighted
+differences from the latest reading to that latest reading. The fit has
+no separate bias. The [exported weights](linear.model) expect 25 readings
+per second. To write this model on its own, run
+`train.py --linear dataset model_file` with the Python from
+`scripts/py-env.sh`.
+
+## Model comparison
 
 `tools/predictor_compare.py` runs on the host with the same gate checks,
 window and baseline as T6. It fits a linear model on the training patients
@@ -57,8 +70,10 @@ replays the 1,147 held out traces. [Comparison results](../../tools/predictor-co
 Without prediction, the replay gave 18,736.16 s inside and 17,507.04 s
 outside. At the same window the trained model gave about 54 % more
 simulated beam time inside than the straight line and more time outside
-as well. At matched inside time it gave less outside time. A model that
-sends the same proposal fields can run without changes to the gate.
+as well. At matched inside time it gave less outside time. The
+[C replay](../../tests/target/trained-model-after.txt) matched the Python
+totals. [T10](../../tests/target/t10-after.txt) ran the trained model on the
+guest and verified the same gate source files.
 
 ## T6 results
 

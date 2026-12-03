@@ -1,0 +1,8 @@
+Start commit: ef37d88995fa2386bba13e9248e2431e7a58f81a
+$ python -B src/predictor/train.py --linear /home/qnx/l6-respdb/all build/linear.model
+usage: train.py [-h] dataset model
+train.py: error: unrecognized arguments: --linear
+Exporter exit: 2
+$ python -B tests/target/test_trained.py /home/qnx/l6-respdb/all build/predictor.model build/baseline-trained.model build/host/equal_duty-before
+C replay (decisions, build/baseline-trained.model) exited -6: equal_duty-before: tests/target/equal_duty.c:27: main: Assertion `argc == 5 && sscanf(argv[2], "%u", &history) == 1 && sscanf(argv[3], "%lf", &low) == 1 && sscanf(argv[4], "%lf", &high) == 1 && isfinite(low) && isfinite(high) && low < high' failed.
+Forecast parity and equal inside time exit: 1
