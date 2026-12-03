@@ -57,6 +57,18 @@ The gate starts a fresh QNX test machine for each test, stops it after, and writ
 
 Try the permit pattern yourself in the [QNX codelab](codelab/markdown/permit-that-expires/permit-that-expires.md).
 
+## Timing in clinic terms
+
+| What | Time | Where it comes from |
+| --- | --- | --- |
+| A clinic gated system, marker seen to beam on | 90 ms | [AAPM Task Group 76, page 58](docs/research/aapm-tg76-excerpts.txt) |
+| A clinic linac, measured gate-on delay | 139 ms (MV), 92 ms (kV) | [Med Phys 2015](docs/research/gating-delay-2015-abstract.txt) |
+| Delay the report says must be corrected | over 0.5 seconds | [AAPM Task Group 76, page 39](docs/research/aapm-tg76-excerpts.txt) |
+| Our controller, largest decision error in T7 | 0.072933 ms | [T7 on a guest](src/gate/qnx/timing_guest_after.txt) |
+| Our beam, permit close bound in T3 and T9 | 91 ms (40 ms permit, 1 ms tick, 50 ms for the guest to get a turn) | [bound and reason](evidence/permit-expiry.md) |
+
+Even a permit that closes right at the 91 ms bound is the same size as the delays clinic systems already work with, 90 ms to 139 ms from signal to beam on ([bound](evidence/permit-expiry.md), [90 ms](docs/research/aapm-tg76-excerpts.txt), [139 ms](docs/research/gating-delay-2015-abstract.txt)). We did not find a sourced tumour speed, so we give this in time, not in mm. These are timings of our own program under QEMU on a shared PC; they are not a measure of QNX.
+
 ## Honest limits
 
 - Research prototype, not a medical device. It has not run on a treatment machine or with a patient.

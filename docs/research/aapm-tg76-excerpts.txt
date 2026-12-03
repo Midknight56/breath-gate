@@ -19,3 +19,10 @@ gate are manually determined based on the motion learned by the system.
  Respiratory gating techniques increase the treatment time. This is more pr onounced for gated IMRT 
 in which the product of the IMRT efficiency, typically 20% to 50%, and the gating duty cycle, 30% to 
 50%,86,156 leads to a 4- to 15-fold increase in delivery time over a conventional treatment. By treating at 
+
+--- delays, page 58 (PDF page 58) ---
+"Seppenwoolde et al. report a delay of 90 ms between the recognition of a fiducial marker in a fluoroscopic image and the onset of irradiation in their gated beam-delivery system. This delay, measured with a film and phantom, is the total delay"
+"The CyberKnife, for example, has a 200-ms delay between acquisition of tumor coordinates and repositioning of the linear accelerator."
+
+--- delays, page 39 ---
+"a time delay larger than 0.5 seconds between the two, if consistently observed, should be corrected or accounted for when setting the gate interval."
