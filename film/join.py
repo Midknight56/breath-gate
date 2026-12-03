@@ -7,6 +7,7 @@ Writes evidence/film/exhale-gate-film.mp4 and evidence/film/captions.srt (burned
 An 8 s card of the saved record closes the film when the record exists.
 """
 import argparse
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -37,6 +38,19 @@ def stamp(ms):
     return f"00:{m:02d}:{s:02d},{f:03d}"
 
 
+WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
+
+
+def record_caption(record):
+    """Name the counted runs and their one commit, from the record's own table."""
+    text = record.read_text(encoding="utf-8")
+    verdict = re.search(r"^\*\*(\d+) of \1 counted runs passed every row\.\*\*$", text, re.M)
+    commits = set(re.findall(r"^\| \d+ \| ([0-9a-f]{7}),", text, re.M))
+    if verdict and len(commits) == 1 and int(verdict.group(1)) in WORDS:
+        return f"{WORDS[int(verdict.group(1))]} counted runs at {commits.pop()}."
+    return "The saved record: every whole gate run from a fresh copy."
+
+
 def join(folder, record):
     start, rows, names = 0.0, [], []
     order = list(ORDER)
@@ -46,7 +60,7 @@ def join(folder, record):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", str(card),
                         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", str(folder / "06-gate-runs.mp4")],
                        check=True)
-        order.append(("06-gate-runs", "The saved record: every whole gate run from a fresh copy."))
+        order.append(("06-gate-runs", record_caption(record)))
     for index, (stem, text) in enumerate(order, 1):
         clip = folder / f"{stem}.mp4"
         length = seconds(clip) * 1000

@@ -20,4 +20,4 @@ A recorded gate run from a fresh copy.
 
 6
 00:00:59,000 --> 00:01:07,000
-The saved record: every whole gate run from a fresh copy.
+Five counted runs at 8ec8940.

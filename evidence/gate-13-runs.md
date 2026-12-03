@@ -1,6 +1,6 @@
 # Whole gate, five counted runs of all 13 rows
 
-Each run is a fresh clone of main at the same commit, a clean build, then all 13 rows on fresh QNX machines, each gate alone inside the shared timing lock, while other lanes' QNX machines ran on the same PC. T9's bound is 91 ms ([why](permit-expiry.md)). Run count and pass rule were committed before the first run ([plan](gate-13-plan.md)). The older 12 row record is kept as history ([ten runs](gate-10-runs.md)).
+Each run is a fresh clone of main at the same commit, a clean build, then all 13 rows on fresh QNX machines, each gate alone inside the shared timing lock, while other lanes' QNX machines ran on the same PC. T9's bound is 91 ms ([why](permit-expiry.md)). Run count and pass rule were committed before the first run ([plan](gate-13-plan.md)). The older 12 row record is kept as history ([ten runs](gate-10-runs.md)). Each run's row logs are saved: [run 1](gate-logs/13-run1/report.md), [run 2](gate-logs/13-run2/report.md), [run 3](gate-logs/13-run3/report.md), [run 4](gate-logs/13-run4/report.md), [run 5](gate-logs/13-run5/report.md).
 These are timings of our own program under QEMU on a shared PC; they are not a measure of QNX.
 
 ```bash

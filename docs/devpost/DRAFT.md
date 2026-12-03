@@ -7,7 +7,7 @@ Exhale Gate uses breathing readings to control a software beam on QNX. The beam 
 
 **Technological Implementation.** The beam device owns its permit and closes when the controller stops renewing it. On our QEMU test setup, our device closed the beam by itself in all 1,000 trials. [Check it](https://github.com/Midknight56/breath-gate/blob/main/evidence/permit-expiry.md)
 
-**Design.** The therapist sees the live breathing curve for the last 25 seconds, the planned window, the beam lamp and the reason for a hold. The physicist page sets the window, and the console account cannot grant a permit. [Check it](https://github.com/Midknight56/breath-gate/blob/main/src/console/README.md)
+**Design.** The therapist sees the live breathing curve for the last 25 seconds, the planned window, the beam lamp and the reason for a hold. The physicist page shows the active window, and the console account cannot grant a permit. [Check it](https://github.com/Midknight56/breath-gate/blob/main/src/console/README.md) · [Measured timing report](https://github.com/Midknight56/breath-gate/blob/main/tests/target/t7-live-after.txt)
 
 **Potential Impact.** Lung cancer is the most common cancer in the world, and lung tumours move with the breath, so a beam aimed at a fixed spot also hits healthy lung. In our replay of real breathing traces, prediction cut the share of beam time outside the window from almost half to 39.2 %, at the same beam time inside. [Check it](https://github.com/Midknight56/breath-gate/blob/main/docs/research/README.md)
 
@@ -77,4 +77,4 @@ A permit that expires: fail safe outputs with a QNX resource manager [`codelab/m
 - 0:22 A cough, a frozen sensor or a lost process holds the beam.
 - 0:34 Prediction cuts beam time outside the window.
 - 0:44 A recorded gate run from a fresh copy.
-- 0:59 The saved record: every whole gate run from a fresh copy.
+- 0:59 Five counted runs at 8ec8940.
