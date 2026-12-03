@@ -1,0 +1,11 @@
+Source: https://qnx.software/en/industries/medical-devices (also served at https://blackberry.qnx.com/en/industries/medical)
+Fetched 3 Dec 2026. Text lines that mention IEC 62304, quoted exactly from the page.
+
+Advancements in healthcare procedures are revolutionizing patient care, cutting complications, speeding up recoveries, and shortening the length of hospital stays. QNX provides manufacturers with the necessary foundational software needed to build safe, secure, and reliable medical devices. QNX safety products are pre-certified to IEC 62304 Class C, easing overall product certification and ensuring supplier compliance and support.
+
+IEC 62304 Class C
+
+The QNX OS for Safety and QNX Hypervisor for Safety are certified to IEC 62304 Class C. QNX Hypervisor for Safety offers the same trusted functionality and performance as QNX OS 8.0 plus virtualization support. These products are safety-certified variants of QNX OS 8.0 and the QNX Hypervisor, respectively.
+
+Which QNX products are safety-certified to IEC 62304 standard?
+

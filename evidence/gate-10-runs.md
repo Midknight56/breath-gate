@@ -11,7 +11,7 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 
 | Run | Started | QNX machines up | Rows passed | T9 permits closed within 91 ms |
 | --- | --- | --- | --- | --- |
-| 1 | 03 Dec 2026 04:24 AM | 8 | stopped from outside after 154 s (exit 143), not counted | |
+| 1 | 03 Dec 2026 04:24 AM | 8 | stopped from outside after 154 s (exit 143), not counted | ended after T3 began ([run 1 log](gate-logs/run1.log)) |
 | 2 | 03 Dec 2026 04:27 AM | 7 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
 | 3 | 03 Dec 2026 04:44 AM | 11 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
 | 4 | 03 Dec 2026 04:58 AM | 9 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
@@ -20,7 +20,7 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 | 7 | 03 Dec 2026 04:45 AM | 9 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
 | 8 | 03 Dec 2026 05:00 AM | 11 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
 | 9 | 03 Dec 2026 05:13 AM | 8 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
-| 10 | 03 Dec 2026 05:25 AM | 10 | a row could not start its machine: the PC limit of 14 QNX machines was reached by all lanes together, not counted | |
+| 10 | 03 Dec 2026 05:25 AM | 10 | a row could not start its machine: the PC limit of 14 QNX machines was reached by all lanes together, not counted | T5 log: "qvm: limit reached: 14 machines are up (max 14)" ([run 10 T5 log](gate-logs/run10-T5.log)) |
 | 11 | 03 Dec 2026 05:22 AM | 7 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
 | 12 | 03 Dec 2026 05:47 AM | 10 | 12 of 12 | shipped 200 of 200; second build 100 of 200, 100 never closed |
 

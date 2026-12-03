@@ -1,0 +1,5 @@
+Source: tests/target/t6-equal-after.txt, line: T6: With 0.50129022 mm added to each decision window edge, prediction held inside time at 18736.16 s and changed outside time from 17507.04 s to 12097.40 s.
+
+Without prediction: 17507.04 s outside / 18736.16 s inside x 10 min = 9.3440 min, rounded 9.3 min outside per 10 min inside
+With prediction, same inside time: 12097.40 s outside / 18736.16 s inside x 10 min = 6.4567 min, rounded 6.5 min outside per 10 min inside
+Host replay of saved breathing traces; research prototype, not a medical device.
