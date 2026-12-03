@@ -76,5 +76,5 @@ A permit that expires: fail safe outputs with a QNX resource manager [`codelab/m
 - 0:12 The beam fires only while the tumour is in the window.
 - 0:22 A cough, a frozen sensor or a lost process holds the beam.
 - 0:34 Prediction cuts beam time outside the window.
-- 0:44 Every check passes on a fresh start.
+- 0:44 A recorded gate run from a fresh copy.
 - 0:59 The saved record: every whole gate run from a fresh copy.
