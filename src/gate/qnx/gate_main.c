@@ -2,6 +2,7 @@
 #include "bg_wait.h"
 #include "beam_status.h"
 #include "t4_clock.h"
+#include "bg_prio.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -348,7 +349,12 @@ int main(int argc, char **argv)
 
     const char *path = getenv("BG_JOURNAL");
     name_attach_t *channel = NULL;
-    int error = update_clock(&gate);
+    int error = bg_set_priority(BG_PRIO_GATE);
+    if (error != EOK) {
+        fprintf(stderr, "Set controller priority: %s\n", strerror(error));
+        return EXIT_FAILURE;
+    }
+    error = update_clock(&gate);
     if (error != EOK)
         goto done;
     gate.started = gate.now;

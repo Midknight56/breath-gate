@@ -13,8 +13,11 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { TRIALS = 1000, PERMIT_MS = 40, BOUND_MS = 70, NS_PER_MS = 1000000 };
-#define JOURNAL "/tmp/t3-beam-journal.csv"
+enum { TRIALS = 1000, LOAD_TRIALS = 200, PERMIT_MS = 40, BOUND_MS = 70, NS_PER_MS = 1000000 };
+static const char *journal_path = "/tmp/t3-beam-journal.csv";
+static unsigned trials = TRIALS;
+static int quiet_misses; /* load control: report a miss and go on */
+static unsigned misses;
 
 static void require(int ok, const char *check)
 {
@@ -191,7 +194,7 @@ static void check_handles(FILE *journal)
 static void check_losses(FILE *journal)
 {
     int reader = open_beam(O_RDONLY);
-    for (unsigned trial = 0; trial < TRIALS; trial++) {
+    for (unsigned trial = 0; trial < trials; trial++) {
         uint64_t number = trial + 5;
         uint64_t before_ns = now_ns();
         pid_t sender = start_sender(reader, number);
@@ -222,8 +225,10 @@ static void check_losses(FILE *journal)
             fprintf(stderr, "T3: trial %u did not start the fault during its permit\n", trial + 1);
             exit(EXIT_FAILURE);
         }
-        if (off.expired_ns < (stopped ? deadline_ns : fault_ns) ||
-            off.expired_ns > off.granted_ns + BOUND_MS * NS_PER_MS) {
+        if (quiet_misses && off.expired_ns > off.granted_ns + BOUND_MS * NS_PER_MS) {
+            ++misses;
+        } else if (off.expired_ns < (stopped ? deadline_ns : fault_ns) ||
+                   off.expired_ns > off.granted_ns + BOUND_MS * NS_PER_MS) {
             fprintf(stderr, "T3: trial %u recorded its hold outside the expected bound "
                     "(closed %.3f ms after grant, bound %d ms)\n", trial + 1,
                     (double)(off.expired_ns - off.granted_ns) / NS_PER_MS, BOUND_MS);
@@ -232,10 +237,14 @@ static void check_losses(FILE *journal)
         check_row(journal, off.expired_ns);
     }
     close(reader);
-    printf("T3: %d/%d permits closed within %d ms of grant (%d ms lifetime)\n",
-           TRIALS, TRIALS, BOUND_MS, PERMIT_MS);
-    printf("T3: %d killed senders and %d stopped senders each recorded one row\n",
-           TRIALS / 2, TRIALS / 2);
+    if (quiet_misses) {
+        printf("T9 control: %u/%u permits closed within %d ms of grant\n", trials - misses, trials, BOUND_MS);
+        return;
+    }
+    printf("%s: %u/%u permits closed within %d ms of grant (%d ms lifetime)\n",
+           trials == TRIALS ? "T3" : "T9", trials, trials, BOUND_MS, PERMIT_MS);
+    printf("%s: %u killed senders and %u stopped senders each recorded one row\n",
+           trials == TRIALS ? "T3" : "T9", trials / 2, trials / 2);
 }
 
 int main(int argc, char **argv)
@@ -244,8 +253,19 @@ int main(int argc, char **argv)
         check_reader();
         return EXIT_SUCCESS;
     }
+    if (argc == 3 && (!strcmp(argv[1], "load") || !strcmp(argv[1], "load-control"))) {
+        /* T9: permit losses only, while busy loops run (see src/beam/t9.sh). */
+        journal_path = argv[2];
+        trials = LOAD_TRIALS;
+        quiet_misses = !strcmp(argv[1], "load-control");
+        FILE *journal = fopen(journal_path, "r");
+        require(journal != NULL, "open the beam journal");
+        check_losses(journal);
+        fclose(journal);
+        return EXIT_SUCCESS;
+    }
     check_requests();
-    FILE *journal = fopen(JOURNAL, "r");
+    FILE *journal = fopen(journal_path, "r");
     require(journal != NULL, "open the beam journal");
     check_handles(journal);
     check_losses(journal);

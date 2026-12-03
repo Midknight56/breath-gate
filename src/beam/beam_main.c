@@ -3,7 +3,9 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <pthread.h>
 #include <pwd.h>
+#include <sched.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -92,7 +94,8 @@ static int beam_init_timer(dispatch_t *dispatch)
     if (channel == -1)
         return -1;
     struct sigevent event;
-    SIGEV_PULSE_INIT(&event, channel, SIGEV_PULSE_PRIO_INHERIT, pulse, 0);
+    /* The expiry pulse runs at a fixed high priority so it never waits behind other work. */
+    SIGEV_PULSE_INIT(&event, channel, BG_PRIO_BEAM, pulse, 0);
     return timer_create(CLOCK_MONOTONIC, &event, &expiry_timer);
 }
 
@@ -183,6 +186,12 @@ static int beam_read(resmgr_context_t *ctp, io_read_t *msg, iofunc_ocb_t *ocb)
 
 int main(void)
 {
+    struct sched_param param = {.sched_priority = BG_PRIO_BEAM};
+    int sched_error = pthread_setschedparam(pthread_self(), SCHED_FIFO, &param);
+    if (sched_error) {
+        fprintf(stderr, "set beam priority: %s\n", strerror(sched_error));
+        return 1;
+    }
     const char *path = getenv("BG_BEAM_JOURNAL");
     journal = fopen(path ? path : "beam-journal.csv", "a");
     if (!journal) {
