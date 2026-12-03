@@ -116,6 +116,8 @@ bash scripts/gate.sh --quick
 
 It starts fresh QNX machines and prints the same table as the full gate, with five of its thirteen rows. S0 checks a reading and an expiring permit. T3 checks permit closure, T5 checks fault holds and the journal, and T9 checks permit closure under load. T12 builds and boots the Exhale Gate image and checks startup and permissions. The table and row logs are saved under `build/gate/run.*/`. The quick gate exits 0 if all five rows pass.
 
+In one run on a shared PC with QNX guests under QEMU, all five rows passed in 327.20 seconds, or about 5 minutes and 27 seconds. The timer started when the gate command ran, after the wait for the shared PC.
+
 Run the full gate with both breathing data exports.
 
 ```bash
