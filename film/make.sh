@@ -121,7 +121,8 @@ git -c safe.directory='*' clone -q "$root" "$work/source"
     cd "$work/source"
     bash scripts/build.sh >"$work/gate-build.txt" 2>&1
     export BG_GATE_GUEST_PREFIX=${name%-film-*}-fgate
-    script -q -e -E never -m classic -T "$work/gate.time" \
+    # On a shared PC, BG_FILM_GATE_RUNNER can name a command that runs this one step under a timing lock.
+    ${BG_FILM_GATE_RUNNER:-} script -q -e -E never -m classic -T "$work/gate.time" \
         -c "bash scripts/gate.sh '${BG_FILM_GATE_FIXED:-$root/build/respdb-gate}' '${BG_FILM_GATE_ALL:-$root/build/respdb-all}'" \
         "$work/gate.log" </dev/null >/dev/null
 )
