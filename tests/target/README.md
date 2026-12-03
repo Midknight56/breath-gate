@@ -3,7 +3,7 @@
 Run from the project root in Ubuntu. Use the trace exports described in the [trace guide](../../tools/README.md). Set `BG_GATE_PYTHON` to a Python with NumPy installed outside the worktree. Set `BG_T8_PYTHON` as described in the [console guide](../../src/console/README.md).
 
 ```bash
-BG_GATE_GUEST_PREFIX=l6-sol-b bash scripts/gate.sh build/respdb-gate build/respdb-all
+BG_GATE_GUEST_PREFIX=breath-gate-g2 bash scripts/gate.sh build/respdb-gate build/respdb-all
 bash scripts/gate.sh --full build/respdb-all
 ```
 

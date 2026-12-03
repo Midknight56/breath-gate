@@ -8,7 +8,7 @@ read -r version delay history <"$model"
 
 : "${QNX_HOST:?Source the QNX kit environment first}"
 make build/qnx/breath-predictor build/qnx/predictor-check
-name=${BG_GUEST_NAME:-l6-sol-c-3}
+name=${BG_GUEST_NAME:-breath-gate-g3-3}
 log=$(mktemp build/predictor-boot.XXXXXX)
 booted=0
 trap 'rm -f -- "$log"; if (( booted )); then qvm down "$name"; fi' EXIT

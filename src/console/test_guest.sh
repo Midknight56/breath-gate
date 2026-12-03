@@ -2,7 +2,7 @@
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 source "$HOME/qnx800/qnxsdp-env.sh"
-export BG_GUEST_NAME=${BG_GUEST_NAME:-l6-sol-d-1}
+export BG_GUEST_NAME=${BG_GUEST_NAME:-breath-gate-g4-1}
 source scripts/lib/guest.sh
 trap guest_down EXIT
 trap 'exit 130' INT

@@ -35,7 +35,7 @@ mkdir -p build/respdb-check
 PYTHON=build/respdb-env/bin/python bash src/tracker/test_host.sh "$db" build/respdb-check
 source ~/qnx800/qnxsdp-env.sh
 make qnx build/qnx/tracker-check
-BG_GUEST_NAME=l6-sol-c-1 bash src/tracker/test_guest.sh build/respdb-check/dataset
+BG_GUEST_NAME=breath-gate-g3-1 bash src/tracker/test_guest.sh build/respdb-check/dataset
 ~~~
 
 Use an unused guest name. The guest check replays one whole signal per rate into a test receiver, checks the sample messages, and runs the original single sample check. It stops the guest on exit.

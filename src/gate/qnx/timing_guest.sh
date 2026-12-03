@@ -3,7 +3,7 @@ set -eo pipefail
 cd "$(dirname "$0")/../../.."
 source "$HOME/qnx800/qnxsdp-env.sh"
 
-export BG_GUEST_NAME=l6-sol-d-2
+export BG_GUEST_NAME=breath-gate-g4-2
 source scripts/lib/guest.sh
 scratch=$(mktemp -d)
 trap 'guest_down; rm -rf -- "$scratch"' EXIT

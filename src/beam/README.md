@@ -3,7 +3,7 @@
 Run T3 from the project root in Ubuntu with the QNX kit and named test machine runner.
 
 ```bash
-bash src/beam/t3.sh l6-sol-b-1
+bash src/beam/t3.sh breath-gate-g2-1
 ```
 
 Add `--with-s0` after the machine name to run the original one sample check on the same machine.
