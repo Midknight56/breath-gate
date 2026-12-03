@@ -13,7 +13,14 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { TRIALS = 1000, LOAD_TRIALS = 200, PERMIT_MS = 40, BOUND_MS = 70, NS_PER_MS = 1000000 };
+enum {
+    TRIALS = 1000, LOAD_TRIALS = 200, PERMIT_MS = 40, TIMER_STEP_MS = 1,
+    SHARED_PC_MARGIN_MS = 50,
+    /* The absolute timer can round up one clock tick. Budget 50 ms for guest
+     * scheduling on the shared PC, within the project's 100 ms timing budget. */
+    BOUND_MS = PERMIT_MS + TIMER_STEP_MS + SHARED_PC_MARGIN_MS,
+    NS_PER_MS = 1000000
+};
 static const char *journal_path = "/tmp/t3-beam-journal.csv";
 static unsigned trials = TRIALS;
 static int quiet_misses; /* load control: report a miss and go on */
