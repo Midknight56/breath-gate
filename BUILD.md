@@ -50,7 +50,7 @@ timeout -k 30 1200 bash -ec '
 
 ## One command start
 
-After the SDK, the image and `tools/qvm` setup below, one command builds the programs, boots one fresh QNX machine, starts the beam device, the controller, the predictor and the console, and replays one RespDB breathing trace (the script fetches and checks the data on first use). It prints the console address and the live beam state every two seconds. Ctrl+C stops and removes the machine. No window opens.
+After the host and image setup above, one command builds the programs, boots one fresh QNX machine, starts the beam device, the controller, the predictor and the console, and replays one RespDB breathing trace (the script fetches and checks the data on first use). It prints the console address and the live beam state every two seconds. Ctrl+C stops and removes the machine. No window opens.
 
 ```bash
 bash scripts/demo.sh            # runs until Ctrl+C
