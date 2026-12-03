@@ -1,0 +1,16 @@
+{
+  "seconds": 10,
+  "delay_samples": 32,
+  "outside_s": {
+    "off": 2.05,
+    "on": 0.08
+  },
+  "duty": {
+    "off": "14.9%",
+    "on": "10.9%"
+  },
+  "samples": {
+    "off": 954,
+    "on": 955
+  }
+}
