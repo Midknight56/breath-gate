@@ -179,7 +179,10 @@ def check(output):
         print(f"PASS {path.name}. {duration:.2f} s. {path.stat().st_size:,} bytes.")
     durations = [duration for duration, _ in info]
     require(sum(durations) < 180, "total runs 3:00 or longer")
-    require(sum(durations[:3]) + TERMINAL_SECONDS > sum(durations) / 2,
+    live = sum(durations[:3]) + TERMINAL_SECONDS
+    if (output / "predict-live.json").is_file():
+        live += durations[3]
+    require(live > sum(durations) / 2,
             "live footage must be most of the film")
     require((output / "captions.srt").read_text(encoding="utf-8").strip() == captions(durations).strip(),
             "caption text or times differ from the clip boundaries")

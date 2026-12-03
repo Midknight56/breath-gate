@@ -27,7 +27,7 @@ The script starts two fresh guests in order. It stops each after capture.
 | `01-beam` | Live recording rendered in 3D | The guest tracker replays a centred excerpt of RespDB signal 866 at 66 readings per second. The controller and beam run on that guest. The capture reads the console's `/state` once for every frame at 24 frames per second. It records the lamp, position, window and capture time. The patient view reads those recorded rows after the guest stops because its recorder takes a complete set of rows at startup. |
 | `02-console` | Live | A fresh guest plays the same tracker input. A browser with no window records the real therapist page. |
 | `03-hold` | Live | The trace eases into a steady input. The capture stops the tracker process. The page shows the lamp going off, a stale reading and a count that stops moving. |
-| `04-predict` | Card | The card reads the equal inside time result from the [prediction report](../tests/target/t6-equal-after.txt). That run widened each decision window edge by about 0.50 mm to hold inside time fixed. |
+| `04-predict` | Live | `film/predict.sh` starts two fresh guests and plays the same trace on both at once. One controller runs alone. The other runs with the predictor and requires a current prediction. The clip stacks both live therapist pages. Beside each it shows the console's own beam duty and the beam time outside the window during the clip, counted from the live controller state: a beam on reading counts as outside when the trace position 480 ms later is outside the window. Receipt: [predict-live.json](../evidence/film/predict-live.json). The equal inside time result for all 1,147 traces is in the [prediction report](../tests/target/t6-equal-after.txt). |
 | `05-gate` | Live, then card | The first five seconds replay a timed guest shell recording. The shell runs `uname -sr` so the output leaves out the guest hostname. The card then shows the results from the [three recorded runs](../evidence/gate-3-runs.md). |
 
 In the patient view, the real chest marker reading drives both the drawn chest
@@ -38,7 +38,7 @@ It has never treated a patient.
 
 Join the five numbered clips in order. Import
 [`captions.srt`](../evidence/film/captions.srt) for the joined film. Each clip is
-silent. Live sources account for 39 of the 59 seconds. The check reads a
+silent. Live sources account for 49 of the 59 seconds. The check reads a
 frame every two seconds and all three stills for blocked words. The
 [evidence folder](../evidence/film) holds the word report, the window survey
 and a count of the patient frame readings. That count includes a file hash

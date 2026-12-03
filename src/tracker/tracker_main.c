@@ -10,12 +10,25 @@
 #include <sys/neutrino.h>
 #include <time.h>
 
-static int send_samples(const tracker_trace_t *trace, double single)
+#define PREDICTOR_NAME "breath-predictor"
+
+/* With a predictor, each sample goes to the gate first, then a copy goes to the predictor.
+ * The predictor is off the decision path: if it fails, the gate keeps its samples. */
+static int send_samples(const tracker_trace_t *trace, double single, int with_predictor)
 {
     int connection = bg_name_open_wait(BG_GATE_NAME, BG_START_WAIT_MS);
     if (connection == -1) {
         perror("open gate");
         return 1;
+    }
+    int predictor = -1;
+    if (with_predictor) {
+        predictor = bg_name_open_wait(PREDICTOR_NAME, BG_START_WAIT_MS);
+        if (predictor == -1) {
+            perror("open predictor");
+            name_close(connection);
+            return 1;
+        }
     }
     struct timespec now;
     if (clock_gettime(CLOCK_MONOTONIC, &now) == -1) {
@@ -63,18 +76,26 @@ static int send_samples(const tracker_trace_t *trace, double single)
             result = 1;
             break;
         }
+        if (predictor != -1 && MsgSend(predictor, &sample, sizeof(sample), NULL, 0) == -1) {
+            perror("send sample to predictor");
+            name_close(predictor);
+            predictor = -1;
+        }
     }
     if (trace && !result)
         printf("Tracker sent %zu samples at %.17g per second\n", count, trace->header.rate_hz);
 
 done:
+    if (predictor != -1)
+        name_close(predictor);
     name_close(connection);
     return result;
 }
 
 int main(int argc, char **argv)
 {
-    if (argc == 3 && strcmp(argv[1], "--trace") == 0) {
+    int with_predictor = argc == 4 && strcmp(argv[3], "--predictor") == 0;
+    if ((argc == 3 || with_predictor) && strcmp(argv[1], "--trace") == 0) {
         FILE *file = fopen(argv[2], "r");
         if (!file) {
             perror(argv[2]);
@@ -87,7 +108,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "Invalid trace: %s\n", argv[2]);
             return 2;
         }
-        int result = send_samples(&trace, 0);
+        int result = send_samples(&trace, 0, with_predictor);
         tracker_trace_free(&trace);
         return result;
     }
@@ -99,8 +120,8 @@ int main(int argc, char **argv)
             fprintf(stderr, "Expected a finite position in millimetres\n");
             return 2;
         }
-        return send_samples(NULL, value);
+        return send_samples(NULL, value, 0);
     }
-    fprintf(stderr, "Usage: tracker-in value_mm | tracker-in --trace file\n");
+    fprintf(stderr, "Usage: tracker-in value_mm | tracker-in --trace file [--predictor]\n");
     return 2;
 }

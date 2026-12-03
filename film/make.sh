@@ -119,3 +119,5 @@ python3 film/render.py "$work" "$patient" "$work/film"
 python3 film/check.py --output "$work/film" | tee "$work/film/check-after.txt"
 mkdir -p evidence/film
 cp -- "$work"/film/* evidence/film/
+# Replace the results card in clip 04 with the live two guest capture.
+bash film/predict.sh
