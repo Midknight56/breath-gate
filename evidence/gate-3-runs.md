@@ -1,16 +1,34 @@
-# Exhale Gate gate, three runs in a row
+# Exhale Gate whole gate, six runs from clean copies
 
-Each run is a fresh clone of main at f465721 and a clean build, on 2 Dec 2026, while other QNX test machines ran on the same PC (9 to 13 up). Command per run:
+Each run is a fresh clone of main at the commit named, a clean build, then the whole gate, while other QNX machines
+ran on the same PC. The beam, controller and include code is the same at both commits (9e45fcd and 200110f); only
+the gate script changed (the T10 row was added). Commits after 200110f change only film tools and text, which no
+gate row uses. Command per run:
 
 ```bash
 bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 ```
 
-## Run 1 (commit f465721)
+## Summary
 
-| Row | Test | Result |
+| Runs | Rows | Passed every row | T9 permits closed within 70 ms of grant |
+| --- | --- | --- | --- |
+| 1 to 3 at 9e45fcd | 10 | 3 of 3 | 600 of 600 |
+| 4 to 6 at 200110f | 11 | 2 of 3 | 599 of 600 |
+| All 6 | | 5 of 6 | 1,199 of 1,200 |
+
+Run 6 failed only T9. Its log says: "T3: trial 192 recorded its hold outside the expected bound (closed 73.075 ms
+after grant, bound 70 ms)". That run started with 9 QNX machines up on the PC. Each passing T9 run requires 200 of
+200 permits on time, so the five passing runs closed 1,000 of 1,000 and run 6 closed 199 of 200. The beam still
+closed that permit by itself; it closed it 3.075 ms past the bound.
+
+## Run 1 (commit 9e45fcd, full hash 9e45fcd54ab64c75f3bfe46b8099d6ad58655710)
+
+Started 03 Dec 2026 02:05 AM, 11 QNX machines up on the PC.
+
+| Test | Check | Result |
 | --- | --- | --- |
-| S0 | One sample and an expiring permit | PASS |
+| S0 | One reading and an expiring permit | PASS |
 | T1 | Window edges and interlocks | PASS |
 | T2 | Patient dose inside and outside | PASS |
 | T3 | Permit close and expiry | PASS |
@@ -19,13 +37,17 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 | T6 | Prediction and equal inside time | PASS |
 | T7 | Controller timing report on the host and guest | PASS |
 | T8 | Console pages in a hidden browser | PASS |
-0 failed and 0 skipped out of 9 rows.
+| T9 | Priority under load, dropped abilities and rc start | PASS |
 
-## Run 2 (commit f465721)
+0 failed and 0 skipped out of 10 rows.
 
-| Row | Test | Result |
+## Run 2 (commit 9e45fcd, full hash 9e45fcd54ab64c75f3bfe46b8099d6ad58655710)
+
+Started 03 Dec 2026 02:16 AM, 6 QNX machines up on the PC. Gate time 592 s.
+
+| Test | Check | Result |
 | --- | --- | --- |
-| S0 | One sample and an expiring permit | PASS |
+| S0 | One reading and an expiring permit | PASS |
 | T1 | Window edges and interlocks | PASS |
 | T2 | Patient dose inside and outside | PASS |
 | T3 | Permit close and expiry | PASS |
@@ -34,13 +56,17 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 | T6 | Prediction and equal inside time | PASS |
 | T7 | Controller timing report on the host and guest | PASS |
 | T8 | Console pages in a hidden browser | PASS |
-0 failed and 0 skipped out of 9 rows.
+| T9 | Priority under load, dropped abilities and rc start | PASS |
 
-## Run 3 (commit f465721)
+0 failed and 0 skipped out of 10 rows.
 
-| Row | Test | Result |
+## Run 3 (commit 9e45fcd, full hash 9e45fcd54ab64c75f3bfe46b8099d6ad58655710)
+
+Started 03 Dec 2026 02:26 AM, 8 QNX machines up on the PC. Gate time 569 s.
+
+| Test | Check | Result |
 | --- | --- | --- |
-| S0 | One sample and an expiring permit | PASS |
+| S0 | One reading and an expiring permit | PASS |
 | T1 | Window edges and interlocks | PASS |
 | T2 | Patient dose inside and outside | PASS |
 | T3 | Permit close and expiry | PASS |
@@ -49,15 +75,17 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 | T6 | Prediction and equal inside time | PASS |
 | T7 | Controller timing report on the host and guest | PASS |
 | T8 | Console pages in a hidden browser | PASS |
-0 failed and 0 skipped out of 9 rows.
+| T9 | Priority under load, dropped abilities and rc start | PASS |
 
-## Run 4 on main at b2de44f (3 Dec 2026)
+0 failed and 0 skipped out of 10 rows.
 
-A fresh clone of main at b2de44f (after the judge round 1 fixes) and a clean build, while other QNX test machines ran on the same PC. Total time 484 s.
+## Run 4 (commit 200110f, full hash 200110fb992c1fbf5bf4e81f25378451bbce59c9)
 
-| Row | Test | Result |
+Started 03 Dec 2026 03:12 AM, 11 QNX machines up on the PC. Gate time 652 s.
+
+| Test | Check | Result |
 | --- | --- | --- |
-| S0 | One sample and an expiring permit | PASS |
+| S0 | One reading and an expiring permit | PASS |
 | T1 | Window edges and interlocks | PASS |
 | T2 | Patient dose inside and outside | PASS |
 | T3 | Permit close and expiry | PASS |
@@ -66,14 +94,47 @@ A fresh clone of main at b2de44f (after the judge round 1 fixes) and a clean bui
 | T6 | Prediction and equal inside time | PASS |
 | T7 | Controller timing report on the host and guest | PASS |
 | T8 | Console pages in a hidden browser | PASS |
+| T9 | Priority under load, dropped abilities and rc start | PASS |
+| T10 | Trained predictor on a guest with unchanged gate code | PASS |
 
-0 failed and 0 skipped out of 9 rows.
+0 failed and 0 skipped out of 11 rows.
 
-## Runs 5 and 6 (3 Dec 2026)
+## Run 5 (commit 200110f, full hash 200110fb992c1fbf5bf4e81f25378451bbce59c9)
 
-| Run | Commit | Rows passed | Note |
-| --- | --- | ---: | --- |
-| 5 | 0337bde | 8 of 9 | T3 FAIL: trial 640 of 1,000 recorded its close after the 70 ms check bound; 11 machines up on the PC. The beam closed. |
-| 6 | 853f57e | 9 of 9 | Fresh clone and clean build, 490 s. T3 now prints how late a miss is. |
+Started 03 Dec 2026 03:24 AM, 9 QNX machines up on the PC. Gate time 668 s.
 
-Between runs 5 and 6, three standalone T3 runs passed 3,000 of 3,000 trials. See [permit-expiry.md](permit-expiry.md).
+| Test | Check | Result |
+| --- | --- | --- |
+| S0 | One reading and an expiring permit | PASS |
+| T1 | Window edges and interlocks | PASS |
+| T2 | Patient dose inside and outside | PASS |
+| T3 | Permit close and expiry | PASS |
+| T4 | Fixed set of 200 traces | PASS |
+| T5 | Fault holds and journal | PASS |
+| T6 | Prediction and equal inside time | PASS |
+| T7 | Controller timing report on the host and guest | PASS |
+| T8 | Console pages in a hidden browser | PASS |
+| T9 | Priority under load, dropped abilities and rc start | PASS |
+| T10 | Trained predictor on a guest with unchanged gate code | PASS |
+
+0 failed and 0 skipped out of 11 rows.
+
+## Run 6 (commit 200110f, full hash 200110fb992c1fbf5bf4e81f25378451bbce59c9)
+
+Started 03 Dec 2026 03:35 AM, 9 QNX machines up on the PC. Gate time 774 s.
+
+| Test | Check | Result |
+| --- | --- | --- |
+| S0 | One reading and an expiring permit | PASS |
+| T1 | Window edges and interlocks | PASS |
+| T2 | Patient dose inside and outside | PASS |
+| T3 | Permit close and expiry | PASS |
+| T4 | Fixed set of 200 traces | PASS |
+| T5 | Fault holds and journal | PASS |
+| T6 | Prediction and equal inside time | PASS |
+| T7 | Controller timing report on the host and guest | PASS |
+| T8 | Console pages in a hidden browser | PASS |
+| T9 | Priority under load, dropped abilities and rc start | FAIL (1) |
+| T10 | Trained predictor on a guest with unchanged gate code | PASS |
+
+1 failed and 0 skipped out of 11 rows.
