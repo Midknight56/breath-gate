@@ -14,13 +14,19 @@ Each arm kills 100 senders and stops 100 senders. Both busy loops run throughout
 
 The beam records the close time. T9 counts each permit once: within the limit, late during the window, or still open when the window ended. A close during cleanup goes in the last count. T9 checks the matching journal row for every permit. It requires every shipped permit to close within the limit and the old build to miss it.
 
+## Runs at 91 ms
+
+T9 passed all five runs on 3 Dec 2026. There were 7 to 11 other guests active at launch. The shipped beam closed all 1,000 permits on time. The old build closed 500 on time and still had 500 open when their load windows ended. Each build recorded zero late closes during the window. [All five runs](../src/beam/t9-runs.txt) · [One run](../src/beam/t9-after.txt)
+
+T3 passed 1,000 of 1,000 with the same limit and 10 other guests active at launch. The build and host checks passed. [T3 run](../src/beam/t3-after.txt)
+
+These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+
 ## Earlier runs
 
 What was tested: the beam device in this repo (`src/beam/beam_main.c`), running in the QNX 8.0 quick start image inside the QEMU emulator on a desktop PC, started fresh by `src/beam/t3.sh`.
 
 Result: in 1,000 of 1,000 trials the controller granted a short permit and then stopped renewing it, and our device closed the beam by itself every time. In 500 trials the sending process was killed and in 500 it was stopped; the beam closed in all of them. A reader account sees the state and is refused when it tries to grant a permit.
-
-This is a check of how our own device behaves (it closes when the permit is not renewed). It is not a measurement of QNX and it makes no claim about QNX timing. The raw test output is [src/beam/t3-after.txt](../src/beam/t3-after.txt).
 
 Later runs on 3 Dec 2026, with 9 to 11 other QNX test machines on the same PC: 5,640 more trials over five test runs. In one trial (trial 640 of a gate run at commit 0337bde) the close was recorded after the test's 70 ms check bound, so that gate row failed. The beam still closed. The other four runs passed every trial, and the next whole gate passed. The test now prints how late a missed close was ([src/beam/t3.c](../src/beam/t3.c)). Gate runs: [evidence/gate-3-runs.md](gate-3-runs.md).
 

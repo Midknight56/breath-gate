@@ -1,11 +1,13 @@
-QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
-QNX_TARGET=/home/qnx/qnx800/target/qnx
-MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
-qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/beam/beam_main.c -o build/qnx/beam
-qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/gate/qnx/gate_main.c -o build/qnx/gate-core
-qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/tracker/tracker_main.c -o build/qnx/tracker-in -lm
+Runs with source revision 8811c5578ce1279403e1b17668d5c02296af39c6. Bound set in 8617e743b482fe23ae6bc2b6cc2ca789d142c7d7.
+
+Run 6 (2026-12-03 09:20:18 UTC). Other active guests at launch: 10.
+Host load averages: 10.74 10.19 10.83.
 T3: reader sees OFF and cannot grant permits
+These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
 T3: startup, zero lifetime and invalid requests pass
-T3: 1000/1000 permits expired within 70 ms of grant (40 ms lifetime)
-T3: 500 killed senders and 500 stopped senders
-One sample: startup OFF, fresh ON, expired OFF
+T3: only final holder close revoked the permit and wrote one row
+T3: 1000/1000 permits closed within 91 ms of grant (40 ms lifetime)
+T3: 500 killed senders and 500 stopped senders each recorded one row
+Guest shut down
+Other active guests at finish: 6.
+Exit status: 0.
