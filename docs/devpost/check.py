@@ -28,6 +28,8 @@ CRITERIA = (
 CAPTIONS = "evidence/film/captions.srt"
 CODELAB = "codelab/markdown/permit-that-expires/permit-that-expires.md"
 DATA_SOURCE = "https://www.fdr.uni-hamburg.de/record/17691"
+REPO_PATH = "/Midknight56/breath-gate/blob/main/"
+REPO_URL = f"https://github.com{REPO_PATH}"
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 NUMBER = re.compile(r"(?<!\d)\d+(?:,\d{3})*(?:\.\d+)?(?!\d)")
 BANNED = re.compile(
@@ -52,10 +54,12 @@ def prose(markdown):
 
 def local_file(target):
     link = urlsplit(target)
-    path = unquote(link.path)
-    if link.scheme or link.netloc or not path or path.startswith(("/", "\\")):
+    if (link.scheme, link.netloc) != ("https", "github.com") or not link.path.startswith(REPO_PATH):
         return None
-    file = (HERE / path).resolve()
+    path = unquote(link.path.removeprefix(REPO_PATH))
+    if not path or path.startswith(("/", "\\")) or ".." in Path(path).parts:
+        return None
+    file = (ROOT / path).resolve()
     return file if file.is_relative_to(ROOT) and file.is_file() else None
 
 
@@ -78,6 +82,28 @@ def check_criteria(section):
             errors.append(f"{name} needs one Check it link to an existing file")
         elif len(values) != 1 or values[0] not in numbers(read(evidence)):
             errors.append(f"{name} needs one number found in its linked file")
+    return errors
+
+
+def check_number_receipts(text):
+    errors = []
+    for line_number, line in enumerate(text.splitlines(), 1):
+        if line == "## Video guide":
+            break  # The guide times are checked against the captions below.
+        needed = set(numbers(prose(line)))
+        if not needed:
+            continue
+        for _, target in LINK.findall(line):
+            file = local_file(target)
+            if file is not None:
+                try:
+                    needed.difference_update(numbers(read(file)))
+                except UnicodeDecodeError:
+                    continue
+            if not needed:
+                break
+        if needed:
+            errors.append(f"line {line_number} needs a linked receipt for {', '.join(sorted(needed))}")
     return errors
 
 
@@ -128,10 +154,11 @@ def check(text):
     for _, target in LINK.findall(text):
         if target != DATA_SOURCE and local_file(target) is None:
             errors.append(f"missing or invalid file link: {target}")
+    errors.extend(check_number_receipts(text))
 
     lab = ROOT / CODELAB
     title = next(line[2:] for line in read(lab).splitlines() if line.startswith("# "))
-    lab_line = f"{title} [`{CODELAB}`](../../{CODELAB})"
+    lab_line = f"{title} [`{CODELAB}`]({REPO_URL}{CODELAB})"
     if sections.get("Codelab", "").strip() != lab_line:
         errors.append("codelab needs its published title and repository path")
 
@@ -148,7 +175,7 @@ def main():
         print(f"FAIL: {error}")
     if errors:
         return 1
-    print("PASS: draft sections, wording, evidence links and video guide")
+    print("PASS: draft sections, wording, evidence links, number receipts and video guide")
     return 0
 
 

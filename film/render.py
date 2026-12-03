@@ -12,7 +12,7 @@ import shutil
 
 from PIL import Image, ImageDraw, ImageFont
 
-from check import BANNED, CLIPS, TERMINAL_SECONDS, captions, run
+from check import BANNED, CLIPS, TERMINAL_SECONDS, run
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ FPS = 30
 CARD_SECONDS = 10
 
 
-def card(section, title):
+def card(section, title, title_size=53):
     image = Image.new("RGB", SIZE, "#0c1723")
     draw = ImageDraw.Draw(image)
 
@@ -37,7 +37,7 @@ def card(section, title):
                   fill=colour, anchor="lt")
 
     text(64, 55, "EXHALE GATE  /  " + section, 22, SOFT, True)
-    text(60, 104, title, 53, bold=True)
+    text(60, 104, title, title_size, bold=True)
     draw.line((64, 190, 1216, 190), fill=LINE, width=2)
     return image, draw, text
 
@@ -111,7 +111,9 @@ def gate_frames(work, folder, start):
         moment = min(total, Decimal(index) / FPS * total / GATE_PLAY_SECONDS)
         upto = max([size for when, size in events if when <= moment], default=0)
         if upto != measured:
-            image, draw, text = card("FRESH START", f"Every check, live: {total:.0f} s shown in {GATE_PLAY_SECONDS} s")
+            image, draw, _ = card("FRESH START",
+                                  f"Every check, recorded: {total:.0f} s shown in {GATE_PLAY_SECONDS} s",
+                                  title_size=43)
             draw.rounded_rectangle((64, 228, 1216, 680), radius=16, fill="#0B151C", outline=LINE, width=2)
             lines = ["$ bash scripts/gate.sh", *gate_lines(log[:upto])][-17:]
             for number, line in enumerate(lines):
@@ -152,7 +154,7 @@ def terminal_frames(work):
         while event < len(events) and events[event][0] <= second:
             event += 1
         if event != measured:
-            image, draw, _ = card("LIVE GUEST", "System shell")
+            image, draw, _ = card("RECORDED GUEST", "System shell")
             draw.rounded_rectangle((64, 228, 1216, 652), radius=16, fill="#142333", outline=LINE, width=2)
             output = terminal[:events[event - 1][1]].decode("ascii") if event else ""
             draw.multiline_text((96, 274), "\n".join(output.splitlines()), fill=WHITE,
