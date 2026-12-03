@@ -16,7 +16,7 @@ Prediction cuts beam time outside the window.
 
 5
 00:00:44,000 --> 00:00:59,000
-Every check passes on a fresh start.
+A recorded gate run from a fresh copy.
 
 6
 00:00:59,000 --> 00:01:07,000
