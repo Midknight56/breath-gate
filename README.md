@@ -41,6 +41,7 @@ The gate starts a fresh QNX test machine for each test, stops it after, and writ
 | A trained model against the straight line | [tools/predictor-compare-after.txt](tools/predictor-compare-after.txt) |
 | T10 runs the trained model on the guest. The C replay compares both models at equal inside time. | [T10 result](tests/target/t10-after.txt) · [C replay](tests/target/trained-model-after.txt) |
 | T11: predictor paused, resumed and killed mid run; 0 openings outside the window in every phase | [tests/target/t11-after.txt](tests/target/t11-after.txt) |
+| Started by the boot image with no command typed; beam OFF before the controller; console write to `/dev/beam` refused with EACCES; beam fork refused with EPERM | [tests/target/t12-after.txt](tests/target/t12-after.txt) |
 | Whole gate, all 12 rows, from fresh copies: 10 of 10 counted runs passed every row (2 runs not counted, reasons given) | [evidence/gate-10-runs.md](evidence/gate-10-runs.md) |
 | Earlier six runs against the old 70 ms bound: 5 of 6, 1,199 of 1,200 permits on time | [evidence/gate-3-runs.md](evidence/gate-3-runs.md) |
 
