@@ -1,6 +1,6 @@
 ﻿# Exhale Gate
 
-A radiotherapy beam controller on QNX 8.0 that lets the beam fire only while a breathing tumour is inside its planned window, and holds the beam the moment the breath, the sensor or the software is not right.
+A research beam controller on QNX 8.0. It checks chest motion against a planned window and holds the simulated beam when a check fails.
 
 ## Judging criteria at a glance
 
@@ -8,13 +8,13 @@ A radiotherapy beam controller on QNX 8.0 that lets the beam fire only while a b
 
 **Design.** The therapist console shows the live breathing curve with the window band, the beam lamp, the hold reason and the treatment progress. The physicist page sets the window and shows a timing report against the 100 ms quality limit. The console account cannot write to the beam. A 3D patient view shows the chest, the tumour, the target and the beam, frame by frame from the same model as the tests. Check it: [console test](src/console/t8-after.txt), [console server](src/console/server.c), [3D view](sim/view3d/README.md).
 
-**Potential Impact.** Lung cancer is the most common cancer in the world: almost 2.5 million new cases in 2022 ([GLOBOCAN 2022](https://pubmed.ncbi.nlm.nih.gov/38572751/)). About half of all new cancer patients have a reason for external beam radiotherapy (48.3 % in [Barton and others, 2014](https://pubmed.ncbi.nlm.nih.gov/24833561/)). Lung tumours move with the breath: in the study shown by [AAPM Task Group 76](https://www.aapm.org/pubs/reports/RPT_91.pdf) (page 13), 78 % of tumour markers moved less than 1 cm and some more than 2 cm, and the report advises motion management when a tumour moves more than 5 mm. Each extra moment of beam outside the window puts dose into healthy tissue. In our replay of 1,147 real breathing traces, the share of beam time that fell outside the window went from 48.3 % with no prediction to 39.2 % with prediction, at the same beam time inside. A gate that must close on time, every time, is a job for a real time base: the beam output closes by itself if the controller stops, so no software fault can leave the beam on. Check it: [design](DESIGN.md), [sources](docs/research/README.md).
+**Potential Impact.** We used 1,147 real breathing traces to test the timing of a simulated beam. With zero tumour lag, the share of beam time outside the modelled window went from 48.30 % with no prediction to 39.23 % with prediction at equal inside time. The beam output also closed by itself in the test where the controller stopped. [Prediction comparison](tools/predictor-compare-after.txt), [design](DESIGN.md), [sources](docs/research/README.md).
 
-**Innovation & AI Creativity.** The predictor is a straight line fit: it draws a line through the last 8 chest readings and extends it 480 ms ahead. The only thing learned is how many readings to use (8 to 32), picked on 166 training patients and tested on 251 others. We chose it because it has no hidden weights to check, it is a few lines of plain C, and it is easy to reason about when it is wrong. It only proposes. Plain code opens the beam only when the measured sample is fresh and in the window and the prediction agrees, so a wrong prediction can cost time but never puts the beam outside the window. On 1,147 held out traces from 251 patients, at the same beam time inside the window, beam time outside the window fell from 17,507 s to 12,097 s. A better model would change the result. In a host only compare, a linear model trained on the training patients (32 past readings) cut the median forecast error from 1.912 mm to 1.316 mm. With the same window it kept 18,248 s of beam time inside against 11,901 s for the straight line, so treatment would run about 53 % faster. On one trace (signal 2466) outside time fell from 73.32 s to 30.40 s at the same inside time. The gate is built so a model like that can be swapped in without touching the safety code. Check it: [prediction test](tests/target/t6-equal-after.txt), [predictor](src/predictor/README.md), [model compare](tools/predictor-compare-after.txt).
+**Innovation & AI Creativity.** The predictor fits a straight line to the last 8 chest readings and extends it 480 ms ahead. Training picked the history length on 166 patients and testing used traces from 251 others. The forecast can hold the beam. The gate still checks the measured chest reading before issuing a permit. In a host replay with the T6 gate checks, a model fitted on the same training patients used 32 past readings and cut median forecast error from 1.912 mm to 1.316 mm. At the same window it gave 15,140.00 s inside against 9,848.92 s for the straight line. It also gave more time outside. At equal inside time, outside time was 11,310.24 s with the trained model and 12,097.40 s with the straight line, down from 17,507.04 s with no prediction. On signal 2466, the two models gave 31.00 s and 73.16 s outside at equal inside time. [Prediction test](tests/target/t6-equal-after.txt), [predictor](src/predictor/README.md), [model comparison](tools/predictor-compare-after.txt).
 
 ## In short
 
-People with a lung tumour are treated while they breathe, so the tumour moves in and out of the beam. Exhale Gate tracks the breath, opens the beam only inside the planned window, and closes it by itself on any fault, on QNX 8.0. In a replay of 1,147 real breathing traces, it opened the beam on 802,543 in window steps and on 0 steps outside the window.
+Exhale Gate checks chest readings and closes the simulated beam on tested faults. In a replay of 1,147 real breathing traces, it opened on 802,543 steps when the chest reading was inside the planned window. It opened on 0 steps when the reading was outside.
 
 ## Run it
 
@@ -38,6 +38,7 @@ The gate starts a fresh QNX test machine for each test, stops it after, and writ
 | 0 openings with old input in 10,000 trials | `tests/target/t5-after.txt` |
 | 0 steps opened outside the window in 1,147 traces | `tests/target/full-after.txt` |
 | Outside beam time 17,507 s to 12,097 s at equal inside time | `tests/target/t6-equal-after.txt` |
+| Simulated beam time at five tumour lags | [Lag sweep](tests/target/lag-sweep-after.txt) |
 | Console pages, and the console account refused on the beam | `src/console/t8-after.txt` |
 | Permit closes by itself, worded as our device's result | `evidence/permit-expiry.md` |
 | A trained model against the straight line | `tools/predictor-compare-after.txt` |
@@ -50,7 +51,7 @@ Try the permit pattern yourself in the [QNX codelab](codelab/markdown/permit-tha
 - Research prototype, not a medical device. It has not run on a treatment machine or with a patient.
 - It runs on QNX 8.0 in QEMU. The beam, the breathing sensor and the patient are simulated.
 - The breathing traces are real recordings of a marker on the chest. The tumour follows them in a model with a set lag, not in measured tumour motion.
-- The prediction cuts time outside the window, but it also cuts treatment speed. At the same window, inside time fell from 18,736 s to 9,849 s. The equal inside time result above widens the window by 0.50 mm on each edge to keep the inside time.
+- With prediction and the same window, simulated beam time fell both inside and outside. Inside time fell from 18,736 s to 9,849 s. The equal inside time result widens the decision window by 0.50 mm on each edge and scores beam time against the original window.
 - The predictor runs at a lower priority than the controller. A late prediction is ignored, so the beam waits.
 
 Source data: [RespDB record](https://www.fdr.uni-hamburg.de/record/17691) · [Licence: CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

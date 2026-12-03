@@ -9,9 +9,9 @@ Exhale Gate uses breathing readings to control a software beam on QNX. The beam 
 
 **Design.** The therapist sees the live breathing curve for the last 25 seconds, the planned window, the beam lamp and the reason for a hold. The physicist page sets the window, and the console account cannot grant a permit. [Check it](../../src/console/README.md)
 
-**Potential Impact.** Lung cancer is the most common cancer in the world, and lung tumours move with the breath, so a beam aimed at a fixed spot also hits healthy lung. In our replay of real breathing traces, prediction cut the share of beam time outside the window from almost half to 39.2 %, at the same beam time inside. [Check it](../research/README.md)
+**Potential Impact.** In our replay of real breathing traces, prediction cut the share of beam time outside the modelled window from almost half to 39.2 %, at the same beam time inside. [Check it](../research/README.md)
 
-**Innovation & AI Creativity.** The predictor is a plain straight line fit through recent readings, and it can hold the beam but never grant a permit. We tested a trained linear model against it: forecast error fell to 1.316 mm and much more beam time stayed inside at the same window, and the gate takes such a model with no change to the safety code. [Check it](../../tools/predictor-compare-after.txt)
+**Innovation & AI Creativity.** The straight line predictor can hold the beam but cannot grant a permit. We tested a trained linear model with the same gate checks. At equal inside time, the trained model reduced outside beam time to 11,310.24 seconds in the replay. [Check it](../../tools/predictor-compare-after.txt)
 
 ## In short
 
