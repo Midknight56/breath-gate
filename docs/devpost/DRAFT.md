@@ -37,7 +37,7 @@ Every process runs with a fixed SCHED_FIFO priority set by the start script: the
 
 The QNX image starts the stack by itself at boot through a startup hook built with mkqnximage. A fresh boot check reads that the beam is OFF before the controller starts, that the console account is refused write access to the beam device (EACCES), and that the beam process cannot fork (EPERM). [Start hook](https://github.com/Midknight56/breath-gate/blob/main/src/image/post_start.exhale) [Boot check](https://github.com/Midknight56/breath-gate/blob/main/tests/target/t12-after.txt)
 
-The whole gate runs all 13 checks from a fresh copy on fresh QNX machines and saves each table. The film build ran all 13 and 0 failed. [Film gate](https://github.com/Midknight56/breath-gate/blob/main/evidence/film/gate-run.md) Before the boot check was added, 10 of 10 counted runs passed all 12 rows. [Gate runs](https://github.com/Midknight56/breath-gate/blob/main/evidence/gate-10-runs.md)
+The whole gate runs all 13 checks from a fresh copy on fresh QNX machines and saves each table. At commit 8ec8940, 5 of 5 counted runs from fresh copies passed all 13 rows, with the run count and pass rule committed before the first run. [Gate runs](https://github.com/Midknight56/breath-gate/blob/main/evidence/gate-13-runs.md) The film build ran all 13 and 0 failed. [Film gate](https://github.com/Midknight56/breath-gate/blob/main/evidence/film/gate-run.md) Before the boot check was added, 10 of 10 counted runs passed all 12 rows. [Gate runs](https://github.com/Midknight56/breath-gate/blob/main/evidence/gate-10-runs.md)
 
 ## Challenges
 
