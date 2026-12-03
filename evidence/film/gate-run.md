@@ -13,8 +13,10 @@
 | T8 | Console pages in a hidden browser | PASS | [T8.log](T8.log) |
 | T9 | Priority under load, dropped abilities and rc start | PASS | [T9.log](T9.log) |
 | T10 | Trained predictor on a guest with unchanged gate code | PASS | [T10.log](T10.log) |
+| T11 | Beam holds through predictor pause and loss | PASS | [T11.log](T11.log) |
+| T12 | Stack startup and permission policy | PASS | [T12.log](T12.log) |
 
-0 failed and 0 skipped out of 11 rows.
+0 failed and 0 skipped out of 13 rows.
 
 - T4: traces/2264.txt, step 104, 25 samples per second, 60 seconds, 0/1500 open steps (0.00% duty), zero open outside the window
 - T4: traces/259.txt, step 72, 66 samples per second, 60 seconds, 450/3960 open steps (11.36% duty), zero open outside the window
@@ -37,14 +39,22 @@
 - T6: With 0.50129022 mm added to each decision window edge, prediction held inside time at 18736.16 s and changed outside time from 17507.04 s to 12097.40 s.
 
 - T7: signed milliseconds, inclusive 100 ms limit and invalid input checks passed
-- Largest absolute error: 0.031597 ms
+- Largest absolute error: 0.034573 ms
 - T7: the console served a passing 100 ms report for both controller transitions
 
 - T9: busy loops running at priorities 45 and 15
-- T9: 200/200 permits closed within 70 ms of grant (40 ms lifetime)
-- T9: 100 killed senders and 100 stopped senders each recorded one row
+- T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+- T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
+- T9 shipped close time after grant, killed sender, 100 closes: median 0.193 ms, 99th percentile 1.074 ms, max 10.363 ms (bound 91 ms is a ceiling, not a target)
+- T9 shipped close time after grant, stopped sender (40 ms timer), 100 closes: median 40.505 ms, 99th percentile 41.280 ms, max 46.834 ms (bound 91 ms is a ceiling, not a target)
+- T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
+- T9 shipped PASS
 - T9: busy loops running at priorities 45 and 15
-- T9 control: 100/200 permits closed within 70 ms of grant
+- T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+- T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
+- T9 control close time after grant, killed sender, 100 closes: median 0.179 ms, 99th percentile 0.425 ms, max 1.108 ms (bound 91 ms is a ceiling, not a target)
+- T9 control: 100 killed senders and 100 stopped senders each recorded one row
+- T9 control FAIL as expected
 - T9 rc: beam 50f
 - T9 rc: gate-core 40f
 - T9: beam abilities dropped and locked; fork refused
@@ -52,3 +62,14 @@
 
 - T10: Journal: 99 open steps inside, 0 outside. 229 of 500 readings outside. 469 predictions received, 99 permits granted.
 - T10 PASS: trained model ran on the guest, 0 open steps outside the window, gate code unchanged (hash 7f06d1caf6c6)
+
+- T11 | Phase | Readings | Inside readings | Predictions | Open inside | Open outside | Prediction holds | Stale reading holds
+- T11 | before | 85 | 52 | 54 | 1 | 0 | 0 | 0
+- T11 | stopped | 100 | 60 | 0 | 0 | 0 | 1 | 0
+- T11 | resumed | 116 | 52 | 86 | 3 | 0 | 2 | 0
+- T11 | killed | 199 | 107 | 0 | 0 | 0 | 1 | 0
+
+- T12: 1 stack started by the image at boot (4 of 4 processes running)
+- T12: beam OFF before controller start and after boot (0 openings)
+- T12: console write open refused with EACCES
+- T12: beam fork refused with EPERM

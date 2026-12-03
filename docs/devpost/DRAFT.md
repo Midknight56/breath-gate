@@ -37,7 +37,7 @@ Every process runs with a fixed SCHED_FIFO priority set by the start script: the
 
 The QNX image starts the stack by itself at boot through a startup hook built with mkqnximage. A fresh boot check reads that the beam is OFF before the controller starts, that the console account is refused write access to the beam device (EACCES), and that the beam process cannot fork (EPERM). [Start hook](../../src/image/post_start.exhale) [Boot check](../../tests/target/t12-after.txt)
 
-The whole gate runs all 12 checks from a fresh copy on fresh QNX machines and saves each table: 10 of 10 counted runs passed every row. [Gate runs](../../evidence/gate-10-runs.md)
+The whole gate runs all 13 checks from a fresh copy on fresh QNX machines and saves each table. The film build ran all 13 and 0 failed. [Film gate](../../evidence/film/gate-run.md) Before the boot check was added, 10 of 10 counted runs passed all 12 rows. [Gate runs](../../evidence/gate-10-runs.md)
 
 ## Challenges
 

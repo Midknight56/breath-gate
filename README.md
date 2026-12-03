@@ -42,7 +42,8 @@ The gate starts a fresh QNX test machine for each test, stops it after, and writ
 | T10 runs the trained model on the guest. The C replay compares both models at equal inside time. | [T10 result](tests/target/t10-after.txt) · [C replay](tests/target/trained-model-after.txt) |
 | T11: predictor paused, resumed and killed mid run; 0 openings outside the window in every phase | [tests/target/t11-after.txt](tests/target/t11-after.txt) |
 | Started by the boot image with no command typed; beam OFF before the controller; console write to `/dev/beam` refused with EACCES; beam fork refused with EPERM | [tests/target/t12-after.txt](tests/target/t12-after.txt) |
-| Whole gate, all 12 rows, from fresh copies: 10 of 10 counted runs passed every row (2 runs not counted, reasons given) | [evidence/gate-10-runs.md](evidence/gate-10-runs.md) |
+| Whole gate with the boot check (T12), all 13 rows, on a fresh copy during the film build: 0 failed out of 13 | [evidence/film/gate-run.md](evidence/film/gate-run.md) |
+| Whole gate before T12 was added, all 12 rows, from fresh copies: 10 of 10 counted runs passed every row (2 runs not counted, reasons given) | [evidence/gate-10-runs.md](evidence/gate-10-runs.md) |
 | Earlier six runs against the old 70 ms bound: 5 of 6, 1,199 of 1,200 permits on time | [evidence/gate-3-runs.md](evidence/gate-3-runs.md) |
 
 Try the permit pattern yourself in the [QNX codelab](codelab/markdown/permit-that-expires/permit-that-expires.md).
@@ -68,7 +69,7 @@ Even a permit that closes right at the 91 ms bound is the same size as the delay
 - The breathing traces are real recordings of a marker on the chest. The tumour follows them in a model with a set lag, not in measured tumour motion.
 - The prediction cuts time outside the window, but it also cuts treatment speed. At the same window, inside time fell from 18,736.16 s to 9,848.92 s. The equal inside time result above widens the window by 0.50129022 mm on each edge to keep the inside time ([equal inside time](tests/target/t6-equal-after.txt)).
 - The predictor runs at a lower priority than the controller. A late prediction is ignored, so the beam waits.
-- The trained model expects 25 readings per second, the rate it learned from. Fed 66 per second in a host replay of one film trace, it gave no gain: 2.15 s of beam outside the window, the same as with no prediction; at 25 per second it gave 0.12 s ([rate check](evidence/film/predict_host.md)). Fed 25 per second live on two QNX guests in the film, the trained model cut beam time outside the window from 2.05 s to 0.13 s in the same 10 s of breathing ([live capture](evidence/film/predict-live.json)).
+- The trained model expects 25 readings per second, the rate it learned from. Fed 66 per second in a host replay of one film trace, it gave no gain: 2.15 s of beam outside the window, the same as with no prediction; at 25 per second it gave 0.12 s ([rate check](evidence/film/predict_host.md)). Fed 25 per second live on two QNX guests in the film, the trained model cut beam time outside the window from 2.0 s to 0.13 s in the same 10 s of breathing ([live capture](evidence/film/predict-live.json)).
 
 Source data: [RespDB record](https://www.fdr.uni-hamburg.de/record/17691) · [Licence: CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [data notes](DATA.md)
 
