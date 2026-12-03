@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+root=$PWD
 
 usage() {
     echo 'Usage: bash scripts/gate.sh [fixed export] [full export]'
@@ -78,10 +79,7 @@ test_t6() {
         { cat "$predictor_log"; return 1; }
     cat "$predictor_log"
     "$python" -B tests/target/test_equal_duty.py &&
-        gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude -Isrc/gate/core -Isrc/predictor -Isim/headless \
-            tests/target/equal_duty.c src/gate/core/gate_core.c src/predictor/predictor.c \
-            sim/headless/patient.c -lm -o ./equal_duty &&
-        "$python" -B tests/target/equal_duty.py "$dataset" build/predictor.model ./equal_duty "$predictor_log" &&
+        "$python" -B tests/target/equal_duty.py "$dataset" build/predictor.model build/host/equal_duty "$predictor_log" &&
         (source "$HOME/qnx800/qnxsdp-env.sh" &&
             BG_GUEST_NAME="$guest_prefix-5" bash src/predictor/test_guest.sh build/predictor.model)
 }
@@ -154,18 +152,25 @@ else
     run_case T7 "Controller timing report on the host and guest" test_t7
     run_case T8 "Console pages in a hidden browser" env BG_GUEST_NAME="$guest_prefix-6" bash src/console/test_guest.sh
     run_case T9 "Priority under load, dropped abilities and rc start" bash src/beam/t9.sh "$guest_prefix-9"
+    if [[ -r $dataset/signals.tsv && -r $dataset/split.tsv ]]; then
+        run_case T10 "Trained predictor on a guest with unchanged gate code" \
+            env BG_T10_SOURCE_ROOT="$root" BG_T10_PYTHON="$python" \
+            bash tests/target/t10.sh "$dataset" "${BG_T10_GUEST_NAME:-$guest_prefix-10}"
+    else
+        skip_case T10 "Trained predictor on a guest with unchanged gate code" "Missing full export."
+    fi
 fi
 
 {
     printf '# Exhale Gate checks\n\n'
     printf '| Test | Check | Result | Log |\n'
     printf '| --- | --- | --- | --- |\n'
-    printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2
+    printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2V
     printf '\n%d failed and %d skipped out of %d rows.\n' "$failures" "$skips" "${#rows[@]}"
-    for id in T4 T5 T6 T7 T9 Full; do
+    for id in T4 T5 T6 T7 T9 T10 Full; do
         if [[ -f $report/$id.log ]]; then
             printf '\n'
-            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|T9[: ]|Largest absolute error:|Full host replay:)' \
+            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|T9[: ]|T10: Journal:|T10 PASS|Forecast parity:|Largest absolute error:|Full host replay:)' \
                 "$report/$id.log" | sed 's/^/- /'
         fi
     done

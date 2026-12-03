@@ -7,6 +7,7 @@
 #include <inttypes.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define STEP_NS UINT64_C(40000000)
@@ -22,11 +23,24 @@ static uint64_t clock_ns(void *context)
 /* A delayed beam step counts where the patient is when the beam arrives. */
 int main(int argc, char **argv)
 {
-    unsigned history;
+    const char *usage = "Usage: equal_duty mode history_or_model low high [open-steps]\n";
+    bool report_opens = argc == 6 && strcmp(argv[5], "open-steps") == 0;
     double low, high, padding = 0;
-    assert(argc == 5 && sscanf(argv[2], "%u", &history) == 1 &&
-           sscanf(argv[3], "%lf", &low) == 1 && sscanf(argv[4], "%lf", &high) == 1 &&
-           isfinite(low) && isfinite(high) && low < high);
+    if ((argc != 5 && !report_opens) || sscanf(argv[3], "%lf", &low) != 1 ||
+        sscanf(argv[4], "%lf", &high) != 1 || !isfinite(low) || !isfinite(high) || low >= high) {
+        fputs(usage, stderr);
+        return 2;
+    }
+    bg_predictor_t predictor;
+    char *end;
+    unsigned long history = strtoul(argv[2], &end, 10);
+    bool valid = end != argv[2] && !*end
+               ? history <= BG_PREDICTOR_MAX_HISTORY && bg_predictor_init(&predictor, history, DELAY_MS)
+               : bg_predictor_load_model(&predictor, argv[2]);
+    if (!valid || predictor.delay_ms != DELAY_MS) {
+        fputs(usage, stderr);
+        return 2;
+    }
     bool calibrate = strcmp(argv[1], "thresholds") == 0;
     bool decisions = strcmp(argv[1], "decisions") == 0;
     assert(calibrate || decisions || (sscanf(argv[1], "%lf", &padding) == 1 &&
@@ -37,6 +51,7 @@ int main(int argc, char **argv)
         .mode = BG_MODE_AMPLITUDE,
         .low_mm = calibrate || decisions ? -DBL_MAX : low - padding,
         .high_mm = calibrate || decisions ? DBL_MAX : high + padding,
+        .prediction_required = !decisions,
         .max_sample_age_ms = 80, .max_prediction_age_ms = 40,
         .max_jump_mm = 5, .max_baseline_drift_mm = 5,
         .min_breath_period_ms = 1, .max_breath_period_ms = 30000
@@ -47,12 +62,12 @@ int main(int argc, char **argv)
     };
     bg_gate_t *gate = bg_gate_init(&gate_settings, clock_ns, &now);
     bg_patient_t *patient = bg_patient_init(&patient_settings);
-    bg_predictor_t predictor;
-    assert(gate && patient && bg_predictor_init(&predictor, history, DELAY_MS));
+    assert(gate && patient);
     bool delayed[DELAY_STEPS] = {0};
     double thresholds[DELAY_STEPS] = {0};
     double mm;
     uint32_t i = 0;
+    uint32_t open_inside = 0, open_outside = 0;
     size_t got;
     while ((got = fread(&mm, 1, sizeof(mm), stdin)) == sizeof(mm)) {
         assert(isfinite(mm) && i < UINT32_MAX - 1);
@@ -87,13 +102,21 @@ int main(int argc, char **argv)
             bg_patient_step(patient, mm, delayed[slot]);
         }
         delayed[slot] = i >= LEARN_STEPS && predicted && bg_gate_decision(gate).allow;
+        if (report_opens && delayed[slot]) {
+            bool inside = mm >= gate_settings.low_mm && mm <= gate_settings.high_mm;
+            open_inside += inside;
+            open_outside += !inside;
+        }
         ++i;
     }
     assert(got == 0 && !ferror(stdin) && i > LEARN_STEPS + DELAY_STEPS);
     if (!calibrate && !decisions) {
         bg_patient_state_t result = bg_patient_state(patient);
         assert(result.steps == i);
-        printf("%" PRIu64 " %" PRIu64 "\n", result.dose_inside_ns, result.dose_outside_ns);
+        printf("%" PRIu64 " %" PRIu64, result.dose_inside_ns, result.dose_outside_ns);
+        if (report_opens)
+            printf(" %" PRIu32 " %" PRIu32, open_inside, open_outside);
+        putchar('\n');
     }
     bg_patient_destroy(patient);
     bg_gate_destroy(gate);

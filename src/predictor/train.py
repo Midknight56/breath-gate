@@ -1,4 +1,4 @@
-"""Select a straight line history using only the training patients."""
+"""Fit a predictor using only the training patients."""
 
 import argparse
 import csv
@@ -15,6 +15,9 @@ LEARN_STEPS = 20 * RATE
 SEED = 20261202
 HISTORIES = range(8, 33)
 MODEL_VERSION = "BG_PREDICTOR_0.1"
+LINEAR_MODEL_VERSION = "BG_PREDICTOR_0.2"
+LAGS = 32
+RIDGE = 1e-3
 
 
 @dataclass(frozen=True)
@@ -69,6 +72,35 @@ def read_signal(trace):
     resampled_count = (len(values) - 1) * RATE // trace.rate_hz + 1
     return np.interp(np.arange(resampled_count) * (trace.rate_hz / RATE),
                      np.arange(len(values)), values)
+
+
+def lag_matrix(mm):
+    """Rows of the last LAGS readings relative to the newest one."""
+    rows = np.lib.stride_tricks.sliding_window_view(mm, LAGS)
+    return rows - rows[:, -1:]
+
+
+def fit_linear(traces):
+    xtx = np.zeros((LAGS, LAGS))
+    xty = np.zeros(LAGS)
+    for mm in traces:
+        x = lag_matrix(mm)[:-HORIZON_STEPS]
+        y = mm[LAGS - 1 + HORIZON_STEPS:] - mm[LAGS - 1:-HORIZON_STEPS]
+        xtx += x.T @ x
+        xty += x.T @ y
+    return np.linalg.solve(xtx + RIDGE * np.trace(xtx) / LAGS * np.eye(LAGS), xty)
+
+
+def fit_training_weights(training):
+    signals = [read_signal(trace) for trace in training]
+    eligible = [mm for mm in signals if len(mm) > LAGS + HORIZON_STEPS]
+    return fit_linear(eligible), len(eligible)
+
+
+def linear_forecast(mm, weights):
+    out = np.full(len(mm), np.nan)
+    out[LAGS - 1:] = mm[LAGS - 1:] + lag_matrix(mm) @ weights
+    return out
 
 
 def benchmark_inputs(values, signal):
@@ -136,14 +168,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("model", type=Path)
+    parser.add_argument("--linear", action="store_true", help="export the 32 lag model")
     args = parser.parse_args()
     try:
-        split = load_split(args.dataset)
-        history, patients, signals, mse = tune(split["train"])
+        training = load_split(args.dataset)["train"]
+        if args.linear:
+            weights, signals = fit_training_weights(training)
+            if not np.isfinite(weights).all():
+                raise ValueError("nonfinite linear model")
+            coefficients = " ".join(format(weight, ".17g") for weight in weights)
+            args.model.write_text(
+                f"{LINEAR_MODEL_VERSION} {HORIZON_MS} linear {LAGS}\n{coefficients}\n",
+                encoding="ascii",
+            )
+            print(f"Fit: {signals}/{len(training)} train signals, {LAGS} lags, {HORIZON_MS} ms.")
+            return
+        history, patients, signals, mse = tune(training)
         args.model.write_text(f"{MODEL_VERSION} {HORIZON_MS} {history}\n", encoding="ascii")
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, np.linalg.LinAlgError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"Fit: {patients} train patients, {signals}/{len(split['train'])} train signals, "
+    print(f"Fit: {patients} train patients, {signals}/{len(training)} train signals, "
           f"history {history}, {HORIZON_MS} ms, scaled MSE {mse:.5f}.")
 
 

@@ -1,0 +1,21 @@
+make: 'build/host/test_t6' is up to date.
+PASS: forecast, late proposal, matching sample and measured window
+Fit: 166 train patients, 718/718 train signals, history 8, 480 ms, scaled MSE 0.18887.
+Dose replay: 251 test patients, 1147/1147 test signals, seed 20261202, 480 ms in both arms.
+Model beam time, no prediction: 18736.16 s inside, 17507.04 s outside.
+Model beam time, prediction on: 9848.92 s inside, 5356.56 s outside.
+Outside share: 48.30% to 35.23%. Outside time fell for 1111/1114 signals with baseline outside time.
+Relative RMSE: median 0.869, IQR 0.245 (1147 signals, current smoothed position = 1).
+PASS: T6 outside dose and outside share fell on held out patients
+Fit: 718/718 train signals, 32 lags, 480 ms.
+gcc -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP -Isrc/predictor -c tests/target/equal_duty.c -o build/host/equal_duty.o
+gcc  build/host/equal_duty.o build/host/predictor.o build/host/gate_core.o build/host/patient.o  -lm -o build/host/equal_duty
+$ python -B tests/target/test_trained.py /home/qnx/l6-respdb/all build/predictor.model build/linear.model build/host/equal_duty
+Model files: both versions loaded. 13 malformed files rejected with usage.
+Forecast parity: 3,784,086 readings, max absolute difference 2.84217094304e-14 mm.
+C replay: 1,147 held out traces, 251 patients, 480 ms delay. Each reading is 40 ms.
+Open steps use the current reading and the decision window. Beam time uses the reading 480 ms later and the original window.
+Straight line: same window 381,547 open steps inside, 0 outside. Delayed time 9,848.92 s inside, 5,356.56 s outside.
+Straight line: matched window +0.50129022 mm each edge, 773,724 open steps inside, 0 outside. Delayed time 18,736.16 s inside, 12,097.40 s outside.
+Trained linear: same window 575,601 open steps inside, 0 outside. Delayed time 15,140.00 s inside, 7,791.40 s outside.
+Trained linear: matched window +0.19744656 mm each edge, 754,191 open steps inside, 0 outside. Delayed time 18,736.16 s inside, 11,310.24 s outside.

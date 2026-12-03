@@ -15,34 +15,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "target"))
 from equal_duty import (STEP_NS, beam_steps, check_fixed_reference, in_window,
                         matching_padding, planning_window, replay_inputs)
-from train import HORIZON_STEPS, LEARN_STEPS, load_model, load_split, read_signal
+from train import (HORIZON_STEPS, LAGS, LEARN_STEPS, fit_training_weights,
+                   linear_forecast, load_model, load_split, read_signal)
 
 STEP_S = STEP_NS / 1e9
-LAGS = 32          # samples of history given to the trained model
-RIDGE = 1e-3
-
-
-def lag_matrix(mm):
-    """Rows: the last LAGS samples relative to the newest one, for every step with full history."""
-    rows = np.lib.stride_tricks.sliding_window_view(mm, LAGS)
-    return rows - rows[:, -1:]
-
-
-def fit_linear(traces):
-    xtx = np.zeros((LAGS, LAGS))
-    xty = np.zeros(LAGS)
-    for mm in traces:
-        x = lag_matrix(mm)[:-HORIZON_STEPS]
-        y = mm[LAGS - 1 + HORIZON_STEPS:] - mm[LAGS - 1:-HORIZON_STEPS]
-        xtx += x.T @ x
-        xty += x.T @ y
-    return np.linalg.solve(xtx + RIDGE * np.trace(xtx) / LAGS * np.eye(LAGS), xty)
-
-
-def linear_forecast(mm, weights):
-    out = np.full(len(mm), np.nan)
-    out[LAGS - 1:] = mm[LAGS - 1:] + lag_matrix(mm) @ weights
-    return out
 
 
 def thresholds(measured, forecast, low, high):
@@ -59,8 +35,7 @@ def main():
     args = parser.parse_args()
     split = load_split(args.dataset)
     history = load_model(args.model)
-    train = [read_signal(t) for t in split["train"]]
-    weights = fit_linear([mm for mm in train if len(mm) > LAGS + HORIZON_STEPS])
+    weights, training_count = fit_training_weights(split["train"])
 
     tests = []
     base_in = base_out = 0
@@ -89,7 +64,7 @@ def main():
     print(f"Data: RespDB full export. {len(tests)} held out traces, "
           f"{len({t.patient for t in tests})} patients, "
           f"480 ms delay, straight line history {history}, trained model {LAGS} lags "
-          f"fitted on {len(train)} training traces.")
+          f"fitted on {training_count} training traces.")
     print("T6 gate checks and window: 5th to 45th percentile of the first 20 s. "
           "Zero tumour lag.")
     print(f"No prediction: inside {base_in * STEP_S:,.2f} s, outside {base_out * STEP_S:,.2f} s, "

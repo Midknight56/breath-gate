@@ -2,7 +2,6 @@
 #include "predictor.h"
 
 #include <errno.h>
-#include <inttypes.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
@@ -14,22 +13,6 @@
 
 #define NS_PER_MS UINT64_C(1000000)
 #define NS_PER_SECOND UINT64_C(1000000000)
-
-static bool read_model(const char *path, bg_predictor_t *predictor)
-{
-    FILE *file = fopen(path, "r");
-    if (!file)
-        return false;
-    char version[32], extra;
-    uint64_t delay, history;
-    int fields = fscanf(file, "%31s %9" SCNu64 " %2" SCNu64 " %c",
-                        version, &delay, &history, &extra);
-    bool valid = fields == 3 && feof(file) && !ferror(file) &&
-                 strcmp(version, "BG_PREDICTOR_0.1") == 0 && history >= 8 &&
-                 history <= BG_PREDICTOR_MAX_HISTORY && delay > 0 && delay <= UINT32_MAX;
-    fclose(file);
-    return valid && bg_predictor_init(predictor, (unsigned)history, (uint32_t)delay);
-}
 
 static int lower_priority(void)
 {
@@ -125,8 +108,8 @@ static int receive_samples(int channel, bg_predictor_t *predictor)
 int main(int argc, char **argv)
 {
     bg_predictor_t predictor;
-    if (argc != 2 || !read_model(argv[1], &predictor)) {
-        fprintf(stderr, "Usage: breath-predictor model_file (expected a valid 0.1 model)\n");
+    if (argc != 2 || !bg_predictor_load_model(&predictor, argv[1])) {
+        fprintf(stderr, "Usage: breath-predictor model_file (expected a valid 0.1 or 0.2 model)\n");
         return 2;
     }
     int status = lower_priority();

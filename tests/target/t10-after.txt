@@ -1,0 +1,16 @@
+T10: Start commit ef37d88995fa2386bba13e9248e2431e7a58f81a
+T10: Local run files: build/t10.GnhDOR
+Fit: 718/718 train signals, 32 lags, 480 ms.
+T10: RespDB signal 2264, 500 readings at 25 per second. The trace is centred by its 5th and 95th percentiles.
+T10: Model header: BG_PREDICTOR_0.2 480 linear 32
+T10: Waiting for a guest slot (10 active).
+T10: Pool had 10 active guests before boot. breath-gate-g4-3 up: ssh port 22240 (15 s)
+T10: Invalid guest model refused with usage (exit 2).
+Tracker sent 500 samples at 25 per second
+T10: Journal: 99 open steps inside, 0 outside. 229 of 500 readings outside. 469 predictions received, 99 permits granted.
+T10: git hash-object src/gate/core/gate_core.c src/gate/core/gate_core.h src/gate/qnx/gate_main.c
+7f06d1caf6c6acf514ba19251c9eee9e33e978d7  src/gate/core/gate_core.c
+5240f62941c2529c62173f26245db634c8a61733  src/gate/core/gate_core.h
+b9d428bc5d82477a5c4daf53f9c0917dd17b135c  src/gate/qnx/gate_main.c
+T10: Guest breath-gate-g4-3 stopped.
+T10 PASS: trained model ran on the guest, 0 open steps outside the window, gate code unchanged (hash 7f06d1caf6c6)
