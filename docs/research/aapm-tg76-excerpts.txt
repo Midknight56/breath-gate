@@ -1,0 +1,21 @@
+Source: https://www.aapm.org/pubs/reports/RPT_91.pdf (AAPM Report 91, Task Group 76, 2006; 80 pages)
+Fetched 3 Dec 2026. Short quoted excerpts only (page 13 and the gating sections); the full report is at the link.
+
+--- page 13, lung tumour motion ---
+gating process based on surrogate breathing signals should not only correlate with the tumor’s motion 
+along each axis with the breathing signal, but should have knowledge of the respiratory phase, because 
+the phase difference is what leads to the hysteresis effect. In Figure 5, motion trajectories during 
+radiotherapy of lung tumors, measured using implanted gold markers, are depicted. 67 The amount of 
+motion ranges from a 1-mm displacement to more than a 2-cm displacement. Furthermore, it can be 
+seen that the motion is nonlinear for about half of the fiducial markers. The majority of the fiducial 
+markers (78% in this study) move with less than a 1-cm range of motion. Similar results, based on 
+
+--- gating, duty cycle ---
+at inhale). The ratio of the time spent by the signal within the gate to the overall treatment time is 
+referred to as the duty cycle and is a measure of the efficiency of the method. The thresholds for the 
+gate are manually determined based on the motion learned by the system. 
+
+--- gated delivery time ---
+ Respiratory gating techniques increase the treatment time. This is more pr onounced for gated IMRT 
+in which the product of the IMRT efficiency, typically 20% to 50%, and the gating duty cycle, 30% to 
+50%,86,156 leads to a 4- to 15-fold increase in delivery time over a conventional treatment. By treating at 

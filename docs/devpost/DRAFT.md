@@ -5,13 +5,13 @@ Exhale Gate uses breathing readings to control a software beam on QNX. The beam 
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The beam device owns its permit and closes when the controller stops renewing it. The permit expired in all 1,000 trials. [Check it](../../src/beam/t3-after.txt)
+**Technological Implementation.** The beam device owns its permit and closes when the controller stops renewing it. On our QEMU test setup, our device closed the beam by itself in all 1,000 trials. [Check it](../../evidence/permit-expiry.md)
 
-**Design.** The therapist sees the breath, the planned window and the reason for a hold. The physicist can view a report that checks the controller's beam transitions against a 100 ms limit. [Check it](../../tests/target/t7-live-after.txt)
+**Design.** The therapist sees the live breathing curve for the last 25 seconds, the planned window, the beam lamp and the reason for a hold. The physicist page sets the window, and the console account cannot grant a permit. [Check it](../../src/console/README.md)
 
-**Potential Impact.** A lung tumour can move as a person breathes. Pausing the beam as it moves out of the planned window could help spare nearby tissue. In the full replay, the beam opened on 0 steps outside the modelled window. [Check it](../../tests/target/full-after.txt)
+**Potential Impact.** Lung cancer is the most common cancer in the world, and lung tumours move with the breath, so a beam aimed at a fixed spot also hits healthy lung. In our replay of real breathing traces, prediction cut the share of beam time outside the window from almost half to 39.2 %, at the same beam time inside. [Check it](../research/README.md)
 
-**Innovation & AI Creativity.** A predictor trained on breathing recordings can hold the beam but cannot grant a permit. In a replay of 1,147 traces kept out of training, prediction cut beam time outside the modelled window after we widened the decision window to match beam time inside it. [Check it](../../tests/target/t6-equal-after.txt)
+**Innovation & AI Creativity.** The predictor is a plain straight line fit through recent readings, and it can hold the beam but never grant a permit. We tested a trained linear model against it: forecast error fell to 1.316 mm and much more beam time stayed inside at the same window, and the gate takes such a model with no change to the safety code. [Check it](../../tools/predictor-compare-after.txt)
 
 ## In short
 
@@ -39,7 +39,7 @@ Exhale Gate is a research prototype, not a medical device. It ran on QNX in a QE
 
 ## What we learned
 
-The beam device can close on its own if the controller goes away. A late prediction is ignored, so the beam waits when a current prediction is required. [Permit check](../../src/beam/t3-after.txt) [Decision checks](../../src/gate/core/gate_core.c)
+The beam device can close on its own if the controller goes away. A late prediction is ignored, so the beam waits when a current prediction is required. [Permit check](../../evidence/permit-expiry.md) [Decision checks](../../src/gate/core/gate_core.c)
 
 Keeping the original window cut beam time both inside and outside it. Widening the decision window at both edges restored the inside time in the replay while still reducing time outside the modelled window. [Prediction check](../../tests/target/t6-equal-after.txt)
 

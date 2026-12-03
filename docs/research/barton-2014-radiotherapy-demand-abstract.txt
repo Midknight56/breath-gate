@@ -1,0 +1,48 @@
+Source: https://pubmed.ncbi.nlm.nih.gov/24833561/
+Fetched 3 Dec 2026 from https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24833561&rettype=abstract&retmode=text
+
+1. Radiother Oncol. 2014 Jul;112(1):140-4. doi: 10.1016/j.radonc.2014.03.024.
+Epub  2014 May 12.
+
+Estimating the demand for radiotherapy from the evidence: a review of changes 
+from 2003 to 2012.
+
+Barton MB(1), Jacob S(2), Shafiq J(1), Wong K(1), Thompson SR(3), Hanna TP(1), 
+Delaney GP(1).
+
+Author information:
+(1)Ingham Institute for Applied Medical Research, Sydney, Australia; 
+Collaboration for Cancer Outcomes Research and Evaluation, Sydney, Australia; 
+Faculty of Medicine, University of NSW, Sydney, Australia.
+(2)Ingham Institute for Applied Medical Research, Sydney, Australia; 
+Collaboration for Cancer Outcomes Research and Evaluation, Sydney, Australia; 
+Faculty of Medicine, University of NSW, Sydney, Australia. Electronic address: 
+Susannah.Jacob@sswahs.nsw.gov.au.
+(3)Faculty of Medicine, University of NSW, Sydney, Australia; Prince of Wales 
+Hospital, Sydney, Australia.
+
+BACKGROUND AND PURPOSE: In 2003 we estimated that 52.3% of new cases of cancer 
+in Australia had an indication for external beam radiotherapy at least once at 
+some time during the course of their illness. This update reviews the 
+contemporary evidence to define the optimal proportion of new cancers that would 
+benefit from radiotherapy as part of their treatment and estimates the changes 
+to the optimal radiotherapy utilisation rate from 2003 to 2012.
+MATERIALS AND METHODS: National and international guidelines were reviewed for 
+external beam radiotherapy indications in the management of cancers. 
+Epidemiological data on the proportion of new cases of cancer with each 
+indication for radiotherapy were identified. Indications and epidemiological 
+data were merged to develop an optimal radiotherapy utilisation tree. Univariate 
+and Monte Carlo simulations were used in sensitivity analysis.
+RESULTS: The overall optimal radiotherapy utilisation rate (external beam 
+radiotherapy) for all registered cancers in Australia changed from 52.3% in 2003 
+to 48.3% in 2012. Overall 8.9% of all cancer patients in Australia have at least 
+one indication for concurrent chemo-radiotherapy during the course of their 
+illness.
+CONCLUSIONS: The reduction in the radiotherapy utilisation rate was due to 
+changes in epidemiological data, changes to radiotherapy indications and 
+refinements of the model structure.
+
+Copyright © 2014 Elsevier Ireland Ltd. All rights reserved.
+
+DOI: 10.1016/j.radonc.2014.03.024
+PMID: 24833561 [Indexed for MEDLINE]
