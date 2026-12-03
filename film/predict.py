@@ -19,10 +19,6 @@ import threading
 import time
 import urllib.request
 
-from PIL import Image, ImageDraw, ImageFont
-from playwright.sync_api import Error, sync_playwright
-
-from render import encode
 
 SIZE = {"width": 1280, "height": 720}
 SECONDS = 10
@@ -36,6 +32,7 @@ ARMS = ("off", "on")
 
 
 def font(size, bold=False):
+    from PIL import ImageFont
     return ImageFont.truetype(str(FONTS / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), size)
 
 
@@ -82,6 +79,7 @@ class Counter(threading.Thread):
 
 
 def compose(shots, labels, path):
+    from PIL import Image, ImageDraw
     image = Image.new("RGB", (1280, 720), "#0c1723")
     draw = ImageDraw.Draw(image)
     for row, (shot, (title, colour, duty, outside)) in enumerate(zip(shots, labels)):
@@ -98,6 +96,7 @@ def compose(shots, labels, path):
 
 
 def capture(urls, names, trace_path, work, output, executable):
+    from playwright.sync_api import sync_playwright
     trace = read_trace(trace_path)
     frames = work / "04-predict"
     frames.mkdir()
@@ -143,8 +142,7 @@ def capture(urls, names, trace_path, work, output, executable):
                                            ("on", "Prediction on", "#70dbf4")):
                     duty = pages[arm].locator("#duty").text_content()
                     row.append((title, colour, duty, counters[arm].outside_s))
-                compose(shots, row, frames / f"{index:03d}.png")
-                labels.append(row)
+                labels.append([[str(shot) for shot in shots], row])
         finally:
             for counter in counters.values():
                 counter.stop = True
@@ -152,20 +150,36 @@ def capture(urls, names, trace_path, work, output, executable):
     for counter in counters.values():
         if counter.error:
             raise ValueError(f"state poll failed: {counter.error}")
-    off, on = labels[-1][0][3], labels[-1][1][3]
+    off, on = labels[-1][1][0][3], labels[-1][1][1][3]
     if not on < off:
         raise ValueError(f"prediction did not cut outside time in the clip: {off:.2f} s to {on:.2f} s")
-    encode(output, SECONDS, "-framerate", POLL_RATE, "-i", frames / "%03d.png")
+    (frames / "labels.json").write_text(json.dumps(labels), encoding="ascii")
     proof = {"seconds": SECONDS, "delay_samples": DELAY_SAMPLES,
              "outside_s": {"off": round(off, 2), "on": round(on, 2)},
-             "duty": {"off": labels[-1][0][2], "on": labels[-1][1][2]},
+             "duty": {"off": labels[-1][1][0][2], "on": labels[-1][1][1][2]},
              "samples": {arm: int(counters[arm].state["samples"]) for arm in ARMS}}
     (output.parent / "predict-live.json").write_text(json.dumps(proof, indent=2) + "\n", encoding="ascii")
-    print(f"PASS Live prediction clip: outside {off:.2f} s off, {on:.2f} s on; "
+    print(f"PASS Live prediction capture: outside {off:.2f} s off, {on:.2f} s on; "
           f"duty {proof['duty']['off']} off, {proof['duty']['on']} on.", flush=True)
 
 
+def compose_all(work, output):
+    """Second step, run with system Python (Pillow and the shared encoder)."""
+    from render import encode
+    frames = work / "04-predict"
+    labels = json.loads((frames / "labels.json").read_text(encoding="ascii"))
+    for index, (shots, row) in enumerate(labels):
+        compose([Path(shot) for shot in shots], row, frames / f"{index:03d}.png")
+    encode(output, SECONDS, "-framerate", POLL_RATE, "-i", frames / "%03d.png")
+    print(f"PASS Live prediction clip: {len(labels)} frames composed.", flush=True)
+
+
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["--compose"]:
+        compose_all(Path(sys.argv[2]), Path(sys.argv[3]))
+        sys.exit(0)
+    from playwright.sync_api import Error
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url_off")
     parser.add_argument("url_on")

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Capture clip 04 live on two fresh guests (prediction off and on) and replace it in evidence/film.
 set -eo pipefail
+python3 -c 'import PIL' || { echo 'Install python3-pil in Ubuntu.' >&2; exit 1; }
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 root=$PWD
 off_name=${BG_FILM_MACHINE_OFF:-breath-gate-g1-film-3}
@@ -11,6 +12,7 @@ work=$(mktemp -d -t breath-predict.XXXXXX)
 cleanup() {
     local status=$?
     trap - EXIT
+    ((status == 0)) || echo "FAIL film/predict.sh: exit $status" >&2
     if declare -F qvm >/dev/null; then
         qvm down "$off_name" >/dev/null 2>&1 || true
         qvm down "$on_name" >/dev/null 2>&1 || true
@@ -32,4 +34,5 @@ if [[ -n ${BG_FILM_BROWSER:-} ]]; then browser=(--browser "$BG_FILM_BROWSER"); f
 mkdir "$work/film"
 "$python" -u film/predict.py "$off_url" "$on_url" "$off_name" "$on_name" "$work/console-trace.txt" \
     "$work" "$work/film/04-predict.mp4" "${browser[@]}"
+python3 film/predict.py --compose "$work" "$work/film/04-predict.mp4"
 cp -- "$work/film/04-predict.mp4" "$work/film/predict-live.json" evidence/film/
