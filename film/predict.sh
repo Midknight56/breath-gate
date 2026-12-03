@@ -6,6 +6,8 @@ set -eo pipefail
 python3 -c 'import PIL' || { echo 'Install python3-pil in Ubuntu.' >&2; exit 1; }
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 root=$PWD
+# The live "on" side runs the trained 32 reading model; both sides get the 25 readings per second it was trained on.
+export BG_LIVE_MODEL=${BG_LIVE_MODEL:-trained}
 off_name=${BG_FILM_MACHINE_OFF:-breath-gate-g1-film-3}
 on_name=${BG_FILM_MACHINE_ON:-breath-gate-g1-film-4}
 work=$(mktemp -d -t breath-predict.XXXXXX)

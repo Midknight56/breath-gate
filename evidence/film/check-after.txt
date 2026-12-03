@@ -1,7 +1,7 @@
 PASS 01-beam.mp4. 10.00 s. 842,105 bytes.
 PASS 02-console.mp4. 12.00 s. 457,861 bytes.
 PASS 03-hold.mp4. 12.00 s. 323,988 bytes.
-PASS 04-predict.mp4. 10.00 s. 570,900 bytes.
+PASS 04-predict.mp4. 10.00 s. 560,278 bytes.
 PASS 05-gate.mp4. 15.00 s. 192,542 bytes.
 PASS Five exact captions match the clip boundaries.
 PASS 16 window observations. All 10 visible windows were off screen.

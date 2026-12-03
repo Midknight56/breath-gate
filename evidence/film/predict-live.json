@@ -1,16 +1,17 @@
 {
   "seconds": 10,
-  "delay_samples": 32,
+  "rate_hz": 25,
+  "delay_samples": 12,
   "outside_s": {
-    "off": 2.03,
-    "on": 0.04
+    "off": 2.05,
+    "on": 0.13
   },
   "duty": {
-    "off": "17.8%",
-    "on": "10.8%"
+    "off": "17.6%",
+    "on": "11.8%"
   },
   "samples": {
-    "off": 955,
-    "on": 954
+    "off": 361,
+    "on": 362
   }
 }

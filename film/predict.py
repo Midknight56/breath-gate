@@ -10,6 +10,7 @@ counted from the live controller state: a beam on reading counts as outside when
 trace position 480 ms later (when the beam arrives) is outside the window.
 """
 
+import os
 import argparse
 import json
 import math
@@ -97,7 +98,10 @@ def compose(shots, labels, path):
         top = 14 + row * 353
         page = Image.open(shot).crop(CROP).resize((1017, 327), Image.LANCZOS)
         image.paste(page, (16, top + 12))
-        draw.text((1048, top + 24), title, font=font(26, True), fill=colour)
+        size = 26
+        while size > 14 and draw.textlength(title, font=font(size, True)) > 1280 - 1048 - 12:
+            size -= 1
+        draw.text((1048, top + 24), title, font=font(size, True), fill=colour)
         draw.text((1048, top + 96), "Beam duty", font=font(20), fill="#a8c5d4")
         draw.text((1048, top + 122), duty, font=font(34, True), fill="#e6f4f8")
         draw.text((1048, top + 188), "Beam outside", font=font(20), fill="#a8c5d4")
@@ -151,7 +155,7 @@ def capture(urls, names, trace_path, work, output, executable):
                     shots.append(shot)
                 row = []
                 for arm, title, colour in (("off", "Prediction off", "#e6f4f8"),
-                                           ("on", "Prediction on", "#70dbf4")):
+                                           ("on", "Trained model on" if os.environ.get("BG_LIVE_MODEL") == "trained" else "Prediction on", "#70dbf4")):
                     duty = pages[arm].locator("#duty").text_content()
                     row.append((title, colour, duty, counters[arm].outside_s))
                 labels.append([[str(shot) for shot in shots], row])
