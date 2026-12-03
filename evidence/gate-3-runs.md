@@ -50,3 +50,21 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 | T7 | Controller timing report on the host and guest | PASS |
 | T8 | Console pages in a hidden browser | PASS |
 0 failed and 0 skipped out of 9 rows.
+
+## Run 4 on main at b2de44f (3 Dec 2026)
+
+A fresh clone of main at b2de44f (after the judge round 1 fixes) and a clean build, while other QNX test machines ran on the same PC. Total time 484 s.
+
+| Row | Test | Result |
+| --- | --- | --- |
+| S0 | One sample and an expiring permit | PASS |
+| T1 | Window edges and interlocks | PASS |
+| T2 | Patient dose inside and outside | PASS |
+| T3 | Permit close and expiry | PASS |
+| T4 | Fixed set of 200 traces | PASS |
+| T5 | Fault holds and journal | PASS |
+| T6 | Prediction and equal inside time | PASS |
+| T7 | Controller timing report on the host and guest | PASS |
+| T8 | Console pages in a hidden browser | PASS |
+
+0 failed and 0 skipped out of 9 rows.
