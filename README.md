@@ -18,7 +18,7 @@ People with a lung tumour are treated while they breathe, so the tumour moves in
 
 ## Run it
 
-Ubuntu 24.04 in WSL, the QNX SDP 8.0 kit for x86_64, and the QNX 8.0 quick start image for QEMU. Full steps: [BUILD.md](BUILD.md). The breathing data is fetched separately: [DATA.md](DATA.md).
+Ubuntu 24.04 in WSL, the QNX SDP 8.0 kit for x86_64, and the QNX 8.0 quick start image for QEMU. Full steps: [BUILD.md](BUILD.md). The breathing data is fetched separately: [DATA.md](DATA.md). One command start after setup: `bash scripts/demo.sh` (one fresh QNX machine, the live console, Ctrl+C to stop).
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh

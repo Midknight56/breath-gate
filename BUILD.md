@@ -14,6 +14,15 @@ make test
 
 `make qnx` calls `qcc -Vgcc_ntox86_64`. It builds `beam`, `gate-core` and `tracker-in` in `build/qnx/`. `make host` builds the plain C host checks in `build/host/`, including the patient model, the gate core and the predictor. `make test` runs the host checks. These commands need no breathing data.
 
+## One command start
+
+After the SDK, the image and `tools/qvm` setup below, one command builds the programs, boots one fresh QNX machine, starts the beam device, the controller, the predictor and the console, and replays one RespDB breathing trace (the script fetches and checks the data on first use). It prints the console address and the live beam state every two seconds. Ctrl+C stops and removes the machine. No window opens.
+
+```bash
+bash scripts/demo.sh            # runs until Ctrl+C
+bash scripts/demo.sh --seconds 30
+```
+
 ## Run the sample
 
 The tests start QNX machines with `tools/qvm`, a copy kept inside this repo. It needs no root and no systemd, and it runs without KVM when KVM is missing (slower). Install its packages and point it at the quick start image:
