@@ -121,7 +121,7 @@ bash scripts/setup-check.sh build/respdb-gate build/respdb-all &&
 
 T11 pauses, resumes and kills the predictor during one breathing trace with prediction required. It checks that readings keep arriving and counts beam openings and journal holds in each phase.
 
-T12 checks stack startup and the permission policy on the Exhale Gate boot image. It needs no breathing data.
+T12 checks stack startup and the permission policy on the Exhale Gate boot image. It needs no breathing data. See the [saved boot check](tests/target/t12-after.txt).
 
 ## Add a package
 

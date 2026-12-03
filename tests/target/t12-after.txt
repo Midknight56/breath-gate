@@ -1,0 +1,5 @@
+timeout -k 30 1200 bash tests/target/t12.sh (commit 16029f8e02051b781a6a14bd66d5a4d0e0113b20)
+T12: 1 stack started by the image at boot (4 of 4 processes running)
+T12: beam OFF before controller start and after boot (0 openings)
+T12: console write open refused with EACCES
+T12: beam fork refused with EPERM
