@@ -24,9 +24,9 @@ Open `/` for the therapist page, `/physicist` for the setup and `/timing` for th
 Install the browser test tools outside the project. Run the test from the project root in Ubuntu. It builds into a temporary directory, runs the server on a named guest and uses a browser with no visible window. It uses a small timing report fixture to check how the page loads a report. The test stops its guest on exit.
 
 ```bash
-python3 -m venv /tmp/l6-sol-d-env
-/tmp/l6-sol-d-env/bin/pip install playwright
-export PLAYWRIGHT_BROWSERS_PATH=/tmp/l6-sol-d-browsers
-/tmp/l6-sol-d-env/bin/playwright install chromium --only-shell
-BG_T8_PYTHON=/tmp/l6-sol-d-env/bin/python bash src/console/test_guest.sh
+python3 -m venv /tmp/breath-gate-g4-env
+/tmp/breath-gate-g4-env/bin/pip install playwright
+export PLAYWRIGHT_BROWSERS_PATH=/tmp/breath-gate-g4-browsers
+/tmp/breath-gate-g4-env/bin/playwright install chromium --only-shell
+BG_T8_PYTHON=/tmp/breath-gate-g4-env/bin/python bash src/console/test_guest.sh
 ```

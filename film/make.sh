@@ -5,13 +5,13 @@ set -eo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 root=$PWD
 mode=${1:-capture}
-name=${BG_FILM_MACHINE:-l6-sol-a-film-1}
+name=${BG_FILM_MACHINE:-breath-gate-g1-film-1}
 if [[ $# -gt 1 || ( $mode != check && $mode != capture ) ]]; then
     echo 'Usage: bash film/make.sh [capture|check]' >&2
     exit 2
 fi
-if [[ ! $name =~ ^l6-sol-[a-z]-film-[0-9]+$ ]]; then
-    echo 'Use a machine name of the form l6-sol-X-film-N.' >&2
+if [[ ! $name =~ ^breath-gate-g[0-9]+-film-[0-9]+$ ]]; then
+    echo 'Use a machine name of the form breath-gate-gN-film-N.' >&2
     exit 2
 fi
 

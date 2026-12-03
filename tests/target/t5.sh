@@ -3,7 +3,7 @@ set -eo pipefail
 cd "$(dirname "$0")/../.."
 source "$HOME/qnx800/qnxsdp-env.sh"
 
-export BG_GUEST_NAME=${BG_GUEST_NAME:-l6-sol-b-2}
+export BG_GUEST_NAME=${BG_GUEST_NAME:-breath-gate-g2-2}
 source tests/target/machine_pool.sh
 source scripts/lib/guest.sh
 scratch=$(mktemp -d)

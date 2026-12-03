@@ -24,7 +24,7 @@ fi
 
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export BG_GUEST_NAME=${BG_GUEST_NAME:-l6-sol-c-1}
+export BG_GUEST_NAME=${BG_GUEST_NAME:-breath-gate-g3-1}
 export BG_GUEST_BACKEND=qvm
 dataset=${1:?Give the export directory containing gate.tsv}
 source scripts/lib/guest.sh

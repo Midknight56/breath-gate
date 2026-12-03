@@ -10,7 +10,7 @@ fi
 
 QVM_BIN="$PWD/tools/qvm"
 source scripts/lib/qvm.sh
-export CODELAB_GUEST=l6-sol-a-lab-1
+export CODELAB_GUEST=breath-gate-g1-lab-1
 exec 9>"${TMPDIR:-/tmp}/permit-codelab-$UID.lock"
 flock -n 9 || { printf 'FAIL: A codelab check is already running.\n' >&2; exit 1; }
 

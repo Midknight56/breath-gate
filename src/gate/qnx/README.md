@@ -11,7 +11,7 @@ The gate appends its transitions to `gate-journal.csv` in its working directory.
 In Ubuntu, export the fixed RespDB list as described in [the trace guide](../../../tools/README.md). From the repository root, pass the export directory to the test.
 
 ```bash
-BG_GUEST_NAME=l6-sol-b-1 bash src/gate/qnx/t4.sh build/respdb-gate
+BG_GUEST_NAME=breath-gate-g2-1 bash src/gate/qnx/t4.sh build/respdb-gate
 ```
 
 Pass `--smoke` to run the account, request, clock, journal and S0 checks without the dataset. The script stops the named guest on exit.
