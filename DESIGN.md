@@ -2,6 +2,12 @@
 
 Exhale Gate is a research prototype, not a medical device. The beam in this project is a software state. S0 sends one chest position and reads that state on the guest.
 
+## Why it matters
+
+Lung cancer had almost 2.5 million new cases in 2022 ([GLOBOCAN 2022](https://pubmed.ncbi.nlm.nih.gov/38572751/)). About half of new cancer patients have a reason for external beam radiotherapy (48.3 %, [Barton and others, 2014](https://pubmed.ncbi.nlm.nih.gov/24833561/)). Lung tumours move with the breath: 78 % of tumour markers moved less than 1 cm and some more than 2 cm in the study shown by [AAPM Task Group 76](https://www.aapm.org/pubs/reports/RPT_91.pdf) (page 13). The same report advises motion management when a tumour moves more than 5 mm.
+
+The unit we report for the user is the share of beam time that falls outside the window. In the replay of 1,147 held out traces it went from 48.3 % with no prediction to 39.2 % with prediction, at the same 18,736 s of beam time inside. Saved sources: [docs/research](docs/research/README.md).
+
 ## Parts
 
 | Part | Role |

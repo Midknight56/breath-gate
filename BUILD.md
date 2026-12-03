@@ -12,7 +12,7 @@ scripts/build.sh
 make test
 ```
 
-`make qnx` calls `qcc -Vgcc_ntox86_64`. It builds `beam`, `gate-core` and `tracker-in` in `build/qnx/`. `make host` builds the plain C host checks in `build/host/`. Later packages add the patient model and gate logic to the host build. `make test` runs the host checks. These commands need no breathing data.
+`make qnx` calls `qcc -Vgcc_ntox86_64`. It builds `beam`, `gate-core` and `tracker-in` in `build/qnx/`. `make host` builds the plain C host checks in `build/host/`, including the patient model, the gate core and the predictor. `make test` runs the host checks. These commands need no breathing data.
 
 ## Run the sample
 
@@ -38,7 +38,26 @@ BG_GUEST_BACKEND=qemu tests/target/s0_skeleton.sh
 
 Both paths run without a window or sound. The beam device starts as root to attach its path. The device allows its owner, `qnxuser`, to send permits. Other accounts have read access. The test reads startup OFF, fresh ON and expired OFF. These observations concern a software output.
 
-`scripts/gate.sh` runs S0 and prints the eight feature rows. It writes the table under `evidence/`. Exit code 1 is expected while any feature row is RED. S0 itself exits 0 on success.
+## Fetch the breathing data
+
+The gate replays real breathing traces from RespDB. Fetch the database once (613,515,264 bytes). The script checks its MD5 before it keeps the file. Then make the two exports the gate reads. Details: [DATA.md](DATA.md) and [tools/README.md](tools/README.md).
+
+```bash
+scripts/fetch-respdb.sh
+python3 -m venv build/respdb-env
+build/respdb-env/bin/pip install pandas==2.2.3
+db=data/raw/open_access_rpm_signals_master.db
+build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-gate
+build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-all --all
+```
+
+## Run the gate
+
+```bash
+bash scripts/gate.sh build/respdb-gate build/respdb-all
+```
+
+`scripts/gate.sh` runs nine rows: T1, T2, S0, T3, T4, T5, T6, T7 and T8. Each row that needs QNX starts its own fresh machine. The gate makes its own Python environment outside the repo. It writes the table to `build/gate/run.*/report.md`. It exits 0 only when all nine rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
 
 ## Add a package
 

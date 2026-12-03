@@ -1,0 +1,7 @@
+$ python tools/predictor_compare.py <full export> 8   (commit 1618359, host only)
+1147 held out traces, 251 patients, 480 ms delay, straight line history 8, trained model 32 lags fitted on 718 training traces.
+No prediction: inside 22,221.64 s, outside 19,950.76 s, outside share 47.31 %.
+straight line: median forecast error 1.912 mm. Same window: inside 11,901.44 s, outside 5,983.28 s. Matched inside 22,221.68 s (window +0.503 mm each edge): outside 13,403.52 s, outside share 37.62 %.
+trained linear: median forecast error 1.316 mm. Same window: inside 18,247.80 s, outside 9,039.48 s. Matched inside 22,221.64 s (window +0.193 mm each edge): outside 12,851.12 s, outside share 36.64 %.
+Largest single trace change: signal 2466 (patient 203), outside time 73.32 s with the straight line, 30.40 s with the trained model, at matched inside time.
+Traces where the trained model had less outside time: 643 of 1147; more: 499.

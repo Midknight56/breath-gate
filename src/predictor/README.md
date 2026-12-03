@@ -34,6 +34,32 @@ acting on any proposal. The guest test provides the sample stream and
 proposal receiver. Connecting the normal tracker stream to the runner
 belongs to lane integration.
 
+## Why a straight line, and what a better model changes
+
+The shipped predictor is a straight line fit, not a learned network. The
+only trained value is the history length. We kept it because it has no
+weights to validate, it is a few lines of C, and a wrong forecast is easy
+to explain. The gate treats any forecast as a veto, so a poor forecast can
+cost beam time but cannot open the beam outside the window.
+
+A better model does change the result. `tools/predictor_compare.py` is a
+host only check with a plain gate rule (no interlocks, so its totals differ
+from T6). It fits a direct 12 step linear model on 32 past readings by
+least squares, on the training patients only, and replays the 1,147 held
+out traces. Output: [predictor-compare-after.txt](../../tools/predictor-compare-after.txt).
+
+| Host compare, 1,147 held out traces | Straight line | Trained linear |
+| --- | ---: | ---: |
+| Median forecast error | 1.912 mm | 1.316 mm |
+| Inside time, same window | 11,901.44 s | 18,247.80 s |
+| Outside time at matched inside time | 13,403.52 s | 12,851.12 s |
+| Signal 2466, outside time at matched inside time | 73.32 s | 30.40 s |
+
+The biggest change is treatment speed: at the same window the trained
+model keeps about 53 % more beam time inside. The predictor runner takes
+any model that writes a time stamped proposal, so this swap needs no change
+to the gate or the beam.
+
 ## T6 results
 
 The training split had 166 patients and 718 signals. Training chose an
