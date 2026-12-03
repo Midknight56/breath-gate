@@ -31,6 +31,10 @@ A QNX resource manager handles requests to the beam device at `/dev/beam`. It ke
 
 The predictor extends the recent trend in chest position. Training chooses how many recent readings to use from the [RespDB recordings](https://www.fdr.uni-hamburg.de/record/17691). The predictor sends a proposal at lower priority than the controller. The controller checks that the reading and proposal are current before it acts. [Predictor source](../../src/predictor/predictor_main.c) [Training notes](../../src/predictor/README.md) [Decision checks](../../src/gate/core/gate_core.c)
 
+Every process runs with a fixed SCHED_FIFO priority set by the start script: the beam service highest, then the controller and tracker, then the predictor and the console. The beam's channel keeps its own priority, so its expiry pulse is never handled at the priority of a slower client. We tested this against a second build of our own beam service that hands its pulse the caller's priority: with busy loops running, our shipped build closed 200 of 200 permits on time and the second build 100 of 200. At start the beam service drops and locks the powers it never needs (spawning, changing user, physical memory, interrupts and others) through procmgr_ability, so a fork from it is refused. These are timings of our own beam program running under QEMU on a shared PC; they are not a measure of QNX and make no claim about QNX timing. [Start script](../../src/rc/breath-gate.rc) [Priority result](../../src/beam/t9-after.txt)
+
+The whole gate runs every check from a clean copy on fresh QNX machines and saves each table. [Gate runs](../../evidence/gate-3-runs.md)
+
 ## Challenges
 
 A frozen sensor can keep reporting a believable position. The controller checks the age of the reading. A cough or slow drift can trigger a hold even while the reading is still inside the window. The journal records the reason. [Fault check](../../tests/target/t5-after.txt)
@@ -50,6 +54,10 @@ We would check the permit with a bench output and replay traces with measured tu
 ## Built with
 
 - QNX
+- QNX resource manager (`/dev/beam`)
+- QNX message passing and pulses
+- QNX fixed priority channels and SCHED_FIFO
+- QNX procmgr_ability
 - C
 - QEMU
 - HTML and JavaScript

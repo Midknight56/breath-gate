@@ -20,7 +20,7 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 Run 6 failed only T9. Its log says: "T3: trial 192 recorded its hold outside the expected bound (closed 73.075 ms
 after grant, bound 70 ms)". That run started with 9 QNX machines up on the PC. Each passing T9 run requires 200 of
 200 permits on time, so the five passing runs closed 1,000 of 1,000 and run 6 closed 199 of 200. The beam still
-closed that permit by itself; it closed it 3.075 ms past the bound.
+closed that permit by itself; it closed it 3.075 ms past the bound. These are timings of our own beam program running under QEMU on a shared PC; they are not a measure of QNX and make no claim about QNX timing.
 
 ## Run 1 (commit 9e45fcd, full hash 9e45fcd54ab64c75f3bfe46b8099d6ad58655710)
 
