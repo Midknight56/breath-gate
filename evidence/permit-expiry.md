@@ -8,6 +8,8 @@ The shipped beam's expiry runs at priority 50, above the busy loop at 45. The ol
 
 These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
 
+History, stated plainly: the earlier bound was 70 ms. Against it, six whole gate runs closed 1,199 of 1,200 permits on time; the one late close came 73.075 ms after grant while 9 QNX machines shared the PC ([gate runs](gate-3-runs.md)). The 70 ms bound had no stated allowance for guest scheduling. We set the 91 ms bound after that miss, from the parts above, and committed it before any run against it. Both results stay in the record.
+
 ## What T9 counts
 
 Each arm kills 100 senders and stops 100 senders. Both busy loops run throughout the arm. After confirming the loss of the sender, the reader waits at least 182 ms before it talks to the beam or reaps the stopped sender. Either action can wake the old beam. That wait is the observation window. The 91 ms limit still starts at grant.

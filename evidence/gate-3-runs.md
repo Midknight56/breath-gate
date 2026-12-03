@@ -11,6 +11,8 @@ bash scripts/build.sh && bash scripts/gate.sh <fixed export> <full export>
 
 ## Summary
 
+These six runs used the earlier 70 ms bound. The bound is now 91 ms, set after the miss below; see [permit-expiry.md](permit-expiry.md).
+
 | Runs | Rows | Passed every row | T9 permits closed within 70 ms of grant |
 | --- | --- | --- | --- |
 | 1 to 3 at 9e45fcd | 10 | 3 of 3 | 600 of 600 |
