@@ -1,0 +1,14 @@
+$ timeout -k 30 1200 bash src/beam/t3.sh breath-gate-g1s-3 (commit 51aed50e1f44244502f91afba3904a3e587bc876)
+make: Entering directory '/tmp/tmp.9aZQf17fKU'
+mkdir -p build/qnx
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/gate/core -Isim/headless -Itests/host -std=gnu11 -O2 -Wall -Wextra -Werror -MMD -MP src/beam/beam_main.c -o build/qnx/beam
+make: Leaving directory '/tmp/tmp.9aZQf17fKU'
+T3: reader sees OFF and cannot grant permits
+These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
+T3: startup, zero lifetime and invalid requests pass
+T3: only final holder close revoked the permit and wrote one row
+T3: 1000/1000 permits closed within 91 ms of grant (40 ms lifetime)
+T3 close time after grant, killed sender, 500 closes: median 0.157 ms, 99th percentile 1.162 ms, max 6.955 ms (bound 91 ms is a ceiling, not a target)
+T3 close time after grant, stopped sender (40 ms timer), 500 closes: median 40.303 ms, 99th percentile 41.095 ms, max 48.242 ms (bound 91 ms is a ceiling, not a target)
+T3: 500 killed senders and 500 stopped senders each recorded one row
+exit=0

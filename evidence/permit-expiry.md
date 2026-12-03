@@ -33,6 +33,13 @@ The 40 ms permit is the design. The 91 ms bound is a ceiling for the check, not 
 | Killed sender | 0.190 ms | 0.284 ms | 0.539 ms |
 | Stopped sender (40 ms timer) | 40.512 ms | 40.582 ms | 40.600 ms |
 
+T3 at commit 51aed50 printed the same spread over 500 closes of each kind, with no busy loop ([saved output](t3-close-spread.txt)):
+
+| Sender loss | Median | 99th percentile | Max |
+| --- | --- | --- | --- |
+| Killed sender | 0.157 ms | 1.162 ms | 6.955 ms |
+| Stopped sender (40 ms timer) | 40.303 ms | 41.095 ms | 48.242 ms |
+
 A killed sender closes the beam at once. A stopped sender closes it when the 40 ms permit runs out, about half a millisecond later.
 
 These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
