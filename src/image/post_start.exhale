@@ -1,0 +1,12 @@
+if (
+    umask 022
+    dir=/data/exhale
+    run=$dir/run
+    : >"$run/gate-journal.csv" && chown qnxuser "$run/gate-journal.csv" &&
+        BG_DIR="$dir" BG_LOG_DIR="$run" BG_USER=qnxuser BG_TRACE= sh "$dir/breath-gate.rc" &&
+        echo 'Exhale Gate started by the image at boot'
+) >/data/exhale/boot.log 2>&1; then
+    echo 'Exhale Gate startup complete'
+else
+    echo 'Exhale Gate startup failed. See /data/exhale/boot.log' >&2
+fi

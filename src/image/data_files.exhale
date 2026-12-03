@@ -1,0 +1,14 @@
+[type=dir dperms=0755 uid=0 gid=0] exhale
+[type=dir dperms=0755 uid=0 gid=0] exhale/run
+[perms=0555 uid=0 gid=0] exhale/beam=local/exhale/beam
+[perms=0555 uid=0 gid=0] exhale/gate-core=local/exhale/gate-core
+[perms=0555 uid=0 gid=0] exhale/breath-predictor=local/exhale/breath-predictor
+[perms=0555 uid=0 gid=0] exhale/bg-console=local/exhale/bg-console
+[perms=0555 uid=0 gid=0] exhale/tracker-in=local/exhale/tracker-in
+[perms=0555 uid=0 gid=0] exhale/breath-gate.rc=local/exhale/breath-gate.rc
+[perms=0444 uid=0 gid=0] exhale/predictor.model=local/exhale/predictor.model
+[perms=0444 uid=0 gid=0] exhale/therapist.html=local/exhale/therapist.html
+[perms=0444 uid=0 gid=0] exhale/physicist.html=local/exhale/physicist.html
+[perms=0444 uid=0 gid=0] exhale/report.html=local/exhale/report.html
+[perms=0444 uid=0 gid=0] exhale/ui.css=local/exhale/ui.css
+[perms=0444 uid=0 gid=0] exhale/ui.js=local/exhale/ui.js

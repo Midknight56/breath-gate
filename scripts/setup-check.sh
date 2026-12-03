@@ -110,6 +110,7 @@ check 'qemu-img' 'Install qemu-utils.' command -v qemu-img
 check 'QEMU for x86_64' 'Install qemu-system-x86 or correct QEMU.' command -v "${QEMU:-qemu-system-x86_64}"
 check 'sshpass' 'Install sshpass.' command -v sshpass
 check 'ssh' 'Install openssh-client.' command -v ssh
+check 'ssh-keygen' 'Install openssh-client.' command -v ssh-keygen
 check 'scp' 'Install openssh-client.' command -v scp
 check 'ss' 'Install iproute2.' command -v ss
 check 'flock' 'Install util-linux.' command -v flock

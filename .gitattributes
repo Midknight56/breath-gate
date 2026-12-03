@@ -10,3 +10,4 @@ tools/qvm text eol=lf
 *.mp4 binary
 *.srt text eol=lf
 *.rc text eol=lf
+src/image/*.exhale text eol=lf

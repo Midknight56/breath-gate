@@ -132,6 +132,9 @@ static int beam_drop_abilities(void)
         fprintf(stderr, "beam: fork still allowed\n");
         return EACCES;
     }
+    if (errno != EPERM)
+        return errno;
+    fprintf(stderr, "beam: fork refused with EPERM\n");
     return EOK;
 }
 

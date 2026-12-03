@@ -28,24 +28,26 @@ typedef struct {
     unsigned reason;
 } transition_t;
 
-static bool can_serve(void)
+/* Return the observed denial code, or zero if the console cannot safely serve. */
+static int beam_write_denial(void)
 {
     const struct passwd *writer = getpwnam(writer_account);
     if (!writer || geteuid() == 0 || geteuid() == writer->pw_uid) {
         fputs("Console needs a separate unprivileged account\n", stderr);
-        return false;
+        return 0;
     }
     int device = open(BG_BEAM_PATH, O_WRONLY | O_CLOEXEC);
     if (device >= 0) {
         close(device);
         fputs("Console account has beam write access\n", stderr);
-        return false;
+        return 0;
     }
-    if (errno != EACCES && errno != EPERM) {
+    int error = errno;
+    if (error != EACCES && error != EPERM) {
         perror("Check beam write access");
-        return false;
+        return 0;
     }
-    return true;
+    return error;
 }
 
 static bool read_state(bg_state_t *state)
@@ -240,7 +242,7 @@ static void handle(int client, const char *assets, const char *journal, const ch
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--check-access") == 0) {
-        if (!can_serve())
+        if (!beam_write_denial())
             return 1;
         puts("PASS console account denied beam write access");
         return 0;
@@ -256,7 +258,8 @@ int main(int argc, char **argv)
         inet_pton(AF_INET, argv[1], &address.sin_addr) != 1)
         return 2;
     address.sin_port = htons((uint16_t)port);
-    if (!can_serve())
+    int denial = beam_write_denial();
+    if (!denial)
         return 1;
 
     signal(SIGPIPE, SIG_IGN);
@@ -266,6 +269,7 @@ int main(int argc, char **argv)
         perror("Start console");
         return 1;
     }
+    fprintf(stderr, "console: beam write open refused with %s\n", denial == EACCES ? "EACCES" : "EPERM");
     for (;;) {
         int client = accept(server, NULL, NULL);
         if (client >= 0) {

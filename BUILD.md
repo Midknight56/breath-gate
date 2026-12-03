@@ -48,6 +48,24 @@ timeout -k 30 1200 bash -ec '
 
 `make qnx` calls `qcc -Vgcc_ntox86_64` and builds the guest programs in `build/qnx/`. `make host` builds the host checks in `build/host/`. Run `make test` to run the host checks. These steps need no breathing data. See the [saved first run](evidence/fresh-start.md).
 
+## Build the Exhale Gate boot image
+
+Use the quick start image above for checks that copy and start their own programs. Build a separate image that starts Exhale Gate from the system startup script.
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+image_dir=$(mktemp -d /tmp/exhale-image.XXXXXX)
+bash scripts/build-image.sh "$image_dir"
+```
+
+Keep `output/` and the private login key in that folder outside the checkout. The image includes the beam device, controller, predictor, console and tracker. The [startup hook](src/image/post_start.exhale) runs `breath-gate.rc` and writes `/data/exhale/boot.log`. The script reads the beam as OFF before it starts the controller. The controller and predictor use `qnxuser`. The console runs under a separate user and group ID of 65534. The tracker waits for an explicit trace.
+
+```bash
+timeout -k 30 1200 bash tests/target/t12.sh
+```
+
+T12 builds and boots its own image. The beam and console attempt the denied operations during startup. The remote connection only reads the boot record, process list, beam state and logs. The check verifies zero openings and reads the actual error codes. T12 checks startup and permissions outside T9's timing load.
+
 ## One command start
 
 After the host and image setup above, one command builds the programs, boots one fresh QNX machine, starts the beam device, the controller, the predictor and the console, and replays one RespDB breathing trace (the script fetches and checks the data on first use). It prints the console address and the live beam state every two seconds. Ctrl+C stops and removes the machine. No window opens.
@@ -99,9 +117,11 @@ bash scripts/setup-check.sh build/respdb-gate build/respdb-all &&
 
 `scripts/setup-check.sh` checks the host, image files, Python packages, browser, breathing data exports and available disk space without booting a guest. It prints a fix for each missing item and exits 1 if anything is missing. `--quick` checks what you need for the build and boot above.
 
-`scripts/gate.sh` runs twelve rows, in this order: T1, T2, S0, T3, T4, T5, T6, T7, T8, T9, T10 and T11. Each row that needs QNX starts its own fresh machine. The gate uses the environment from `scripts/py-env.sh` and writes the table to `build/gate/run.*/report.md`. It exits 0 only when all twelve rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
+`scripts/gate.sh` runs thirteen rows, in this order: T1, T2, S0, T3, T4, T5, T6, T7, T8, T9, T10, T11 and T12. Each row that needs QNX starts its own fresh machine. The gate uses the environment from `scripts/py-env.sh` and writes the table to `build/gate/run.*/report.md`. It exits 0 only when all thirteen rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
 
 T11 pauses, resumes and kills the predictor during one breathing trace with prediction required. It checks that readings keep arriving and counts beam openings and journal holds in each phase.
+
+T12 checks stack startup and the permission policy on the Exhale Gate boot image. It needs no breathing data.
 
 ## Add a package
 
