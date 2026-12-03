@@ -15,6 +15,8 @@ Exhale Gate uses breathing readings to control a software beam on QNX. The beam 
 
 ## In short
 
+Film, 59 s, opens on the live therapist console, captions on: [watch the film](../../evidence/film/exhale-gate-film.mp4)
+
 The project explores how a radiotherapy beam can wait for the right part of a breath. The gate checks the latest chest reading against the planned window and holds the software beam if the reading is old or irregular.
 
 ## What it does
@@ -68,8 +70,8 @@ A permit that expires: fail safe outputs with a QNX resource manager [`codelab/m
 
 ## Video guide
 
-- 0:00 The beam fires only while the tumour is in the window.
-- 0:10 The therapist sees the breath, the window and the beam.
+- 0:00 The therapist console, live: the breath, the window and the beam.
+- 0:12 The beam fires only while the tumour is in the window.
 - 0:22 A cough, a frozen sensor or a lost process holds the beam.
 - 0:34 Prediction cuts beam time outside the window.
 - 0:44 Every check passes on a fresh start.

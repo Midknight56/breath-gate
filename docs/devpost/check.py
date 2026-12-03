@@ -25,7 +25,7 @@ CRITERIA = (
     "Potential Impact.",
     "Innovation & AI Creativity.",
 )
-CAPTIONS = "evidence/film/captions.srt"
+CAPTIONS = "evidence/film/film-captions.srt"
 CODELAB = "codelab/markdown/permit-that-expires/permit-that-expires.md"
 DATA_SOURCE = "https://www.fdr.uni-hamburg.de/record/17691"
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")

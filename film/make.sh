@@ -135,3 +135,6 @@ cp -- "$work"/film/* evidence/film/
 cp -- "$work/gate-report.md" evidence/film/gate-run.md
 # Replace the results card in clip 04 with the live two guest capture.
 bash film/predict.sh
+
+# One film that opens on the live console, captions burned in.
+python3 -B film/join.py evidence/film
