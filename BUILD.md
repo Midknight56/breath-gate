@@ -2,21 +2,55 @@
 
 Exhale Gate is a research prototype, not a medical device. The guest programs run on the stock QNX 8.0 quick start image for x86_64. The host checks run on Ubuntu 24.04. WSL 2 with that distribution is also supported.
 
-## Build
+## Host setup
 
-Install the QNX 8.0 Software Development Platform and the x86_64 quick start image. On Ubuntu, provide Bash, GNU Make, gcc and Python 3 with SQLite support. Run the following from the project root.
+Install the QNX 8.0 Software Development Platform (SDP) with its x86_64 tools and quick start image package under `~/qnx800`. On Ubuntu, install the host packages once.
+
+```bash
+sudo apt install git make gcc qemu-system-x86 qemu-utils iproute2 openssh-client sshpass curl python3 python3-venv
+```
+
+The setup check expects KVM, the Linux interface for hardware virtualization. Your Linux user needs read and write access to `/dev/kvm`. If the device belongs to the `kvm` group and your user is missing from that group, run `sudo usermod -aG kvm "$USER"` and open a new login session.
+
+## Get the quick start image
+
+Run these commands from the project root in Bash. The image builder writes `ifs.bin` (the boot image) and `disk-qemu` (the raw disk) under `output/` in a new directory. Keep that directory for later runs.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-scripts/build.sh
-make test
+image_dir=$(mktemp -d)
+(cd "$image_dir" && mkqnximage --type=qemu --arch=x86_64 --ssh-ident=none --noprompt)
+export QVM_IMG="$image_dir/output"
+source scripts/lib/qvm.sh
 ```
 
-`make qnx` calls `qcc -Vgcc_ntox86_64`. It builds `beam`, `gate-core` and `tracker-in` in `build/qnx/`. `make host` builds the plain C host checks in `build/host/`, including the patient model, the gate core and the predictor. `make test` runs the host checks. These commands need no breathing data.
+Run these three commands in the same shell. The last one checks for `QNX 8.0.0` and stops its guest on exit. The name defaults to `test`. Set `BG_GUEST_NAME` to use another unused name.
+
+```bash
+bash scripts/setup-check.sh --quick
+bash scripts/build.sh
+timeout -k 30 1200 bash -ec '
+    name=${BG_GUEST_NAME:-test}
+    machines=$(qvm list)
+    awk -v name="$name" '\''$2 == "active" { count++; if ($1 == name) used=1 }
+        END { exit (used || count > 10) }'\'' <<< "$machines" ||
+        { echo "Use an unused guest name and wait until at most 10 guests are active." >&2; exit 1; }
+    trap '\''qvm down "$name"'\'' EXIT
+    trap "exit 130" INT
+    trap "exit 143" TERM
+    export QVM_MAX=${QVM_MAX:-11}
+    if (( QVM_MAX > 11 )); then QVM_MAX=11; fi
+    release=$(qvm up "$name" >&2 && qvm ssh "$name" uname -sr)
+    printf "%s\n" "$release"
+    [[ $release == "QNX 8.0.0" ]]
+'
+```
+
+`make qnx` calls `qcc -Vgcc_ntox86_64` and builds the guest programs in `build/qnx/`. `make host` builds the host checks in `build/host/`. Run `make test` to run the host checks. These steps need no breathing data. See the [saved first run](evidence/fresh-start.md).
 
 ## One command start
 
-After the SDK, the image and `tools/qvm` setup below, one command builds the programs, boots one fresh QNX machine, starts the beam device, the controller, the predictor and the console, and replays one RespDB breathing trace (the script fetches and checks the data on first use). It prints the console address and the live beam state every two seconds. Ctrl+C stops and removes the machine. No window opens.
+After the host and image setup above, one command builds the programs, boots one fresh QNX machine, starts the beam device, the controller, the predictor and the console, and replays one RespDB breathing trace (the script fetches and checks the data on first use). It prints the console address and the live beam state every two seconds. Ctrl+C stops and removes the machine. No window opens.
 
 ```bash
 bash scripts/demo.sh            # runs until Ctrl+C
@@ -25,17 +59,12 @@ bash scripts/demo.sh --seconds 30
 
 ## Run the sample
 
-The tests start QNX machines with `tools/qvm`, a copy kept inside this repo. It needs no root and no systemd, and it runs without KVM when KVM is missing (slower). Install its packages and point it at the quick start image:
-
-```bash
-sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil
-export QVM_IMG="$HOME/qsti/qemu/output"   # the folder that holds ifs.bin and disk-qemu
-```
+The tests start QNX machines with the copy of `tools/qvm` in this repo. It can run as your Linux user. It falls back to software emulation if KVM is unavailable. The optional `qvm shot` command needs the `python3-pil` package.
 
 Each test starts a fresh machine with its own disk overlay and stops it when the test ends. The test copies the programs, runs the sample and stops its machine. Set `BG_GUEST_NAME` to choose the machine name.
 
 ```bash
-BG_GUEST_NAME=breath-gate-1 tests/target/s0_skeleton.sh
+BG_GUEST_NAME=breath-gate-1 timeout -k 30 1200 bash tests/target/s0_skeleton.sh
 ```
 
 To skip `tools/qvm`, set `BG_GUEST_BACKEND=qemu` and provide QEMU for x86_64, KVM access, OpenSSH, sshpass, iproute2 and the stock image account. Set `QNX_IMAGE_DIR` to the directory that holds `ifs.bin` and the raw `disk-qemu` file. Local port 2222 must be free. The same test starts a private disk snapshot in the background and stops it on exit.
@@ -52,21 +81,25 @@ Both paths run without a window or sound. The beam device starts as root to atta
 The gate replays real breathing traces from RespDB. Fetch the database once (613,515,264 bytes). The script checks its MD5 before it keeps the file. Then make the two exports the gate reads. Details: [DATA.md](DATA.md) and [tools/README.md](tools/README.md).
 
 ```bash
-scripts/fetch-respdb.sh
-python3 -m venv build/respdb-env
-build/respdb-env/bin/pip install pandas==2.2.3
+bash scripts/fetch-respdb.sh
+python=$(bash scripts/py-env.sh)
 db=data/raw/open_access_rpm_signals_master.db
-build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-gate
-build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-all --all
+"$python" tools/respdb_tables.py export "$db" build/respdb-gate
+"$python" tools/respdb_tables.py export "$db" build/respdb-all --all
 ```
+
+The Python setup downloads the packages and browser used by the gate. If the console browser check reports missing system libraries, run `"$python" -m playwright install-deps chromium`. This may ask for administrator access.
 
 ## Run the gate
 
 ```bash
-bash scripts/gate.sh build/respdb-gate build/respdb-all
+bash scripts/setup-check.sh build/respdb-gate build/respdb-all &&
+    bash scripts/gate.sh build/respdb-gate build/respdb-all
 ```
 
-`scripts/gate.sh` runs twelve rows, in this order: T1, T2, S0, T3, T4, T5, T6, T7, T8, T9, T10 and T11. Each row that needs QNX starts its own fresh machine. The gate makes its own Python environment outside the repo. It writes the table to `build/gate/run.*/report.md`. It exits 0 only when all twelve rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
+`scripts/setup-check.sh` checks the host, image files, Python packages, browser, breathing data exports and available disk space without booting a guest. It prints a fix for each missing item and exits 1 if anything is missing. `--quick` checks what you need for the build and boot above.
+
+`scripts/gate.sh` runs twelve rows, in this order: T1, T2, S0, T3, T4, T5, T6, T7, T8, T9, T10 and T11. Each row that needs QNX starts its own fresh machine. The gate uses the environment from `scripts/py-env.sh` and writes the table to `build/gate/run.*/report.md`. It exits 0 only when all twelve rows pass. A failed row, or a row skipped because an export is missing, makes it exit 1. S0 on its own exits 0 on success.
 
 T11 pauses, resumes and kills the predictor during one breathing trace with prediction required. It checks that readings keep arriving and counts beam openings and journal holds in each phase.
 
