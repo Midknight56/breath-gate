@@ -134,6 +134,9 @@ python3 film/check.py --output "$work/film" | tee "$work/film/check-after.txt"
 mkdir -p evidence/film
 cp -- "$work"/film/* evidence/film/
 cp -- "$work/gate-report.md" evidence/film/gate-run.md
+rm -rf evidence/film/gate-logs && mkdir -p evidence/film/gate-logs
+cp -- "$work"/source/build/gate/*/*.log evidence/film/gate-logs/
+sed -i -E 's#\]\(((S0|T[0-9]+)\.log)\)#](gate-logs/\1)#' evidence/film/gate-run.md
 # Replace the results card in clip 04 with the live two guest capture.
 bash film/predict.sh
 

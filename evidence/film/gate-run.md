@@ -1,20 +1,22 @@
 # Exhale Gate checks
 
+The whole gate recorded for clip 05 of the film, at commit 053a1e2. Its row logs stayed in the film build's temporary folder and were not kept. The row logs of the five counted runs are saved: [gate-13-runs.md](../gate-13-runs.md).
+
 | Test | Check | Result | Log |
 | --- | --- | --- | --- |
-| S0 | One reading and an expiring permit | PASS | [S0.log](S0.log) |
-| T1 | Window edges and interlocks | PASS | [T1.log](T1.log) |
-| T2 | Patient dose inside and outside | PASS | [T2.log](T2.log) |
-| T3 | Permit close and expiry | PASS | [T3.log](T3.log) |
-| T4 | Fixed set of 200 traces | PASS | [T4.log](T4.log) |
-| T5 | Fault holds and journal | PASS | [T5.log](T5.log) |
-| T6 | Prediction and equal inside time | PASS | [T6.log](T6.log) |
-| T7 | Controller timing report on the host and guest | PASS | [T7.log](T7.log) |
-| T8 | Console pages in a hidden browser | PASS | [T8.log](T8.log) |
-| T9 | Priority under load, dropped abilities and rc start | PASS | [T9.log](T9.log) |
-| T10 | Trained predictor on a guest with unchanged gate code | PASS | [T10.log](T10.log) |
-| T11 | Beam holds through predictor pause and loss | PASS | [T11.log](T11.log) |
-| T12 | Stack startup and permission policy | PASS | [T12.log](T12.log) |
+| S0 | One reading and an expiring permit | PASS | not kept |
+| T1 | Window edges and interlocks | PASS | not kept |
+| T2 | Patient dose inside and outside | PASS | not kept |
+| T3 | Permit close and expiry | PASS | not kept |
+| T4 | Fixed set of 200 traces | PASS | not kept |
+| T5 | Fault holds and journal | PASS | not kept |
+| T6 | Prediction and equal inside time | PASS | not kept |
+| T7 | Controller timing report on the host and guest | PASS | not kept |
+| T8 | Console pages in a hidden browser | PASS | not kept |
+| T9 | Priority under load, dropped abilities and rc start | PASS | not kept |
+| T10 | Trained predictor on a guest with unchanged gate code | PASS | not kept |
+| T11 | Beam holds through predictor pause and loss | PASS | not kept |
+| T12 | Stack startup and permission policy | PASS | not kept |
 
 0 failed and 0 skipped out of 13 rows.
 
