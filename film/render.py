@@ -69,7 +69,7 @@ def prediction(path):
 
 
 GATE_PLAY_SECONDS = 8
-ROW = re.compile(r"^\| (S0|T\d) \| ([^|]+) \| (PASS|FAIL|SKIP) \|")
+ROW = re.compile(r"^\| (S0|T\d+) \| ([^|]+) \| (PASS|FAIL|SKIP) \|")
 
 
 def gate_lines(raw):
@@ -101,7 +101,7 @@ def gate_frames(work, folder, start):
         events.append((clock, end))
     final = gate_lines(log[:end])
     summary = re.fullmatch(r"0 failed and 0 skipped out of (\d+) rows\.", final[-1]) if final else None
-    rows = [line for line in final if re.match(r"^(S0|T\d) ", line)]
+    rows = [line for line in final if re.match(r"^(S0|T\d+) ", line)]
     if summary is None or len(rows) != int(summary.group(1)) or any(" PASS " not in line for line in rows):
         raise ValueError("The recorded gate run did not pass every row")
     total = events[-1][0]
