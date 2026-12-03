@@ -116,7 +116,7 @@ def draw_card(source, target):
         write(notes, XS[0] + 16, y, face, "#a8c5d4")
         y += len(notes) * line_height + 8
 
-    draw.text((48, 659), "Our own program under QEMU on a shared PC, not a measure of QNX.",
+    draw.text((48, 659), "Our own program on a QEMU test machine, on a shared PC, not a measure of QNX.",
               font=font(17), fill="#a8c5d4")
     image.save(target)
     print(f"PASS Gate card: {len(rows)} runs, {verdict}")
