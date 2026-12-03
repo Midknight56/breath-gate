@@ -1,0 +1,11 @@
+$ bash src/beam/t9.sh breath-gate-g2-9   (commit 4436e60 plus the control build flag, 03 Dec 2026 02:04 AM)
+T9: busy loops running at priorities 45 and 15
+T9: 200/200 permits closed within 70 ms of grant (40 ms lifetime)
+T9: 100 killed senders and 100 stopped senders each recorded one row
+T9: busy loops running at priorities 45 and 15
+T9 control: 100/200 permits closed within 70 ms of grant
+rc: started
+T9 rc: beam 50f
+T9 rc: gate-core 40f
+T9: beam abilities dropped and locked; fork refused
+T9 PASS: shipped beam closed every permit on time with a busy loop above the controller

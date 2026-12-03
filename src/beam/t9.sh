@@ -5,7 +5,8 @@
 # Two busy loops run on the guest: one at the predictor's priority (15) and one at 45, above the
 # controller (40) and below the beam device (50). A sender at 41 grants short permits and is then
 # killed or stopped, 200 times. The shipped beam must close every permit within the 70 ms bound.
-# Control: the same beam source built with its priority at 10 (the old setting) runs the same load;
+# Control: the same beam source built the old way (priority 10, a channel that runs at its client's
+# priority, pulse at the timer setter's priority) runs the same load;
 # its result is printed, not required.
 set -eo pipefail
 cd "$(dirname "$0")/../.."
@@ -22,7 +23,7 @@ trap 'exit 143' TERM
 for path in Makefile src include sim tests; do ln -s "$PWD/$path" "$scratch/$path"; done
 make -s -C "$scratch" build/qnx/beam build/qnx/gate-core
 flags=(-Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude)
-qcc "${flags[@]}" -DBG_PRIO_BEAM=10 src/beam/beam_main.c -o "$scratch/build/qnx/beam-prio10"
+qcc "${flags[@]}" -DBG_PRIO_BEAM=10 -DBG_BEAM_T9_CONTROL src/beam/beam_main.c -o "$scratch/build/qnx/beam-prio10"
 qcc "${flags[@]}" src/beam/t3.c -o "$scratch/build/qnx/beam-t3"
 
 guest_up

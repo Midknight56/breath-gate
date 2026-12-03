@@ -13,7 +13,7 @@
 /* Fixed priorities (QNX scheduling, higher runs first). The beam's expiry must never wait behind
  * the controller, and the controller must never wait behind the predictor or the console. All are
  * below 64, the range an unprivileged process may use. */
-#ifndef BG_PRIO_BEAM /* T9 builds a control copy with the old priority, 10 */
+#ifndef BG_PRIO_BEAM /* T9 builds a control copy with the old behaviour (BG_BEAM_T9_CONTROL, priority 10) */
 #define BG_PRIO_BEAM 50      /* beam device thread and its expiry pulse */
 #endif
 #define BG_PRIO_GATE 40      /* controller */

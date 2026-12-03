@@ -97,7 +97,12 @@ static int beam_init_timer(dispatch_t *dispatch)
         return -1;
     struct sigevent event;
     /* The channel has a fixed priority (see main), so the expiry pulse is handled at BG_PRIO_BEAM. */
+#ifdef BG_BEAM_T9_CONTROL
+    /* T9 control build only: the old behaviour, pulse at the priority of whoever set the timer. */
+    SIGEV_PULSE_INIT(&event, channel, SIGEV_PULSE_PRIO_INHERIT, pulse, 0);
+#else
     SIGEV_PULSE_INIT(&event, channel, BG_PRIO_BEAM, pulse, 0);
+#endif
     return timer_create(CLOCK_MONOTONIC, &event, &expiry_timer);
 }
 
@@ -232,7 +237,12 @@ int main(void)
     /* Fixed priority channel: the beam thread stays at BG_PRIO_BEAM whoever sends to it. Without
      * this flag QNX runs a server at its client's priority, so the controller's 40 would carry over
      * to the next expiry. */
+#ifdef BG_BEAM_T9_CONTROL
+    /* T9 control build only: the old channel, which runs at its client's priority. */
+    int chid = ChannelCreate(_NTO_CHF_DISCONNECT | _NTO_CHF_UNBLOCK);
+#else
     int chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_DISCONNECT | _NTO_CHF_UNBLOCK);
+#endif
     if (chid == -1) {
         perror("create beam channel");
         return 1;
