@@ -1,0 +1,4 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+qvm: limit reached: 14 machines are up (max 14). Stop one first. Up now: braille-console-g7-1 braille-console-g8-11 breath-gate-g1c-9 crashdesk-g61 crashdesk-g62 crashdesk-g63 crashdesk-g64 crashdesk-g71 dcmtk-gate-t7-1 iec-gate-breaker iec-gate-relay qcv-gate qnx-fido-g4-1-t7 qnx-virtio-snd-g63 

@@ -1,0 +1,7 @@
+=== breath-gate at ec14760 (ec147608ad98dcdfb6f472d1856bf3e3956e6fae), 03 Dec 2026 04:24 AM, guests up: 8
+build_exit=0
+Running T1. Window edges and interlocks
+Running T2. Patient dose inside and outside
+Running S0. One reading and an expiring permit
+Running T3. Permit close and expiry
+gate_exit=143 seconds=154
