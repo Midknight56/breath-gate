@@ -13,6 +13,21 @@
 
 #define PREDICTOR_NAME "breath-predictor"
 
+static void forward_sample(int *predictor, const bg_sample_t *sample)
+{
+    /* Leave time for the next reading even at 66 readings per second. */
+    const uint64_t wait_ns = UINT64_C(5000000);
+    if (TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY,
+                     NULL, &wait_ns, NULL) != -1 &&
+        MsgSend(*predictor, sample, sizeof(*sample), NULL, 0) != -1)
+        return;
+    if (errno == ETIMEDOUT)
+        return; /* Try the next reading on the same connection after a pause. */
+    perror("send sample to predictor");
+    name_close(*predictor);
+    *predictor = -1;
+}
+
 /* With a predictor, each sample goes to the gate first, then a copy goes to the predictor.
  * The predictor is off the decision path: if it fails, the gate keeps its samples. */
 static int send_samples(const tracker_trace_t *trace, double single, int with_predictor)
@@ -77,11 +92,8 @@ static int send_samples(const tracker_trace_t *trace, double single, int with_pr
             result = 1;
             break;
         }
-        if (predictor != -1 && MsgSend(predictor, &sample, sizeof(sample), NULL, 0) == -1) {
-            perror("send sample to predictor");
-            name_close(predictor);
-            predictor = -1;
-        }
+        if (predictor != -1)
+            forward_sample(&predictor, &sample);
     }
     if (trace && !result)
         printf("Tracker sent %zu samples at %.17g per second\n", count, trace->header.rate_hz);
