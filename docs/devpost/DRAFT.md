@@ -15,7 +15,7 @@ Exhale Gate uses breathing readings to control a software beam on QNX. The beam 
 
 ## In short
 
-Film, 59 s, opens on the live therapist console, captions on: [watch the film](../../evidence/film/exhale-gate-film.mp4)
+Film, 67 s, opens on the live therapist console, captions on: [watch the film](../../evidence/film/exhale-gate-film.mp4)
 
 The project explores how a radiotherapy beam can wait for the right part of a breath. The gate checks the latest chest reading against the planned window and holds the software beam if the reading is old or irregular.
 
@@ -35,7 +35,7 @@ The predictor extends the recent trend in chest position. Training chooses how m
 
 Every process runs with a fixed SCHED_FIFO priority set by the start script: the beam service highest, then the controller and tracker, then the predictor and the console. The beam's channel keeps its own priority, so its expiry pulse is never handled at the priority of a slower client. We tested this against a second build of our own beam service that hands its pulse the caller's priority: with busy loops running, our shipped build closed 200 of 200 permits on time and the second build 100 of 200. At start the beam service drops and locks the powers it never needs (spawning, changing user, physical memory, interrupts and others) through procmgr_ability, so a fork from it is refused. These are timings of our own beam program running under QEMU on a shared PC; they are not a measure of QNX and make no claim about QNX timing. [Start script](../../src/rc/breath-gate.rc) [Priority result](../../src/beam/t9-after.txt)
 
-The whole gate runs every check from a clean copy on fresh QNX machines and saves each table. [Gate runs](../../evidence/gate-3-runs.md)
+The whole gate runs all 12 checks from a fresh copy on fresh QNX machines and saves each table: 10 of 10 counted runs passed every row. [Gate runs](../../evidence/gate-10-runs.md)
 
 ## Challenges
 
@@ -75,3 +75,4 @@ A permit that expires: fail safe outputs with a QNX resource manager [`codelab/m
 - 0:22 A cough, a frozen sensor or a lost process holds the beam.
 - 0:34 Prediction cuts beam time outside the window.
 - 0:44 Every check passes on a fresh start.
+- 0:59 The saved record: every whole gate run from a fresh copy.

@@ -4,6 +4,7 @@
 """Join the five clips into one film that opens on the live therapist console.
 
 Writes evidence/film/exhale-gate-film.mp4 and evidence/film/film-captions.srt (burned in).
+If evidence/gate-10-runs.md exists, an 8 s card of that saved record closes the film.
 Usage: python3 film/join.py [evidence/film]
 """
 import subprocess
@@ -37,7 +38,16 @@ def stamp(ms):
 def main():
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "evidence/film")
     start, rows, names = 0.0, [], []
-    for index, (stem, text) in enumerate(ORDER, 1):
+    order = list(ORDER)
+    record = Path("evidence/gate-10-runs.md")
+    if record.exists():
+        card = folder / "06-gate-runs.png"
+        subprocess.run(["python3", "-B", "film/gate_card.py", str(record), str(card)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", str(card),
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", str(folder / "06-gate-runs.mp4")],
+                       check=True)
+        order.append(("06-gate-runs", "The saved record: every whole gate run from a fresh copy."))
+    for index, (stem, text) in enumerate(order, 1):
         clip = folder / f"{stem}.mp4"
         length = seconds(clip) * 1000
         rows.append(f"{index}\n{stamp(start)} --> {stamp(start + length)}\n{text}\n")
