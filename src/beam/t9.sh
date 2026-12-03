@@ -20,7 +20,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 for path in Makefile src include sim tests; do ln -s "$PWD/$path" "$scratch/$path"; done
-make -s -C "$scratch" build/qnx/beam
+make -s -C "$scratch" build/qnx/beam build/qnx/gate-core
 flags=(-Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude)
 qcc "${flags[@]}" -DBG_PRIO_BEAM=10 src/beam/beam_main.c -o "$scratch/build/qnx/beam-prio10"
 qcc "${flags[@]}" src/beam/t3.c -o "$scratch/build/qnx/beam-t3"
@@ -28,11 +28,13 @@ qcc "${flags[@]}" src/beam/t3.c -o "$scratch/build/qnx/beam-t3"
 guest_up
 guest_put "$scratch"/build/qnx/{beam,beam-prio10,beam-t3} src/beam/t9-load.sh /tmp
 guest_run 'chmod 755 /tmp/beam /tmp/beam-prio10 /tmp/beam-t3'
+guest_run 'mkdir -p /tmp/rc && chmod 755 /tmp/rc'
+guest_put "$scratch"/build/qnx/{beam,gate-core} src/rc/breath-gate.rc /tmp/rc
 
 run_load() {
     local beam=$1 mode=$2 journal=/tmp/t9-$1.csv
     guest_root "umask 022; rm -f $journal; BG_BEAM_JOURNAL=$journal /tmp/$beam </dev/null >/tmp/t9-$beam.out 2>&1 &"
-    guest_run 'waitfor /dev/beam 10'
+    guest_run 'waitfor /dev/beam 10' || { guest_run "cat /tmp/t9-$beam.out"; return 1; }
     guest_run "on -p 44 sh /tmp/t9-load.sh $mode $journal" || return 1
     guest_root "slay -f $beam >/dev/null 2>&1; true"
     sleep 1
@@ -40,4 +42,16 @@ run_load() {
 
 run_load beam load
 run_load beam-prio10 load-control || echo 'T9 control: the beam built at priority 10 did not finish the run'
+# rc start: the start script launches the beam and the controller at their fixed priorities, and
+# the beam reports that it dropped its abilities.
+guest_root 'chmod 755 /tmp/rc/beam /tmp/rc/gate-core; BG_DIR=/tmp/rc BG_LOG_DIR=/tmp/rc sh /tmp/rc/breath-gate.rc'
+sleep 2
+guest_root 'pidin -p beam; pidin -p gate-core' > "$scratch/pidin.txt"
+awk '$3 ~ /(beam|gate-core)$/ {sub(/.*\//, "", $3); print $3, $4}' "$scratch/pidin.txt" > "$scratch/prio.txt"
+sed 's/^/T9 rc: /' "$scratch/prio.txt"
+grep -qx 'beam 50f' "$scratch/prio.txt" && grep -qx 'gate-core 40f' "$scratch/prio.txt" || {
+    cat "$scratch/pidin.txt"; echo 'T9: rc start did not give the beam 50 and the controller 40'; exit 1; }
+guest_run 'cat /tmp/rc/beam.out' | grep -q 'beam: abilities dropped and locked; fork refused' || {
+    echo 'T9: the beam did not report its dropped abilities'; exit 1; }
+echo 'T9: beam abilities dropped and locked; fork refused'
 echo 'T9 PASS: shipped beam closed every permit on time with a busy loop above the controller'

@@ -19,6 +19,19 @@ Pass a directory as the first argument to select a download folder. Set `RESPDB_
 | --- | ---: | --- |
 | `open_access_rpm_signals_master.db` | 613515264 | `3cca57d393d5be55d803db70ade9c5b5` |
 
+## Exports the gate reads
+
+The gate reads two exports made from the verified file: a fixed set of 200 traces and the full set. Run these from the project root after the fetch above.
+
+```bash
+scripts/fetch-respdb.sh
+python3 -m venv build/respdb-env
+build/respdb-env/bin/pip install pandas==2.2.3
+db=data/raw/open_access_rpm_signals_master.db
+build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-gate
+build/respdb-env/bin/python tools/respdb_tables.py export "$db" build/respdb-all --all
+```
+
 ## Rows in the verified file
 
 | Table | Rows |

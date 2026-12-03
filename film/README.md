@@ -28,7 +28,7 @@ The script starts two fresh guests in order. It stops each after capture.
 | `02-console` | Live | A fresh guest plays the same tracker input. A browser with no window records the real therapist page. |
 | `03-hold` | Live | The trace eases into a steady input. The capture stops the tracker process. The page shows the lamp going off, a stale reading and a count that stops moving. |
 | `04-predict` | Live | `film/predict.sh` starts two fresh guests and plays the same trace on both at once. One controller runs alone. The other runs with the predictor and requires a current prediction. The clip stacks both live therapist pages. Beside each it shows the console's own beam duty and the beam time outside the window during the clip, counted from the live controller state: a beam on reading counts as outside when the trace position 480 ms later is outside the window. Receipt: [predict-live.json](../evidence/film/predict-live.json). The equal inside time result for all 1,147 traces is in the [prediction report](../tests/target/t6-equal-after.txt). |
-| `05-gate` | Live, then card | The first five seconds replay a timed guest shell recording. The shell runs `uname -sr` so the output leaves out the guest hostname. The card then shows the results from the [three recorded runs](../evidence/gate-3-runs.md). |
+| `05-gate` | Live | The first five seconds replay a timed guest shell recording. The shell runs `uname -sr` so the output leaves out the guest hostname. The next ten seconds replay the terminal of a real `bash scripts/gate.sh` run, recorded during the film build on a clean clone of the same commit, faster than real time (the clip says how much). It shows the progress lines, each row's result and the summary. The full table is saved as `gate-run.md` beside the clips. |
 
 In the patient view, the real chest marker reading drives both the drawn chest
 and the tumour position. The beam image copies the controller lamp. The dose
@@ -38,7 +38,7 @@ It has never treated a patient.
 
 Join the five numbered clips in order. Import
 [`captions.srt`](../evidence/film/captions.srt) for the joined film. Each clip is
-silent. Live sources account for 49 of the 59 seconds. The check reads a
+silent. Live sources account for all 59 seconds. The check reads a
 frame every two seconds and all three stills for blocked words. The
 [evidence folder](../evidence/film) holds the word report, the window survey
 and a count of the patient frame readings. That count includes a file hash

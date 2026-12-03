@@ -68,30 +68,62 @@ def prediction(path):
     image.save(path)
 
 
-def gate(path):
-    receipt = (ROOT / "evidence/gate-3-runs.md").read_text(encoding="utf-8")
-    sections = re.split(r"^## Run [123] \(commit [\da-f]+\)\s*$", receipt, flags=re.M)[1:]
-    if len(sections) != 3:
-        raise ValueError("Three clean runs are required")
-    for section in sections:
-        rows = re.findall(r"^\| (S0|T[1-8]) \| [^|]+ \| (\w+) \|$", section, re.M)
-        if rows != [(name, "PASS") for name in ("S0", *(f"T{i}" for i in range(1, 9)))]:
-            raise ValueError("Each run must show all nine checks passing")
-        if "0 failed and 0 skipped out of 9 rows." not in section:
-            raise ValueError("The run summary must report zero failures and skips")
-
-    image, draw, text = card("FRESH STARTS", "All 9 checks passed")
-    text(64, 228, "Three fresh starts in a row", 31, SOFT)
-    for index in range(3):
-        x = 64 + 390 * index
-        draw.rounded_rectangle((x, 308, x + 372, 563), radius=16, fill="#142333", outline=LINE, width=2)
-        text(x + 31, 346, f"Run {index + 1}", 27, SOFT, True)
-        text(x + 27, 405, "9 / 9", 80, GREEN, True)
-        text(x + 31, 510, "Passed", 26)
-    image.save(path)
+GATE_PLAY_SECONDS = 8
+ROW = re.compile(r"^\| (S0|T\d) \| ([^|]+) \| (PASS|FAIL|SKIP) \|")
 
 
-def terminal_frames(work, card_image):
+def gate_lines(raw):
+    """Keep the progress lines, the rows without the log column, and the summary."""
+    text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", raw.decode("utf-8", errors="replace"))
+    shown = []
+    for line in text.replace("\r\n", "\n").split("\n"):
+        line = line.rsplit("\r", 1)[-1]
+        row = ROW.match(line)
+        if line.startswith("Running "):
+            shown.append(line)
+        elif row:
+            shown.append(f"{row.group(1):<3} {row.group(3)}  {row.group(2).strip()}")
+        elif re.match(r"^\d+ failed and \d+ skipped out of \d+ rows\.$", line):
+            shown.append(line)
+    return shown
+
+
+def gate_frames(work, folder, start):
+    """Replay the terminal of the real gate run recorded during the film build."""
+    log = (work / "gate.log").read_bytes().split(b"\n", 1)[1]
+    events = []
+    clock = Decimal(0)
+    end = 0
+    for row in (work / "gate.time").read_text(encoding="ascii").splitlines():
+        delta, length = row.split()
+        clock += Decimal(delta)
+        end += int(length)
+        events.append((clock, end))
+    final = gate_lines(log[:end])
+    summary = re.fullmatch(r"0 failed and 0 skipped out of (\d+) rows\.", final[-1]) if final else None
+    rows = [line for line in final if re.match(r"^(S0|T\d) ", line)]
+    if summary is None or len(rows) != int(summary.group(1)) or any(" PASS " not in line for line in rows):
+        raise ValueError("The recorded gate run did not pass every row")
+    total = events[-1][0]
+    mono = ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), 19)
+    measured, frame = None, folder / "gate.png"
+    for index in range(CARD_SECONDS * FPS):
+        moment = min(total, Decimal(index) / FPS * total / GATE_PLAY_SECONDS)
+        upto = max([size for when, size in events if when <= moment], default=0)
+        if upto != measured:
+            image, draw, text = card("FRESH START", f"Every check, live: {total:.0f} s shown in {GATE_PLAY_SECONDS} s")
+            draw.rounded_rectangle((64, 228, 1216, 680), radius=16, fill="#0B151C", outline=LINE, width=2)
+            lines = ["$ bash scripts/gate.sh", *gate_lines(log[:upto])][-17:]
+            for number, line in enumerate(lines):
+                hue = GREEN if line.startswith("0 failed") or " PASS " in line else WHITE
+                draw.text((92, 246 + number * 25), line[:96], font=mono, fill=hue)
+            frame.unlink(missing_ok=True)
+            image.save(frame)
+            measured = upto
+        (folder / f"{start + index:03d}.png").hardlink_to(frame)
+
+
+def terminal_frames(work):
     # Classic script logs give one elapsed delta and byte count per write.
     # Drop the recorder's header and footer. Only replay shell output bytes.
     terminal = (work / "terminal.log").read_bytes().split(b"\n", 1)[1]
@@ -129,8 +161,7 @@ def terminal_frames(work, card_image):
             image.save(frame)
             measured = event
         (folder / f"{index:03d}.png").hardlink_to(frame)
-    for index in range(terminal_count, terminal_count + CARD_SECONDS * FPS):
-        (folder / f"{index:03d}.png").hardlink_to(card_image)
+    gate_frames(work, folder, terminal_count)
     return folder
 
 
@@ -174,12 +205,10 @@ def render(work, patient, output):
     prediction_card = work / "prediction.png"
     prediction(prediction_card)
     encode(predict, CARD_SECONDS, "-loop", 1, "-framerate", FPS, "-i", prediction_card)
-    gate_card = work / "gate.png"
-    gate(gate_card)
-    terminal = terminal_frames(work, gate_card)
+    terminal = terminal_frames(work)
     final_seconds = TERMINAL_SECONDS + CARD_SECONDS
     encode(final, final_seconds, "-framerate", FPS, "-i", terminal / "%03d.png")
-    still(final, TERMINAL_SECONDS + 2, output / "05-gate.png")
+    still(final, Decimal(final_seconds) - Decimal("0.5"), output / "05-gate.png")
     durations = map(Decimal, (10, 12, 12, CARD_SECONDS, final_seconds))
     (output / "captions.srt").write_text(captions(durations), encoding="utf-8")
 

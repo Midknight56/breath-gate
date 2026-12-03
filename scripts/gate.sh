@@ -138,7 +138,7 @@ if [[ $mode == full ]]; then
 else
     run_case T1 "Window edges and interlocks" make -s test-t1
     run_case T2 "Patient dose inside and outside" test_t2
-    run_case S0 "One sample and an expiring permit" env BG_GUEST_NAME="$guest_prefix-1" bash tests/target/s0_skeleton.sh
+    run_case S0 "One reading and an expiring permit" env BG_GUEST_NAME="$guest_prefix-1" bash tests/target/s0_skeleton.sh
     run_case T3 "Permit close and expiry" bash src/beam/t3.sh "$guest_prefix-2"
     if [[ -r $fixed/gate.tsv ]]; then
         run_case T4 "Fixed set of 200 traces" test_t4
@@ -153,6 +153,7 @@ else
     fi
     run_case T7 "Controller timing report on the host and guest" test_t7
     run_case T8 "Console pages in a hidden browser" env BG_GUEST_NAME="$guest_prefix-6" bash src/console/test_guest.sh
+    run_case T9 "Priority under load, dropped abilities and rc start" bash src/beam/t9.sh "$guest_prefix-9"
 fi
 
 {
@@ -161,10 +162,10 @@ fi
     printf '| --- | --- | --- | --- |\n'
     printf '%s\n' "${rows[@]}" | LC_ALL=C sort -t '|' -k2,2
     printf '\n%d failed and %d skipped out of %d rows.\n' "$failures" "$skips" "${#rows[@]}"
-    for id in T4 T5 T6 T7 Full; do
+    for id in T4 T5 T6 T7 T9 Full; do
         if [[ -f $report/$id.log ]]; then
             printf '\n'
-            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|Largest absolute error:|Full host replay:)' \
+            grep -E '^(T4: (.*60 seconds|200 real traces|fast |The paced planning)|T5 PASS|T6: (With |[0-9])|T7:|T9[: ]|Largest absolute error:|Full host replay:)' \
                 "$report/$id.log" | sed 's/^/- /'
         fi
     done

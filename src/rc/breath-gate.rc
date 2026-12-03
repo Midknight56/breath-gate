@@ -1,0 +1,30 @@
+#!/bin/sh
+# Copyright 2026 Adrian Ferguson
+# SPDX-License-Identifier: Apache-2.0
+# Start Exhale Gate on the guest, in order, at fixed priorities (see include/bg_msgs.h).
+# Run as root. Programs live in BG_DIR (default /tmp); a program that is not there is skipped.
+# The beam runs as root only to attach /dev/beam, then drops its abilities (src/beam/beam_main.c).
+# Everything else runs as the controller account.
+d=${BG_DIR:-/tmp}
+user=${BG_USER:-qnxuser}
+log=${BG_LOG_DIR:-/tmp}
+
+[ -x "$d/beam" ] || { echo "rc: missing $d/beam"; exit 1; }
+BG_BEAM_JOURNAL=$log/beam-journal.csv on -p 50 "$d/beam" </dev/null >"$log/beam.out" 2>&1 &
+waitfor /dev/beam 10 || exit 1
+
+if [ -x "$d/gate-core" ]; then
+    BG_JOURNAL=$log/gate-journal.csv on -u "$user" -p 40 "$d/gate-core" </dev/null >"$log/gate.out" 2>&1 &
+    waitfor "$log/gate-journal.csv" 10 || exit 1
+fi
+if [ -x "$d/breath-predictor" ] && [ -r "$d/predictor.model" ]; then
+    on -u "$user" -p 15 "$d/breath-predictor" "$d/predictor.model" </dev/null >"$log/predictor.out" 2>&1 &
+fi
+if [ -x "$d/bg-console" ]; then
+    on -u "$user" -p 10 "$d/bg-console" 0.0.0.0 8080 "$d" "$log/gate-journal.csv" "$d/report.html" \
+        </dev/null >"$log/console.out" 2>&1 &
+fi
+if [ -x "$d/tracker-in" ] && [ -r "${BG_TRACE:-}" ]; then
+    on -u "$user" -p 40 "$d/tracker-in" --trace "$BG_TRACE" </dev/null >"$log/tracker.out" 2>&1 &
+fi
+echo "rc: started"

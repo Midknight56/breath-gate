@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/iofunc.h>
+#include <sys/neutrino.h>
+#include <sys/procmgr.h>
 #include <sys/dispatch.h>
 #include <sys/resmgr.h>
 #include <time.h>
@@ -94,9 +96,38 @@ static int beam_init_timer(dispatch_t *dispatch)
     if (channel == -1)
         return -1;
     struct sigevent event;
-    /* The expiry pulse runs at a fixed high priority so it never waits behind other work. */
+    /* The channel has a fixed priority (see main), so the expiry pulse is handled at BG_PRIO_BEAM. */
     SIGEV_PULSE_INIT(&event, channel, BG_PRIO_BEAM, pulse, 0);
     return timer_create(CLOCK_MONOTONIC, &event, &expiry_timer);
+}
+
+/* Security policy: once the path and the timer exist, the beam device keeps only what it uses to
+ * serve /dev/beam. It drops, for root and non-root alike, and locks so they cannot come back:
+ * new processes, user and group changes, new path names, physical memory, I/O ports, interrupts,
+ * priority changes and sessions. Returns 0 when the lock is proved, or an errno value. */
+static int beam_drop_abilities(void)
+{
+    const unsigned drop = PROCMGR_ADN_ROOT | PROCMGR_ADN_NONROOT | PROCMGR_AOP_DENY | PROCMGR_AOP_LOCK;
+    int error = procmgr_ability(0,
+                                drop | PROCMGR_AID_SPAWN, drop | PROCMGR_AID_FORK,
+                                drop | PROCMGR_AID_SPAWN_SETUID, drop | PROCMGR_AID_SETUID,
+                                drop | PROCMGR_AID_SETGID, drop | PROCMGR_AID_PATHSPACE,
+                                drop | PROCMGR_AID_MEM_PHYS, drop | PROCMGR_AID_IO,
+                                drop | PROCMGR_AID_INTERRUPT, drop | PROCMGR_AID_PRIORITY,
+                                drop | PROCMGR_AID_SESSION, PROCMGR_AID_EOL);
+    if (error != EOK) {
+        fprintf(stderr, "beam: procmgr_ability deny: %s\n", strerror(error));
+        return error;
+    }
+    /* Proof: starting a process must now fail. */
+    pid_t child = fork();
+    if (child == 0)
+        _exit(0);
+    if (child > 0) {
+        fprintf(stderr, "beam: fork still allowed\n");
+        return EACCES;
+    }
+    return EOK;
 }
 
 static int beam_report(resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
@@ -198,7 +229,15 @@ int main(void)
         perror("open beam journal");
         return 1;
     }
-    dispatch_t *dispatch = dispatch_create();
+    /* Fixed priority channel: the beam thread stays at BG_PRIO_BEAM whoever sends to it. Without
+     * this flag QNX runs a server at its client's priority, so the controller's 40 would carry over
+     * to the next expiry. */
+    int chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_DISCONNECT | _NTO_CHF_UNBLOCK);
+    if (chid == -1) {
+        perror("create beam channel");
+        return 1;
+    }
+    dispatch_t *dispatch = dispatch_create_channel(chid, 0);
     if (!dispatch) {
         perror("create beam dispatcher");
         return 1;
@@ -236,6 +275,12 @@ int main(void)
         perror("allocate beam context");
         return 1;
     }
+    int ability_error = beam_drop_abilities();
+    if (ability_error != EOK) {
+        fprintf(stderr, "drop beam abilities: %s\n", strerror(ability_error));
+        return 1;
+    }
+    fprintf(stderr, "beam: abilities dropped and locked; fork refused\n");
     for (;;) {
         dispatch_context_t *received = dispatch_block(context);
         if (!received) {

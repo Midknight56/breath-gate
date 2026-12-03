@@ -179,7 +179,7 @@ def check(output):
         print(f"PASS {path.name}. {duration:.2f} s. {path.stat().st_size:,} bytes.")
     durations = [duration for duration, _ in info]
     require(sum(durations) < 180, "total runs 3:00 or longer")
-    live = sum(durations[:3]) + TERMINAL_SECONDS
+    live = sum(durations[:3]) + durations[4]
     if (output / "predict-live.json").is_file():
         live += durations[3]
     require(live > sum(durations) / 2,

@@ -115,9 +115,23 @@ if [[ -n ${BG_FILM_ENGINE:-} ]]; then engine=(--engine "$(wslpath -w "$BG_FILM_E
 "${BG_FILM_WINDOWS_PYTHON:-python.exe}" -B "$(wslpath -w "$root/film/patient.py")" \
     "$(wslpath -w "$patient")" "${engine[@]}"
 
+# Record the terminal of a real gate run on a clean clone of this commit for clip 05.
+git -c safe.directory='*' clone -q "$root" "$work/source"
+(
+    cd "$work/source"
+    bash scripts/build.sh >"$work/gate-build.txt" 2>&1
+    export BG_GATE_GUEST_PREFIX=${name%-film-*}-fgate
+    script -q -e -E never -m classic -T "$work/gate.time" \
+        -c "bash scripts/gate.sh '${BG_FILM_GATE_FIXED:-$root/build/respdb-gate}' '${BG_FILM_GATE_ALL:-$root/build/respdb-all}'" \
+        "$work/gate.log" </dev/null >/dev/null
+)
+cp "$work"/source/build/gate/*/report.md "$work/gate-report.md"
+echo "PASS Gate run recorded at $(git -C "$work/source" rev-parse --short HEAD): $(grep -o '[0-9]* failed and [0-9]* skipped out of [0-9]* rows' "$work/gate-report.md")"
+
 python3 film/render.py "$work" "$patient" "$work/film"
 python3 film/check.py --output "$work/film" | tee "$work/film/check-after.txt"
 mkdir -p evidence/film
 cp -- "$work"/film/* evidence/film/
+cp -- "$work/gate-report.md" evidence/film/gate-run.md
 # Replace the results card in clip 04 with the live two guest capture.
 bash film/predict.sh
