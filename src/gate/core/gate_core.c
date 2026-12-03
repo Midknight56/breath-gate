@@ -27,6 +27,7 @@ struct bg_gate {
     bool have_capture;
     bool sample_usable;
     bool have_prediction;
+    bool counted_allow; /* how the current reading is counted: accepted or held */
     bool have_baseline;
     bool drift;
     bool jump;
@@ -206,10 +207,27 @@ void bg_gate_sample(bg_gate_t *gate, const bg_sample_t *sample)
     }
     ++gate->counts.samples;
     update_decision(gate, now);
-    if (gate->decision.allow)
+    gate->counted_allow = gate->decision.allow;
+    if (gate->counted_allow)
         ++gate->counts.accepted;
     else
         ++gate->counts.held;
+}
+
+/* A reading's own prediction can change its decision after the reading arrived.
+ * Move its count so each reading counts once, by the decision its prediction gave. */
+static void recount_reading(bg_gate_t *gate)
+{
+    if (gate->decision.allow == gate->counted_allow)
+        return;
+    if (gate->decision.allow) {
+        --gate->counts.held;
+        ++gate->counts.accepted;
+    } else {
+        --gate->counts.accepted;
+        ++gate->counts.held;
+    }
+    gate->counted_allow = gate->decision.allow;
 }
 
 void bg_gate_prediction(bg_gate_t *gate, const bg_prediction_t *prediction)
@@ -222,6 +240,9 @@ void bg_gate_prediction(bg_gate_t *gate, const bg_prediction_t *prediction)
         (!gate->have_prediction || prediction->made_ns >= gate->prediction.made_ns)) {
         gate->prediction = *prediction;
         gate->have_prediction = true;
+        update_decision(gate, now);
+        recount_reading(gate);
+        return;
     }
     update_decision(gate, now);
 }

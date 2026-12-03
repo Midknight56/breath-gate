@@ -249,6 +249,9 @@ static void predictions(void)
     send_prediction(&f, f.sequence, f.now, 0);
     expect(&f, BG_HOLD_OUT_OF_WINDOW);
     BG_CHECK(bg_gate_counters(f.gate).predictions == 6);
+    /* Each reading counts once, by the decision its own prediction gave. */
+    BG_CHECK(bg_gate_counters(f.gate).accepted == 0);
+    BG_CHECK(bg_gate_counters(f.gate).held == 2);
     bg_gate_destroy(f.gate);
 
     bg_gate_settings_t settings = defaults;
@@ -270,6 +273,8 @@ static void predictions(void)
     expect(&f, BG_HOLD_PREDICTOR_DISAGREES);
     send_prediction(&f, f.sequence, f.now, NAN);
     expect(&f, BG_HOLD_PREDICTOR_DISAGREES);
+    BG_CHECK(bg_gate_counters(f.gate).accepted == 1);
+    BG_CHECK(bg_gate_counters(f.gate).held == 1);
     bg_gate_destroy(f.gate);
 }
 
