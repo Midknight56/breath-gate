@@ -5,19 +5,26 @@
 # and start beam, controller, optional predictor and console on one fresh guest.
 # The caller sets: root (repo folder) and work (an empty temporary folder).
 
+live_prepare_trace() {
+    local database=$1 rate=66 history
+    if [[ ${BG_LIVE_MODEL:-} == trained ]]; then
+        # The trained weights expect 40 ms between readings.
+        rate=25
+        cp "$root/src/predictor/linear.model" "$work/predictor.model"
+    else
+        history=$(sed -n 's/.*history \([0-9]*\), 480 ms.*/\1/p' "$root/src/predictor/t6-after.txt")
+        [[ $history =~ ^[0-9]+$ ]]
+        printf 'BG_PREDICTOR_0.1 480 %s\n' "$history" > "$work/predictor.model"
+    fi
+    "$python" "$root/film/trace.py" "$database" "$work" --rate "$rate"
+}
+
 live_prepare() {
     python=$(bash "$root/scripts/py-env.sh")
-    local respdb database history
+    local respdb database
     respdb=$(bash "$root/scripts/fetch-respdb.sh" "${RESPDB_DIR:-$HOME/.cache/breath-gate-data}")
     database=$(sed -n 's/^Verified [a-f0-9]\{32\}  //p' <<< "$respdb")
-    "$python" "$root/film/trace.py" "$database" "$work"
-    history=$(sed -n 's/.*history \([0-9]*\), 480 ms.*/\1/p' "$root/src/predictor/t6-after.txt")
-    [[ $history =~ ^[0-9]+$ ]]
-    printf 'BG_PREDICTOR_0.1 480 %s\n' "$history" > "$work/predictor.model"
-    # BG_LIVE_MODEL=trained runs the trained 32 reading model instead (same gate code).
-    if [[ ${BG_LIVE_MODEL:-} == trained ]]; then
-        cp "$root/src/predictor/linear.model" "$work/predictor.model"
-    fi
+    live_prepare_trace "$database"
 
     source "$HOME/qnx800/qnxsdp-env.sh"
     source "$root/scripts/lib/qvm.sh"

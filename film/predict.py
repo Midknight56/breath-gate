@@ -12,6 +12,7 @@ trace position 480 ms later (when the beam arrives) is outside the window.
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -24,8 +25,8 @@ SIZE = {"width": 1280, "height": 720}
 SECONDS = 10
 POLL_RATE = 5
 STATE_RATE = 25
-RATE_HZ = 66
-DELAY_SAMPLES = round(0.480 * RATE_HZ)
+DELAY_S = 0.480
+WARMUP_S = 300 / 66
 CROP = (42, 145, 1238, 530)
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 ARMS = ("off", "on")
@@ -43,15 +44,25 @@ def guest(name, command):
 
 def read_trace(path):
     rows = path.read_text(encoding="ascii").splitlines()
-    return [float(row) for row in rows if not row.startswith("#")]
+    if len(rows) < 5 or not rows[2].startswith("# rate_hz="):
+        raise ValueError("Missing film trace rate or readings")
+    rate = int(rows[2].removeprefix("# rate_hz="))
+    if rate <= 0:
+        raise ValueError("Film trace rate must be positive")
+    return rate, [float(row) for row in rows[4:]]
+
+
+def clip_steps(rate):
+    return math.ceil(WARMUP_S * rate), round(DELAY_S * rate)
 
 
 class Counter(threading.Thread):
     """Poll one console's state and count beam time that arrives outside the window."""
 
-    def __init__(self, url, trace):
+    def __init__(self, url, trace, delay_samples):
         super().__init__(daemon=True)
         self.url, self.trace = url, trace
+        self.delay_samples = delay_samples
         self.outside_s = 0.0
         self.counting = False
         self.stop = False
@@ -67,7 +78,7 @@ class Counter(threading.Thread):
                 now = time.monotonic()
                 if state is not None:
                     if self.counting and last is not None and last[1]["beamOn"]:
-                        index = int(last[1]["samples"]) - 1 + DELAY_SAMPLES
+                        index = int(last[1]["samples"]) - 1 + self.delay_samples
                         low, high = last[1]["lowMm"], last[1]["highMm"]
                         if 0 <= index < len(self.trace) and not low <= self.trace[index] <= high:
                             self.outside_s += now - last[0]
@@ -97,10 +108,11 @@ def compose(shots, labels, path):
 
 def capture(urls, names, trace_path, work, output, executable):
     from playwright.sync_api import sync_playwright
-    trace = read_trace(trace_path)
+    rate, trace = read_trace(trace_path)
+    start_samples, delay_samples = clip_steps(rate)
     frames = work / "04-predict"
     frames.mkdir()
-    counters = {arm: Counter(urls[arm], trace) for arm in ARMS}
+    counters = {arm: Counter(urls[arm], trace, delay_samples) for arm in ARMS}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, executable_path=executable)
         try:
@@ -121,7 +133,7 @@ def capture(urls, names, trace_path, work, output, executable):
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 states = [counters[arm].state for arm in ARMS]
-                if all(s and int(s["samples"]) >= 300 for s in states):
+                if all(s and int(s["samples"]) >= start_samples for s in states):
                     break
                 time.sleep(0.1)
             else:
@@ -154,7 +166,7 @@ def capture(urls, names, trace_path, work, output, executable):
     if not on < off:
         raise ValueError(f"prediction did not cut outside time in the clip: {off:.2f} s to {on:.2f} s")
     (frames / "labels.json").write_text(json.dumps(labels), encoding="ascii")
-    proof = {"seconds": SECONDS, "delay_samples": DELAY_SAMPLES,
+    proof = {"seconds": SECONDS, "rate_hz": rate, "delay_samples": delay_samples,
              "outside_s": {"off": round(off, 2), "on": round(on, 2)},
              "duty": {"off": labels[-1][1][0][2], "on": labels[-1][1][1][2]},
              "samples": {arm: int(counters[arm].state["samples"]) for arm in ARMS}}
