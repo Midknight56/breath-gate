@@ -109,7 +109,8 @@ def check_live_beam(output):
             "the patient view needs both beam states and no beam on outside the window")
     require(proof["clip_sha256"] == sha256((output / "01-beam.mp4").read_bytes()).hexdigest(),
             "the live beam receipt does not match the clip")
-    require(re.search(r"\bBEAM ON\b", words(output / "01-beam.png"), re.I),
+    # The reader sometimes joins the two words ("BEAMON") when a light badge sits behind them.
+    require(re.search(r"\bBEAM\s*ON\b", words(output / "01-beam.png"), re.I),
             "the patient still must show the beam on")
     print("PASS One fresh guest reading per patient frame. The beam never shows on outside the window.")
 

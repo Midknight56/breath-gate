@@ -24,7 +24,8 @@ cleanup() {
         guest_down || status=1
     fi
     if [[ -n $patient ]]; then rm -rf -- "$patient"; fi
-    rm -rf -- "$work"
+    # BG_FILM_KEEP=1 keeps the work folder so a failed check can be read.
+    if [[ -n ${BG_FILM_KEEP:-} && $status -ne 0 ]]; then echo "Film work kept: $work" >&2; else rm -rf -- "$work"; fi
     exit "$status"
 }
 trap cleanup EXIT
