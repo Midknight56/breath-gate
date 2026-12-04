@@ -83,7 +83,7 @@ def capture(url, name, work, executable):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, executable_path=executable)
         try:
-            page = browser.new_page(viewport=SIZE, device_scale_factor=1)
+            page = browser.new_page(viewport=SIZE, device_scale_factor=1.5)
             page.goto(url, wait_until="load")
             wait_for(page, lambda item: item["lamp"] == "off", "Console did not report the initial hold")
             prepare(page)

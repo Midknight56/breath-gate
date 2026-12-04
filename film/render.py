@@ -17,7 +17,7 @@ import look
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZE = (1280, 720)
+SIZE = (look.px(1280), look.px(720))
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 WHITE = look.TEXT
 SOFT = look.SOFT
@@ -30,11 +30,11 @@ CARD_SECONDS = 10
 
 def card(section, title, title_size=53):
     image = Image.new("RGB", SIZE, look.PAGE)
-    draw = ImageDraw.Draw(image)
+    draw = look.Scaled(ImageDraw.Draw(image))
 
     def text(x, y, label, size, colour=WHITE, bold=False):
         face = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-        draw.text((x, y), label, font=ImageFont.truetype(str(FONTS / face), size),
+        draw.text((x, y), label, font=ImageFont.truetype(str(FONTS / face), look.px(size)),
                   fill=colour, anchor="lt")
 
     draw.ellipse((64, 58, 80, 74), fill=look.ACCENT)
@@ -107,7 +107,7 @@ def gate_frames(work, folder, start):
     if summary is None or len(rows) != int(summary.group(1)) or any(" PASS " not in line for line in rows):
         raise ValueError("The recorded gate run did not pass every row")
     total = events[-1][0]
-    mono = ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), 19)
+    mono = ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), look.px(19))
     measured, frame = None, folder / "gate.png"
     for index in range(CARD_SECONDS * FPS):
         moment = min(total, Decimal(index) / FPS * total / GATE_PLAY_SECONDS)
@@ -160,7 +160,7 @@ def terminal_frames(work):
             draw.rounded_rectangle((64, 228, 1216, 652), radius=16, fill=look.TERMINAL, outline=LINE, width=2)
             output = terminal[:events[event - 1][1]].decode("ascii") if event else ""
             draw.multiline_text((96, 274), "\n".join(output.splitlines()), fill=look.TERMINAL_TEXT,
-                                font=ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), 32), spacing=14)
+                                font=ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), look.px(32)), spacing=14)
             frame.unlink(missing_ok=True)
             image.save(frame)
             measured = event
@@ -171,7 +171,7 @@ def terminal_frames(work):
 
 def encode(path, seconds, *input_options):
     run("ffmpeg", "-v", "error", "-y", *input_options, "-t", seconds,
-        "-vf", "scale=1280:720:flags=lanczos,fps=30", "-an", "-c:v", "libx264",
+        "-vf", "scale=1920:1080:flags=lanczos,fps=30", "-an", "-c:v", "libx264",
         "-preset", "medium", "-crf", 19, "-threads", 3, "-pix_fmt", "yuv420p",
         "-movflags", "+faststart", path)
 

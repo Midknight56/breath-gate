@@ -28,15 +28,16 @@ POLL_RATE = 5
 STATE_RATE = 25
 DELAY_S = 0.480
 WARMUP_S = 300 / 66
-CROP = (28, 66, 1252, 407)   # the chart panel of the therapist page
-PAGE_SIZE = (1017, 283)
+CROP = (28, 66, 1252, 407)   # the chart panel of the therapist page, in page pixels
+PAGE_SIZE = (1017, 283)   # on the 1280 by 720 plan
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 ARMS = ("off", "on")
 
 
 def font(size, bold=False):
     from PIL import ImageFont
-    return ImageFont.truetype(str(FONTS / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), size)
+    import look
+    return ImageFont.truetype(str(FONTS / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), look.px(size))
 
 
 def guest(name, command):
@@ -94,15 +95,18 @@ class Counter(threading.Thread):
 def compose(shots, labels, path):
     from PIL import Image, ImageDraw
     import look
-    image = Image.new("RGB", (1280, 720), look.PAGE)
-    draw = ImageDraw.Draw(image)
+    px = look.px
+    image = Image.new("RGB", (px(1280), px(720)), look.PAGE)
+    draw = look.Scaled(ImageDraw.Draw(image))
     draw.line((16, 360, 1264, 360), fill=look.LINE, width=2)
     for row, (shot, (title, colour, duty, outside)) in enumerate(zip(shots, labels)):
         top = 14 + row * 353
-        page = Image.open(shot).crop(CROP).resize(PAGE_SIZE, Image.LANCZOS)
-        image.paste(page, (16, top + 12 + (327 - PAGE_SIZE[1]) // 2))
+        # The shots are page pixels at 1.5 times, so the crop box scales with them.
+        page = Image.open(shot).crop(tuple(px(v) for v in CROP)).resize(
+            (px(PAGE_SIZE[0]), px(PAGE_SIZE[1])), Image.LANCZOS)
+        image.paste(page, (px(16), px(top + 12 + (327 - PAGE_SIZE[1]) // 2)))
         size = 26
-        while size > 14 and draw.textlength(title, font=font(size, True)) > 1280 - 1048 - 12:
+        while size > 14 and draw.draw.textlength(title, font=font(size, True)) > px(1280 - 1048 - 12):
             size -= 1
         draw.text((1048, top + 24), title, font=font(size, True), fill=colour)
         draw.text((1048, top + 96), "Beam duty", font=font(20), fill=look.SOFT)
@@ -125,7 +129,7 @@ def capture(urls, names, trace_path, work, output, executable):
         try:
             pages = {}
             for arm in ARMS:
-                pages[arm] = browser.new_page(viewport=SIZE, device_scale_factor=1)
+                pages[arm] = browser.new_page(viewport=SIZE, device_scale_factor=1.5)
                 pages[arm].goto(urls[arm], wait_until="load")
             for counter in counters.values():
                 counter.start()
