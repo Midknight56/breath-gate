@@ -28,7 +28,8 @@ POLL_RATE = 5
 STATE_RATE = 25
 DELAY_S = 0.480
 WARMUP_S = 300 / 66
-CROP = (42, 145, 1238, 530)
+CROP = (28, 66, 1252, 407)   # the chart panel of the therapist page
+PAGE_SIZE = (1017, 283)
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 ARMS = ("off", "on")
 
@@ -92,20 +93,22 @@ class Counter(threading.Thread):
 
 def compose(shots, labels, path):
     from PIL import Image, ImageDraw
-    image = Image.new("RGB", (1280, 720), "#0c1723")
+    import look
+    image = Image.new("RGB", (1280, 720), look.PAGE)
     draw = ImageDraw.Draw(image)
+    draw.line((16, 360, 1264, 360), fill=look.LINE, width=2)
     for row, (shot, (title, colour, duty, outside)) in enumerate(zip(shots, labels)):
         top = 14 + row * 353
-        page = Image.open(shot).crop(CROP).resize((1017, 327), Image.LANCZOS)
-        image.paste(page, (16, top + 12))
+        page = Image.open(shot).crop(CROP).resize(PAGE_SIZE, Image.LANCZOS)
+        image.paste(page, (16, top + 12 + (327 - PAGE_SIZE[1]) // 2))
         size = 26
         while size > 14 and draw.textlength(title, font=font(size, True)) > 1280 - 1048 - 12:
             size -= 1
         draw.text((1048, top + 24), title, font=font(size, True), fill=colour)
-        draw.text((1048, top + 96), "Beam duty", font=font(20), fill="#a8c5d4")
-        draw.text((1048, top + 122), duty, font=font(34, True), fill="#e6f4f8")
-        draw.text((1048, top + 188), "Beam outside", font=font(20), fill="#a8c5d4")
-        draw.text((1048, top + 212), "the window", font=font(20), fill="#a8c5d4")
+        draw.text((1048, top + 96), "Beam duty", font=font(20), fill=look.SOFT)
+        draw.text((1048, top + 122), duty, font=font(34, True), fill=look.TEXT)
+        draw.text((1048, top + 188), "Beam outside", font=font(20), fill=look.SOFT)
+        draw.text((1048, top + 212), "the window", font=font(20), fill=look.SOFT)
         draw.text((1048, top + 240), f"{outside:.1f} s", font=font(34, True), fill=colour)
     image.save(path)
 
@@ -154,8 +157,8 @@ def capture(urls, names, trace_path, work, output, executable):
                     pages[arm].screenshot(path=shot, type="jpeg", quality=94, timeout=4000)
                     shots.append(shot)
                 row = []
-                for arm, title, colour in (("off", "Prediction off", "#e6f4f8"),
-                                           ("on", "Trained model on" if os.environ.get("BG_LIVE_MODEL") == "trained" else "Prediction on", "#70dbf4")):
+                for arm, title, colour in (("off", "Prediction off", "#12302b"),
+                                           ("on", "Trained model on" if os.environ.get("BG_LIVE_MODEL") == "trained" else "Prediction on", "#0b6552")):
                     duty = pages[arm].locator("#duty").text_content()
                     row.append((title, colour, duty, counters[arm].outside_s))
                 labels.append([[str(shot) for shot in shots], row])

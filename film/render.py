@@ -13,22 +13,23 @@ import shutil
 from PIL import Image, ImageDraw, ImageFont
 
 from check import BANNED, CLIPS, TERMINAL_SECONDS, run
+import look
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZE = (1280, 720)
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
-WHITE = "#e6f4f8"
-SOFT = "#a8c5d4"
-BLUE = "#70dbf4"
-GREEN = "#9cf6ca"
-LINE = "#315166"
+WHITE = look.TEXT
+SOFT = look.SOFT
+BLUE = look.ACCENT_INK
+GREEN = look.ACCENT_INK
+LINE = look.LINE
 FPS = 30
 CARD_SECONDS = 10
 
 
 def card(section, title, title_size=53):
-    image = Image.new("RGB", SIZE, "#0c1723")
+    image = Image.new("RGB", SIZE, look.PAGE)
     draw = ImageDraw.Draw(image)
 
     def text(x, y, label, size, colour=WHITE, bold=False):
@@ -36,7 +37,8 @@ def card(section, title, title_size=53):
         draw.text((x, y), label, font=ImageFont.truetype(str(FONTS / face), size),
                   fill=colour, anchor="lt")
 
-    text(64, 55, "EXHALE GATE  /  " + section, 22, SOFT, True)
+    draw.ellipse((64, 58, 80, 74), fill=look.ACCENT)
+    text(92, 55, "EXHALE GATE  /  " + section, 22, SOFT, True)
     text(60, 104, title, title_size, bold=True)
     draw.line((64, 190, 1216, 190), fill=LINE, width=2)
     return image, draw, text
@@ -56,12 +58,12 @@ def prediction(path):
 
     image, draw, text = card("PREDICTION", "Less beam time outside the window")
     text(64, 228, "Same beam time inside the window", 31, SOFT)
-    for x, label, value, hue in ((64, "Without prediction", before, SOFT),
-                                 (656, "With prediction", after, BLUE)):
-        draw.rounded_rectangle((x, 306, x + 560, 535), radius=16, fill="#142333", outline=LINE, width=2)
+    for x, label, value, hue in ((64, "Without prediction", before, look.GREY_BAR),
+                                 (656, "With prediction", after, look.ACCENT)):
+        draw.rounded_rectangle((x, 306, x + 560, 535), radius=16, fill=look.PANEL, outline=LINE, width=2)
         text(x + 30, 339, label, 28, SOFT)
-        text(x + 27, 395, f"{value:,.0f} s", 73, hue, True)
-        draw.rounded_rectangle((x + 31, 493, x + 529, 507), radius=7, fill="#263f52")
+        text(x + 27, 395, f"{value:,.0f} s", 73, SOFT if x == 64 else BLUE, True)
+        draw.rounded_rectangle((x + 31, 493, x + 529, 507), radius=7, fill=look.WASH)
         draw.rounded_rectangle((x + 31, 493, x + 31 + 498 * float(value / before), 507),
                                radius=7, fill=hue)
     text(64, 593, f"{traces:,} recorded breathing traces from {patients} patients", 30, SOFT)
@@ -114,10 +116,10 @@ def gate_frames(work, folder, start):
             image, draw, _ = card("FRESH START",
                                   f"Every check, recorded: {total:.0f} s shown in {GATE_PLAY_SECONDS} s",
                                   title_size=43)
-            draw.rounded_rectangle((64, 228, 1216, 680), radius=16, fill="#0B151C", outline=LINE, width=2)
+            draw.rounded_rectangle((64, 228, 1216, 680), radius=16, fill=look.TERMINAL, outline=LINE, width=2)
             lines = ["$ bash scripts/gate.sh", *gate_lines(log[:upto])][-17:]
             for number, line in enumerate(lines):
-                hue = GREEN if line.startswith("0 failed") or " PASS " in line else WHITE
+                hue = look.TERMINAL_GREEN if line.startswith("0 failed") or " PASS " in line else look.TERMINAL_TEXT
                 draw.text((92, 246 + number * 25), line[:96], font=mono, fill=hue)
             frame.unlink(missing_ok=True)
             image.save(frame)
@@ -155,9 +157,9 @@ def terminal_frames(work):
             event += 1
         if event != measured:
             image, draw, _ = card("RECORDED GUEST", "System shell")
-            draw.rounded_rectangle((64, 228, 1216, 652), radius=16, fill="#142333", outline=LINE, width=2)
+            draw.rounded_rectangle((64, 228, 1216, 652), radius=16, fill=look.TERMINAL, outline=LINE, width=2)
             output = terminal[:events[event - 1][1]].decode("ascii") if event else ""
-            draw.multiline_text((96, 274), "\n".join(output.splitlines()), fill=WHITE,
+            draw.multiline_text((96, 274), "\n".join(output.splitlines()), fill=look.TERMINAL_TEXT,
                                 font=ImageFont.truetype(str(FONTS / "DejaVuSansMono.ttf"), 32), spacing=14)
             frame.unlink(missing_ok=True)
             image.save(frame)

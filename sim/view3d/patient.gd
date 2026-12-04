@@ -5,11 +5,17 @@ const IMAGE_SIZE := Vector2i(960, 540)
 const TORSO_X := -1.05
 const TARGET_BASE := -0.13
 const POSITION_SCALE := 0.26
-const TEXT := Color("#e6f4f8")
-const SOFT := Color("#96b6c7")
-const GREEN := Color("#57e775")
-const AMBER := Color("#ff902f")
-const BLUE := Color("#46d7ff")
+# The look: a calm treatment room. Same palette as the console (src/console/web/ui.css).
+const TEXT := Color("#12302b")
+const SOFT := Color("#4a625d")
+const GREEN := Color("#1f9d84")   # target window
+const AMBER := Color("#e0a526")   # beam
+const AMBER_SOFT := Color("#f1cf7e")
+const INK := Color("#12302b")     # tumour
+const LINE := Color("#d3e2de")
+const PANEL := Color("#ffffff")
+const WASH := Color("#e7f2ef")
+const CHEST := Color("#4aa797")
 
 var steps: Array[PackedStringArray] = []
 var next_step := 0
@@ -24,6 +30,7 @@ var tumour_value: Label
 var target_value: Label
 var dose_value: Label
 var elapsed: ColorRect
+var beam_pill: ColorRect
 
 
 func _ready() -> void:
@@ -101,7 +108,7 @@ func _process(_delta: float) -> void:
 	beam.position.y = (target.get_child(0).position.y + target.get_child(1).position.y) * 0.5
 	beam.visible = row[6] == "1"
 	beam_status.text = "BEAM ON" if beam.visible else "BEAM HOLD"
-	beam_status.modulate = BLUE if beam.visible else SOFT
+	beam_pill.color = AMBER if beam.visible else WASH
 	chest_value.text = "%+.2f mm" % chest_mm
 	tumour_value.text = "%+.2f mm" % tumour_mm
 	target_value.text = "%+.2f to %+.2f mm" % [float(row[4]), float(row[5])]
@@ -134,7 +141,7 @@ func box(parent: Node3D, location: Vector3, size: Vector3, paint: Material) -> M
 
 
 func build_scene() -> void:
-	var grid := material(Color("#102739"))
+	var grid := material(Color("#dbe8e4"))
 	for index in range(13):
 		box(self, Vector3(-4.55 + index * 0.5, -0.1, -1.0), Vector3(0.008, 3.2, 0.01), grid)
 	for index in range(7):
@@ -146,7 +153,7 @@ func build_scene() -> void:
 	tissue.cull_mode = BaseMaterial3D.CULL_DISABLED
 	chest = shape(self, torso_mesh(), Vector3(TORSO_X, 0, 0), tissue)
 
-	var guide := material(Color("#4b7280"))
+	var guide := material(Color("#9db5ae"))
 	box(self, Vector3(TORSO_X, TARGET_BASE, 1.03), Vector3(0.013, 1.7, 0.018), guide)
 	target = Node3D.new()
 	target.position = Vector3(TORSO_X, 0, 1.11)
@@ -162,14 +169,14 @@ func build_scene() -> void:
 	beam = Node3D.new()
 	beam.position = Vector3(TORSO_X, TARGET_BASE, 1.19)
 	add_child(beam)
-	box(beam, Vector3(-1.52, 0, 0), Vector3(3.03, 0.135, 0.02), material(Color("#237099")))
-	box(beam, Vector3(-1.52, 0, 0.015), Vector3(3.03, 0.047, 0.02), material(BLUE))
-	box(self, Vector3(-4.08, TARGET_BASE, 1.23), Vector3(0.11, 0.28, 0.08), material(Color("#658b9e")))
+	box(beam, Vector3(-1.52, 0, 0), Vector3(3.03, 0.135, 0.02), material(AMBER_SOFT))
+	box(beam, Vector3(-1.52, 0, 0.015), Vector3(3.03, 0.047, 0.02), material(AMBER))
+	box(self, Vector3(-4.08, TARGET_BASE, 1.23), Vector3(0.11, 0.28, 0.08), material(Color("#6c817c")))
 
 	var nodule := SphereMesh.new()
 	nodule.radius = 0.125
 	nodule.height = 0.25
-	tumour = shape(self, nodule, Vector3(TORSO_X, TARGET_BASE, 1.30), material(AMBER))
+	tumour = shape(self, nodule, Vector3(TORSO_X, TARGET_BASE, 1.30), material(INK))
 
 
 func torso_mesh() -> ArrayMesh:
@@ -200,8 +207,8 @@ func torso_mesh() -> ArrayMesh:
 			var shine := clampf(0.30 + 0.44 * front - 0.24 * sin(angle), 0.0, 1.0)
 			var rib := pow(0.5 + 0.5 * cos((ring.x + 0.19 * absf(sin(angle))) * 25.0), 9.0)
 			var rib_mask := smoothstep(-1.03, -0.6, ring.x) * (1.0 - smoothstep(0.38, 0.87, ring.x))
-			var tone := Color("#123446").lerp(Color("#298899"), shine)
-			tone = tone.lerp(Color("#6aabb1"), rib * rib_mask * maxf(front, 0.0) * 0.55)
+			var tone := Color("#5db3a3").lerp(Color("#cdeee6"), shine)
+			tone = tone.lerp(Color("#f1fbf8"), rib * rib_mask * maxf(front, 0.0) * 0.6)
 			surface.set_color(tone)
 			surface.add_vertex(Vector3(sin(angle) * ring.y, ring.x, front * ring.z))
 	for row in rows - 1:
@@ -237,11 +244,12 @@ func build_overlay() -> void:
 	add_child(overlay)
 	label("EXHALE GATE  /  PATIENT VIEW", Vector2(42, 28), 15, SOFT)
 	label("The beam waits for the breath.", Vector2(40, 53), 37, TEXT)
-	rect(Vector2(40, 110), Vector2(880, 1), Color("#254356"))
-	rect(Vector2(665, 135), Vector2(255, 314), Color("#102738"))
-	rect(Vector2(665, 135), Vector2(255, 2), Color("#305166"))
-	beam_status = label("", Vector2(682, 151), 27, TEXT)
-	rect(Vector2(682, 202), Vector2(222, 1), Color("#305166"))
+	rect(Vector2(40, 110), Vector2(880, 1), LINE)
+	rect(Vector2(665, 135), Vector2(255, 314), LINE)
+	rect(Vector2(666, 136), Vector2(253, 312), PANEL)
+	beam_pill = rect(Vector2(682, 148), Vector2(222, 44), WASH)
+	beam_status = label("", Vector2(694, 153), 27, TEXT)
+	rect(Vector2(682, 202), Vector2(222, 1), LINE)
 	label("CHEST POSITION", Vector2(682, 218), 13, SOFT)
 	chest_value = label("", Vector2(682, 236), 22, TEXT)
 	label("TUMOUR POSITION", Vector2(682, 270), 13, SOFT)
@@ -250,11 +258,11 @@ func build_overlay() -> void:
 	target_value = label("", Vector2(682, 337), 21, TEXT)
 	label("MODEL DOSE", Vector2(682, 369), 13, SOFT)
 	dose_value = label("", Vector2(682, 386), 21, TEXT)
-	rect(Vector2(682, 428), Vector2(222, 3), Color("#305166"))
-	elapsed = rect(Vector2(682, 428), Vector2(0, 3), SOFT)
-	rect(Vector2(40, 471), Vector2(880, 1), Color("#254356"))
-	var entries := [["Chest", Color("#39889b")], ["Tumour", AMBER],
-		["Target window", GREEN], ["Beam path", BLUE]]
+	rect(Vector2(682, 428), Vector2(222, 3), LINE)
+	elapsed = rect(Vector2(682, 428), Vector2(0, 3), GREEN)
+	rect(Vector2(40, 471), Vector2(880, 1), LINE)
+	var entries := [["Chest", CHEST], ["Tumour", INK],
+		["Target window", GREEN], ["Beam path", AMBER]]
 	for index in entries.size():
 		var x: int = [42, 179, 318, 489][index]
 		rect(Vector2(x, 498), Vector2(12, 5), entries[index][1])

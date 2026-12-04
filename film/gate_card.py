@@ -9,6 +9,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+import look
+
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 LINK = re.compile(r"\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)")
@@ -76,10 +78,10 @@ def row_layout(cells, face):
 
 def draw_card(source, target):
     verdict, headings, rows = record_table(source)
-    image = Image.new("RGB", (1280, 720), "#0c1723")
+    image = Image.new("RGB", (1280, 720), look.PAGE)
     draw = ImageDraw.Draw(image)
-    draw.text((48, 36), "Whole gate, fresh copies, saved record", font=font(34, True), fill="#e6f4f8")
-    draw.text((48, 88), verdict, font=font(26, True), fill="#70dbf4")
+    draw.text((48, 36), "Whole gate, fresh copies, saved record", font=font(34, True), fill=look.TEXT)
+    draw.text((48, 88), verdict, font=font(26, True), fill=look.ACCENT_INK)
 
     for size in range(18, 11, -1):
         face, bold = font(size), font(size, True)
@@ -106,18 +108,18 @@ def draw_card(source, target):
 
     y = 145
     for x, lines in zip(XS, header):
-        write(lines, x, y, bold, "#a8c5d4")
+        write(lines, x, y, bold, look.SOFT)
     y += max(map(len, header)) * line_height + 10
     for cells, notes in layout:
-        draw.line((XS[0], y - 3, XS[-1], y - 3), fill="#315166")
+        draw.line((XS[0], y - 3, XS[-1], y - 3), fill=look.LINE)
         for x, lines in zip(XS, cells):
-            write(lines, x, y, face, "#a8c5d4" if notes else "#e6f4f8")
+            write(lines, x, y, face, look.SOFT if notes else look.TEXT)
         y += max(map(len, cells)) * line_height
-        write(notes, XS[0] + 16, y, face, "#a8c5d4")
+        write(notes, XS[0] + 16, y, face, look.SOFT)
         y += len(notes) * line_height + 8
 
     draw.text((48, 659), "Our own program on a QEMU test machine, on a shared PC, not a measure of QNX.",
-              font=font(17), fill="#a8c5d4")
+              font=font(17), fill=look.SOFT)
     image.save(target)
     print(f"PASS Gate card: {len(rows)} runs, {verdict}")
 

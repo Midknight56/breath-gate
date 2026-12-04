@@ -1,167 +1,167 @@
+/* Exhale Gate console. One place for every colour: the variables below. */
 :root {
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
-  color: #edf4fa;
-  background: #0c1723;
+  --page: #f3f7f6;
+  --panel: #ffffff;
+  --text: #12302b;
+  --muted: #4a625d;
+  --accent: #1f9d84;      /* clinic green: the breath line and the active tab */
+  --accent-ink: #0b6552;  /* the same green, dark enough for small text on white */
+  --beam: #e0a526;        /* amber: beam on */
+  --beam-ink: #12302b;
+  --line: #d3e2de;
+  --soft: #e7f2ef;
+  --band: #d6efe8;
+  color-scheme: light;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--page);
 }
-body {
-  margin: 0;
-}
+* { box-sizing: border-box; }
+body { margin: 0; }
 header, main, footer {
-  max-width: 60rem;
+  max-width: 80rem;
   margin: auto;
-  padding: 1rem clamp(1rem, 4vw, 2rem);
-}
-header, nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem 1rem;
+  padding: 0 clamp(1rem, 3vw, 1.75rem);
 }
 header {
-  justify-content: space-between;
-  border-bottom: 1px solid #30485e;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.25rem;
+  height: auto;
+  min-height: 3.25rem;
+  padding-block: .5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  max-width: none;
 }
+header > * { max-width: 80rem; }
+.brand { font-size: 1.15rem; letter-spacing: .01em; }
+.brand::before {
+  content: "";
+  display: inline-block;
+  width: .8rem;
+  height: .8rem;
+  margin-right: .5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: -.05rem;
+}
+h1 {
+  margin: 0;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--line);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+nav { display: flex; gap: .35rem; margin-left: auto; }
 nav a {
-  color: #b9d8ed;
-  padding: .45rem .15rem;
-  text-underline-offset: .3rem;
+  padding: .4rem .9rem;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
 }
-nav a[aria-current] {
-  color: #fff;
-  font-weight: 700;
-}
-h1 { margin: .5rem 0 1.25rem; }
-h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+nav a:hover { background: var(--soft); }
+nav a[aria-current] { background: var(--accent-ink); color: #fff; }
+main { padding-block: 1rem; }
+h2 { margin: 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .panel {
   margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid #30485e;
-  border-radius: .65rem;
-  background: #142333;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
 }
-.status {
+dl { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin: 0; }
+dt, figcaption { color: var(--muted); font-size: .85rem; }
+dd { margin: .15rem 0 0; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+figure { margin: 0; }
+
+/* Chart: the breath line is the one strong line on the page. */
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .5rem; }
+.chart-scroll { overflow-x: auto; }
+#breath { display: block; width: 100%; min-width: 40rem; height: auto; }
+#breath text { fill: var(--muted); font-size: 13px; }
+#breath .band-label { fill: var(--accent-ink); font-weight: 700; }
+#breath-band, .window-key { fill: var(--band); background: var(--band); }
+#breath .frame { fill: none; stroke: var(--line); }
+#breath-line { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+#breath-latest { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.beam-track { fill: var(--soft); }
+.beam-on { fill: var(--beam); background: var(--beam); }
+.beam-off { fill: #c5d6d1; background: #c5d6d1; }
+.breath-key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0; margin: 0; list-style: none; color: var(--muted); font-size: .85rem; }
+.breath-key span { display: inline-block; width: .9rem; height: .6rem; margin-right: .4rem; border-radius: 2px; vertical-align: middle; }
+figcaption { margin-top: .35rem; }
+
+/* Gate light and trace sit side by side. */
+.gate-row { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.gate-row > .panel { margin: 0; }
+.status { display: flex; align-items: center; gap: 1.25rem; }
+.status-text { display: grid; gap: .6rem; min-width: 0; }
+.lamp {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-}
-.lamp {
+  gap: 1rem;
   margin: 0;
-  border: 1px solid currentColor;
-  border-radius: .4rem;
-  padding: .65rem 1rem;
-  font-weight: 700;
-  color: #bdc8d2;
+  font-size: 2.25rem;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--muted);
 }
-.lamp[data-state="on"] { color: #9cf6ca; background: #143b33; }
-.lamp[data-state="off"] { color: #ffd299; background: #3b2b26; }
-dl {
+.lamp::before {
+  content: "";
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  border: 6px solid var(--line);
+  background: var(--soft);
+}
+.lamp[data-state="on"] { color: var(--beam-ink); }
+.lamp[data-state="on"]::before {
+  border-color: #b98512;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, var(--beam) 62%);
+  box-shadow: 0 0 0 6px rgba(224, 165, 38, .25), 0 0 34px rgba(224, 165, 38, .65);
+}
+.lamp[data-state="off"] { color: var(--muted); }
+.lamp[data-state="off"]::before { border-color: #aebfba; background: #e3ece9; }
+.status dl { gap: .4rem 1.75rem; }
+#trace-wrap .plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem; margin: .5rem 0 .25rem; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; padding-block: .3rem; font-size: .75rem; font-weight: 700; color: var(--muted); }
+canvas { display: block; width: 100%; height: 6.25rem; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
+
+/* Slim run bar at the bottom. */
+.runbar {
   display: flex;
   flex-wrap: wrap;
-  gap: .8rem 2rem;
-  margin: 0;
+  align-items: center;
+  gap: .5rem 2.5rem;
+  padding: .6rem 1.25rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: #fff;
 }
-dt, figcaption, footer { color: #b8cadb; }
-dd { margin: .2rem 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-figure { margin: 0; }
-#breath {
-  display: block;
-  width: 100%;
-  max-height: 20rem;
-  border: 1px solid #36516b;
-  border-radius: .35rem;
-  background: #0c1723;
-}
-#breath text { fill: #b8cadb; font-size: 11px; }
-#breath .band-label { fill: #d2c6ff; }
-#breath-band, .window-key { fill: #443768; background: #443768; }
-#breath-line {
-  fill: none;
-  stroke: #a5dcff;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#breath-latest { fill: #a5dcff; }
-.beam-track { fill: #142333; }
-.beam-on { fill: #9cf6ca; background: #9cf6ca; }
-.beam-off { fill: #627d94; background: #627d94; }
-.breath-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3rem 1rem;
-  padding: 0;
-  margin: .6rem 0 .4rem;
-  list-style: none;
-  color: #d7e5ef;
-  font-size: .85rem;
-}
-.breath-key span {
-  display: inline-block;
-  vertical-align: middle;
-  width: .85rem;
-  height: .6rem;
-  margin-right: .35rem;
-  border-radius: .1rem;
-}
-.plot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: .65rem;
-  margin-bottom: .5rem;
-}
-.axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-block: .45rem;
-  font-size: .8rem;
-}
-canvas {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: 9rem;
-  border: 1px solid #36516b;
-  background: #0c1723;
-}
-.report { width: 100%; min-height: 65vh; border: 1px solid #36516b; }
+.runbar h2 { color: #bfe3d9; }
+.runbar dl { gap: .25rem 2.5rem; }
+.runbar > dl > div { display: flex; align-items: baseline; gap: .6rem; }
+.runbar dt { color: #bfe3d9; }
+.runbar dd { margin: 0; font-size: 1.25rem; color: #fff; }
 
-/* Wide screens: the therapist sees the whole console without scrolling. */
-@media (min-width: 1200px) {
-    header, main, footer {
-        max-width: none;
-        padding-inline: 42px;
-    }
+footer { padding-block: .5rem 1rem; color: var(--muted); font-size: .85rem; }
+.report { width: 100%; min-height: 65vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.pair { display: grid; gap: 1rem; }
+.pair > .panel { margin: 0; }
+.pair dl { display: grid; gap: .75rem; }
 
-    header {
-        padding-block: 15px;
-        font-size: 19px;
-    }
-
-    main.therapist {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 280px;
-        grid-template-areas:
-            "title title"
-            "status status"
-            "curve progress"
-            "curve transitions";
-        gap: 16px;
-        padding-block: 18px 0;
-    }
-
-    main.therapist h1 { grid-area: title; margin: 0; font-size: 38px; }
-    main.therapist > .panel { margin: 0; }
-    .status { grid-area: status; }
-    main.therapist > section:nth-of-type(2) { grid-area: curve; }
-    main.therapist > section:nth-of-type(3) { grid-area: transitions; }
-    main.therapist > section:nth-of-type(4) { grid-area: progress; }
-    main.therapist > section:nth-of-type(4) dl { display: grid; grid-template-columns: 1fr 1fr; }
-    main.therapist > section:nth-of-type(4) dd { font-size: 23px; }
-    main.therapist h2 { font-size: 20px; }
-    #breath { height: 274px; }
-    #trace { height: 56px; }
-    footer { padding-block: 12px; }
+@media (min-width: 900px) {
+  .gate-row { grid-template-columns: minmax(26rem, 5fr) 7fr; }
+  .pair { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 899px) {
+  .status { flex-wrap: wrap; }
+  nav { margin-left: 0; }
 }

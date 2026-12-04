@@ -84,13 +84,13 @@ def inspect_frame(frame):
         for x in range(50, 630, 2):
             r, g, b = frame[offset:offset + 3]
             offset += 6
-            if r > 210 and 90 < g < 190 and b < 90:
+            if r < 45 and g < 80 and b < 75:                      # tumour: dark ink
                 tumour.append(y)
-            elif g > 185 and r < 110 and b < 150:
+            elif r < 60 and 130 < g < 185 and 100 < b < 160:      # target window: clinic green
                 target.append((x, y))
-            elif b > 220 and g > 150 and r < 105:
+            elif r > 200 and 140 < g < 195 and b < 75:            # beam core: amber
                 beam.append(x)
-            elif r < 65 and 86 < g < 158 and 98 < b < 170 and b > g:
+            elif 85 <= r <= 215 and g - r >= 28 and abs(b - g) <= 22:  # chest: soft teal
                 chest.append(y)
     return chest, tumour, target, beam
 

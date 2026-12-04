@@ -12,6 +12,8 @@ const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 const positionText = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const pollMs = 200;
 const breathSpanNs = 25_000_000_000n;
+// Chart geometry in the units of the SVG view box (see therapist.html).
+const chart = { left: 64, width: 1120, top: 14, height: 160, beamTop: 188, beamHeight: 18 };
 const sampleGapNs = BigInt(3 * pollMs) * 1_000_000n;
 let breathPoints = [];
 let beamOffSince;
@@ -59,7 +61,7 @@ function showTrace(rows) {
     }
     const start = BigInt(rows[0].timeNs);
     const span = Number(BigInt(rows.at(-1).timeNs) - start);
-    const y = on => on ? 18 : height - 18;
+    const y = on => on ? 16 : height - 16;
     const x = time => span > 0 ? 12 + Number(BigInt(time) - start) / span * (width - 24)
                                : width / 2;
     ctx.beginPath();
@@ -71,8 +73,8 @@ function showTrace(rows) {
         ctx.lineTo(position, y(row.on));
         on = row.on;
     }
-    ctx.strokeStyle = "#9cf6ca";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    ctx.lineWidth = 4;
     ctx.stroke();
     const count = rows.length === 1 ? "1 transition" : `${rows.length} transitions`;
     const last = rows.at(-1);
@@ -107,7 +109,7 @@ function showBeamHistory(journal, state, start, end, x) {
         if (time <= from) return;
         const rect = document.createElementNS(lane.namespaceURI, "rect");
         setAttributes(rect, {
-            x: x(from), y: 115, width: x(time) - x(from), height: 12,
+            x: x(from), y: chart.beamTop, width: x(time) - x(from), height: chart.beamHeight,
             class: on ? "beam-on" : "beam-off"
         });
         lane.append(rect);
@@ -161,8 +163,8 @@ function showBreath(state, journal) {
     const low = Math.min(state.lowMm, ...positions);
     const high = Math.max(state.highMm, ...positions);
     const padding = Math.max(0.5, (high - low) * 0.1);
-    const x = time => 53 + Number(time - start) / Number(breathSpanNs) * 291;
-    const y = mm => 12 + (high + padding - mm) / (high - low + 2 * padding) * 92;
+    const x = time => chart.left + Number(time - start) / Number(breathSpanNs) * chart.width;
+    const y = mm => chart.top + (high + padding - mm) / (high - low + 2 * padding) * chart.height;
     const highY = y(state.highMm);
     const lowY = y(state.lowMm);
     setAttributes(band, { y: highY, height: lowY - highY });
