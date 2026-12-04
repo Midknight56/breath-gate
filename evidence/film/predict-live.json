@@ -3,7 +3,7 @@
   "rate_hz": 25,
   "delay_samples": 12,
   "outside_s": {
-    "off": 1.97,
+    "off": 2.01,
     "on": 0.13
   },
   "duty": {
@@ -11,7 +11,7 @@
     "on": "11.9%"
   },
   "samples": {
-    "off": 361,
-    "on": 362
+    "off": 363,
+    "on": 363
   }
 }

@@ -2,8 +2,8 @@
   "source": "/state",
   "frames": 240,
   "fresh_frames": 240,
-  "beam_on_frames": 108,
-  "outside_frames": 66,
+  "beam_on_frames": 100,
+  "outside_frames": 68,
   "beam_on_outside_frames": 0,
-  "clip_sha256": "d19ec4a10454d1dd1e48d71f08391ebedcad63b1ce82b22e7da09c04518f9650"
+  "clip_sha256": "ff513b879adb7c74585d2e2351a66de8fac43aa267a45a2b82c9ad43c797b7bd"
 }

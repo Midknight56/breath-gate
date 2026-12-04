@@ -39,20 +39,20 @@
 - T6: With 0.50129022 mm added to each decision window edge, prediction held inside time at 18736.16 s and changed outside time from 17507.04 s to 12097.40 s.
 
 - T7: signed milliseconds, inclusive 100 ms limit and invalid input checks passed
-- Largest absolute error: 0.032900 ms
+- Largest absolute error: 0.019775 ms
 - T7: the console served a passing 100 ms report for both controller transitions
 
 - T9: busy loops running at priorities 45 and 15
 - T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
 - T9 shipped: 200/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 0 never closed while the load window ran
-- T9 shipped close time after grant, killed sender, 100 closes: median 0.184 ms, 99th percentile 0.272 ms, max 0.287 ms (bound 91 ms is a ceiling, not a target)
-- T9 shipped close time after grant, stopped sender (40 ms timer), 100 closes: median 40.511 ms, 99th percentile 40.789 ms, max 40.922 ms (bound 91 ms is a ceiling, not a target)
+- T9 shipped close time after grant, killed sender, 100 closes: median 0.194 ms, 99th percentile 0.278 ms, max 0.281 ms (bound 91 ms is a ceiling, not a target)
+- T9 shipped close time after grant, stopped sender (40 ms timer), 100 closes: median 40.514 ms, 99th percentile 40.680 ms, max 40.783 ms (bound 91 ms is a ceiling, not a target)
 - T9 shipped: 100 killed senders and 100 stopped senders each recorded one row
 - T9 shipped PASS
 - T9: busy loops running at priorities 45 and 15
 - T9: These are timings of our own program under QEMU on a shared PC, not a measure of QNX.
 - T9 control: 100/200 closed within 91 ms of grant (40 ms lifetime), 0 closed late, 100 never closed while the load window ran
-- T9 control close time after grant, killed sender, 100 closes: median 0.175 ms, 99th percentile 0.289 ms, max 0.320 ms (bound 91 ms is a ceiling, not a target)
+- T9 control close time after grant, killed sender, 100 closes: median 0.211 ms, 99th percentile 0.317 ms, max 0.324 ms (bound 91 ms is a ceiling, not a target)
 - T9 control: 100 killed senders and 100 stopped senders each recorded one row
 - T9 control FAIL as expected
 - T9 rc: beam 50f
