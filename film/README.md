@@ -47,5 +47,10 @@ frame every two seconds and all three stills for blocked words. The
 and a count of the patient frame readings. That count includes a file hash
 to match it to the delivered clip.
 
+`film/look.py` holds the film's colours (the console's colours are in
+`src/console/web/ui.css`, the patient view's in `sim/view3d/patient.gd`).
+`bash film/still.sh <output.png>` takes one real 1920 by 1080 picture of the live
+therapist page from a fresh guest.
+
 Source data is [RespDB](https://www.fdr.uni-hamburg.de/record/17691), under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

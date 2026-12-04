@@ -3,7 +3,7 @@
   "frames": 240,
   "fresh_frames": 240,
   "beam_on_frames": 108,
-  "outside_frames": 65,
+  "outside_frames": 66,
   "beam_on_outside_frames": 0,
-  "clip_sha256": "2af776a32a4ecc3bcaec79d0f567737dda8d380223c259f33aa2e5ed65b99d9c"
+  "clip_sha256": "d19ec4a10454d1dd1e48d71f08391ebedcad63b1ce82b22e7da09c04518f9650"
 }
