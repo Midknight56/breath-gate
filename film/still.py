@@ -19,7 +19,11 @@ def main(url, name, output, scale, executable, start):
             page.goto(url, wait_until="load")
             wait_for(page, lambda item: item["lamp"] == "off", "Console did not report the initial hold")
             start()
-            wait_for(page, lambda item: item["count"] >= 1700, "The live curve did not fill")
+            fill = time.monotonic() + 45
+            while read_status(page)["count"] < 1700:
+                if time.monotonic() > fill:
+                    raise ValueError("The live curve did not fill")
+                time.sleep(0.2)
             deadline = time.monotonic() + 20
             while time.monotonic() < deadline:
                 status = read_status(page)
