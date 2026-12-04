@@ -20,7 +20,7 @@ def main(url, name, output, scale, executable, start):
             wait_for(page, lambda item: item["lamp"] == "off", "Console did not report the initial hold")
             start()
             fill = time.monotonic() + 45
-            while read_status(page)["count"] < 1700:
+            while read_status(page)["count"] < 1180:
                 if time.monotonic() > fill:
                     raise ValueError("The live curve did not fill")
                 time.sleep(0.2)
